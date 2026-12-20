@@ -43,7 +43,7 @@ impl Breakpoints {
                 self.remove_breakpoint(addr)?;
                 return Err(format!(
                     "Breakpoint: 0x{:04X} [{}] has been removed.",
-                    &addr, &addr
+                    &addr, addr
                 ));
             }
             None => {
@@ -70,9 +70,6 @@ impl Breakpoints {
     }
     /// Check if breakpoint was reached
     pub fn is_breakpoint(&self, address: u16) -> bool {
-        if self.breakpoints.contains(&address) {
-            return true;
-        };
-        false
+        self.breakpoints.contains(&address)
     }
 }

@@ -1,12 +1,13 @@
 use crate::commands::memory::Memory;
 use crate::disk::Disk;
+use crate::disk::sssd8fd;
+use crate::disk::ssdd8fd;
+use crate::io::fdhdc::DiskTypes;
 use crate::ui::app::App;
 use crate::ui::app::AppState;
 use crate::io::fdhdc;
 use crate::disk::hdd8m::Hdd;
-use crate::disk::sssd8fd::Floppy;
 use crate::io::ErrorIndicators;
-
 
 pub struct FdHdC;
 
@@ -44,24 +45,37 @@ impl FdHdC {
         let mut disk_number = 0;
         while disk_index < command.len() {
             let disk_file = command[disk_index].to_string();
-            let (file_name, ro_flag) = process_disk_name(disk_file.clone());
+            let (disk_type, file_name) = process_disk_name(disk_file.clone())?;
             let disk_char = char::from_u32(floppy_char as u32 + disk_char_index).unwrap();
             let disk_str = format!(" {disk_char}:{disk_file}");
             assigned_disks.push_str(&disk_str);
+            if let Err(err) = fdhdc.set_disk(disk_type, disk_number) {
+                match err {
+                    ErrorIndicators::AddressError => {
+                        return Err(format!("ERROR - File {file_name} has already been assigned.").to_string());
+                    }
+                    _ => {
+                        return Err(format!("ERROR[{:?}] - Cannot set the floppy to {file_name}.", err))
+                    }
+                }
+            };
+
+
             /*
              * First 2 disks (A:, B:) are floppy disks and last disks (C:, D:) are hard disks
              * This shouldn't be changed as it is hardcoded in CBIOS.ASM 
              */
-            if disk_number < 2 {
+/*
+             if disk_number < 2 {
                 // Let's process floppy disks firs
-                let disk = match Floppy::new(&file_name, ro_flag) {
+                let disk = match sssd8fd::Floppy::new(&file_name, ro_flag) {
                     Ok(disk) => { 
                         disk 
                     }
                     Err(err) => {
                         match err {
                             ErrorIndicators::NotReady => {
-                                return Err(format!("ERROR[{:?}] - Floppy file: {:?} has different size than expected {:?} bytes. Please check if the file is correct floppy disk image.", err, file_name, Floppy::DISK_CAPACITY));
+                                return Err(format!("ERROR[{:?}] - Floppy file: {:?} has different size than expected {:?} bytes. Please check if the file is correct floppy disk image.", err, file_name, sssd8fd::Floppy::DISK_CAPACITY));
                             }
                             _ => {
                                 return Err(format!("ERROR[{:?}] - Cannot open floppy file: {:?}. Please check if the file name is correct.", err, file_name));
@@ -69,16 +83,16 @@ impl FdHdC {
                         }
                     }
                 };
-                if let Err(err) = fdhdc.set_disk(fdhdc::DiskTypes::Fdd(disk), disk_number) {
-                    match err {
-                        ErrorIndicators::AddressError => {
-                            return Err(format!("ERROR - File {file_name} has already been assigned.").to_string());
+                    if let Err(err) = fdhdc.set_disk(fdhdc::DiskTypes::FddSd(disk), disk_number) {
+                        match err {
+                            ErrorIndicators::AddressError => {
+                                return Err(format!("ERROR - File {file_name} has already been assigned.").to_string());
+                            }
+                            _ => {
+                                return Err(format!("ERROR[{:?}] - Cannot set the floppy to {file_name}.", err))
+                            }
                         }
-                        _ => {
-                            return Err(format!("ERROR[{:?}] - Cannot set the floppy to {file_name}.", err))
-                        }
-                    }
-                };
+                    };
             } else {
                 // Let's process hard disks
                 let disk = match Hdd::new(&file_name, ro_flag) {
@@ -107,6 +121,9 @@ impl FdHdC {
                     }
                 };
             }
+*/
+
+
             disk_number += 1;
             disk_char_index +=  1;
             disk_index += 1;
@@ -143,30 +160,121 @@ impl FdHdC {
 //
 // File name from command line can contain 'read only' flag in the form of [RO] suffix. 
 // this function separates file name and 'read only' flag
-fn process_disk_name(name: String) -> (String, bool) {
+fn process_disk_name(name: String) -> Result<(DiskTypes, String), String> {
     let mut read_only: bool = false;
-    if name.to_uppercase().ends_with("[RO]") {
-        read_only = true;
-        let file_name = &name[0 .. name.len() - 4];
-        return (String::from(file_name), read_only )
-
+    let mut disk_file_name: String;
+    if !name.contains(":") {
+        return Err(format!("ERROR - Disk type is missing ({name}). Example: 'sssd:disk.dsk[ro]'").to_string());
     }
-    (name, read_only)
+    let disk_annotation: Vec<&str> = name.split(":").collect();
+    let disk_type_name = disk_annotation[0].to_string();
+    disk_file_name = disk_annotation[1].to_string();
+    if disk_file_name.to_uppercase().ends_with("[RO]") {
+        read_only = true;
+        disk_file_name = disk_file_name[0 .. disk_file_name.len() - 4].to_string();
+    }
+    let disk_type: DiskTypes = match disk_type_name.to_uppercase().as_str() {
+        "SSSD" => {
+            let disk = match sssd8fd::Floppy::new(&disk_file_name, read_only) {
+                Ok(disk) => { 
+                    disk 
+                }
+                Err(err) => {
+                    match err {
+                        ErrorIndicators::NotReady => {
+                            return Err(format!("ERROR[{:?}] - Floppy file: {disk_file_name} has different size than expected {:?} bytes. Please check if the file is correct floppy disk image.", err, sssd8fd::Floppy::DISK_CAPACITY));
+                        }
+                        _ => {
+                            return Err(format!("ERROR[{:?}] - Cannot open floppy file: {disk_file_name}. Please check if the file name is correct.", err));
+                        }
+                    }
+                }
+            };
+            DiskTypes::FddSd(disk)
+        }
+        "SSDD" => {
+            let disk = match ssdd8fd::Floppy::new(&disk_file_name, read_only) {
+                Ok(disk) => { 
+                    disk 
+                }
+                Err(err) => {
+                    match err {
+                        ErrorIndicators::NotReady => {
+                            return Err(format!("ERROR[{:?}] - Floppy file: {disk_file_name} has different size than expected {:?} bytes. Please check if the file is correct floppy disk image.", err, ssdd8fd::Floppy::DISK_CAPACITY));
+                        }
+                        _ => {
+                            return Err(format!("ERROR[{:?}] - Cannot open floppy file: {disk_file_name}. Please check if the file name is correct.", err));
+                        }
+                    }
+                }
+            };
+            DiskTypes::FddDd(disk)
+        }
+        "HD8M" => {
+            let disk = match Hdd::new(&disk_file_name, read_only) {
+                Ok(disk) => { 
+                    disk 
+                }
+                Err(err) => {
+                    match err {
+                        ErrorIndicators::NotReady => {
+                            return Err(format!("ERROR[{:?}] - Floppy file: {disk_file_name} has different size than expected {:?} bytes. Please check if the file is correct hard disk image.", err, Hdd::DISK_CAPACITY));
+                        }
+                        _ => {
+                            return Err(format!("ERROR[{:?}] - Cannot open disk file: {disk_file_name}. Please check if the file name is correct.", err));
+                        }
+                    }
+                }
+            };
+            DiskTypes::Hdd(disk)
+        }
+        _ => {
+            return Err(format!("ERROR - Undefined disk type ({})", disk_type_name).to_string());
+        }
+    };
+    Ok((disk_type, disk_file_name))
 }
 #[cfg(test)]
 mod tests {
-    use crate::commands::fdhdc::process_disk_name;
+    use std::fs;
+    use crate::disk::ssdd8fd::Floppy;
+
+    use crate::{commands::fdhdc::process_disk_name, io::fdhdc::DiskTypes};
 
     #[test]
     fn test_disk_name() {
-        let (name, ro) = process_disk_name("disk1.img".to_string());
-        assert_eq!("disk1.img", name);
-        assert_eq!(false, ro);
+        let file_name = "disks/disk1.img";
+        let (disk_type, name) = process_disk_name(format!("sssd:{file_name}").to_string()).unwrap();
+        match disk_type {
+            DiskTypes::FddSd(..) => {
+                assert!(true);
+            }
+            _ => {
+                assert!(false);
+
+            }
+        };
+        _ = fs::remove_file(file_name);
+        assert_eq!(file_name, name);
     }
     #[test]
     fn test_disk_name_ro() {
-        let (name, ro) = process_disk_name("disk1.img[ro]".to_string());
-        assert_eq!("disk1.img", name);
-        assert_eq!(true, ro);
+        let file_name = "disks/disk2.img";
+        // First try to remove test file if it exists.
+        _ = fs::remove_file(file_name);
+        // Next, create writable disk and format it so we can then reopen it as [RO]
+        _ = Floppy::new(&file_name, false);
+        let (disk_type, name) = process_disk_name(format!("ssdd:{file_name}[ro]").to_string()).unwrap();
+        match disk_type {
+            DiskTypes::FddDd(..) => {
+                assert!(true);
+            }
+            _ => {
+                assert!(false);
+
+            }
+        };
+        _ = fs::remove_file(file_name);
+        assert_eq!(file_name, name);
     }
 }

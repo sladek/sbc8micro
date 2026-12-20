@@ -1,10 +1,10 @@
-use crate::disk::{Disk, sssd8fd};
+use crate::disk::{Disk, sssd8fd, ssdd8fd};
 use crate::ui::app::App;
 use crate::ui::app::AppState;
 
 pub struct Raw2Dsk{}
 
-const DISK_FORMATS: [&str;1] = ["SSSD"];
+const DISK_FORMATS: [&str;2] = ["SSSD", "SSDD"];
 
 impl Raw2Dsk {
     pub fn raw2dsk(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
@@ -58,9 +58,23 @@ impl Raw2Dsk {
         }
         match disk_format.to_uppercase().as_str() {
             // This section can be repeated also for ither disks as raw2dsk is a trait implemented fro every disk
-            // Just change sssd8fd to new module. Res can stay the same
+            // Just change sssd8fd to new module. Rest can stay the same
             "SSSD" => {
                 match sssd8fd::Floppy::new(&raw_filename, false) {
+                    Ok(mut floppy) => {
+                        if let Err(err) = floppy.raw2dsk(source_filename) {
+                            app.messages.push(format!("Error: ({:?}) occured while generating the file: {raw_filename}", err));
+                            return Ok(AppState::Home);     
+                        };
+                    }
+                    Err(err) => {
+                        app.messages.push(format!("Error: ({:?}) occured while creating the file: {raw_filename}", err));
+                        return Ok(AppState::Home);     
+                    }
+                }
+            }
+            "SSDD" => {
+                match ssdd8fd::Floppy::new(&raw_filename, false) {
                     Ok(mut floppy) => {
                         if let Err(err) = floppy.raw2dsk(source_filename) {
                             app.messages.push(format!("Error: ({:?}) occured while generating the file: {raw_filename}", err));

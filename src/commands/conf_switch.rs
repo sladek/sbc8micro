@@ -1,17 +1,19 @@
+use std::collections::HashMap;
 use crate::ui::app::App;
 use crate::ui::app::AppState;
 use crate::commands::memory::Memory;
 use crate::io::conf_switch::ConfSwitch as Switch;
 
 pub struct ConfSwitch;
+const ERROR:& str = "ERROR - Invalid number of parameters. Usage: cf <base address> <init_data> [<delay> <data>] [<delay> <data>] [<delay> <data>] ... or conf_switch <base address> <init_data> [<delay> <data>] [<delay> <data>] [<delay> <data>] ...";
 
 impl ConfSwitch {
     pub fn set_switch(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
         app.is_cpu_set()?; // Check if cpu is defined
         let cpu = app.cpu_ui.as_mut().unwrap();
-        if command.len() < 3 || command.len() > 4 {
+        if command.len() < 3 {
             app.messages.push(
-                "ERROR - Invalid number of parameters. Usage: cf <base address> <data> [name] or conf_switch <base address> <data> [name]"
+                ERROR
                     .to_string(),
             );
             return Ok(AppState::Home);
@@ -30,27 +32,44 @@ impl ConfSwitch {
             ));
             return Ok(AppState::Home);
         }
-        let data = Memory::from_hex_string(command[2].to_string())?;
-        if data  > 0xff {
+        let init_value = Memory::from_hex_string(command[2].to_string())?;
+        if init_value  > 0xff {
             app.messages.push(format!(
                 "ERROR - Data cannot be bigger than 0xff, but it is 0x{:02X}",
-                base_address
+                init_value
             ));
             return Ok(AppState::Home);               
         }
-        let mut conf_switch = Switch::new(data as u8);
+        let mut intervals: HashMap<u16, u8> = HashMap::new();
+        let mut i = 3_usize;
+        let max_index = command.len() - 1;
+        while i <= max_index {
+            let delay = Memory::from_hex_string(command[i].to_string())?;
+            i += 1;
+            if i > max_index {
+                app.messages.push(ERROR.to_string());
+                return Ok(AppState::Home);
+            }
+            let data = Memory::from_hex_string(command[i].to_string())?;
+            i += 1;
+            if data  > 0xff {
+                app.messages.push(format!(
+                    "ERROR - Data cannot be bigger than 0xff, but it is 0x{:02X}",
+                    data
+                ));
+                return Ok(AppState::Home);               
+            }
+            intervals.insert(delay, data as u8);
+        }
+        let mut conf_switch = Switch::new(init_value as u8, intervals.clone());
         if m_flag == "M" {
             conf_switch.set_memory_base_address(base_address);
         } else {
             conf_switch.set_base_address(base_address as u8)
         };
-        if command.len() == 4 {
-            conf_switch.set_name(command[3]);
-        }
-        let name = conf_switch.get_name();
         let parameters = format!(
-            "Parameters: base address[{}], data[0x{:02X}], name[{name}]",
-            command[1], data
+            "Parameters: base address[{}], init value[{}], data[{:?}]",
+            command[1], init_value, intervals
         );
         app.messages.push(parameters);
         if m_flag == "M" {

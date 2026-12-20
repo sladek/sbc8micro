@@ -212,7 +212,7 @@
 0038  3EC3    		mvi	a,JMP		;; 0038: 3e c3       >.
 		; during BOOT, RAM is written while ROM is read
 003A  320000  		sta	pgexit		;; 003a: 32 00 00    2..
-003D  2111FF  		lxi	h,pgmxit	;; 003d: 21 0f ff    ...
+003D  210FFF  		lxi	h,pgmxit	;; 003d: 21 0f ff    ...
 0040  220100  		shld	pgexit+1	;; 0040: 22 01 00    "..
 0043  3E4F    		mvi	a,04fh	; 1 stop, np, 8 data, 64x
 0045  D3F7    		out	crtctl		;; 0045: d3 f7       ..
@@ -270,10 +270,10 @@
 0097  4E      	L0097:	mov	c,m		;; 0097: 4e          N
 0098  7A      		mov	a,d		;; 0098: 7a          z
 0099  0F      		rrc			;; 0099: 0f          .
-009A  D427FD  		cnc	ttyout
+009A  D425FD  		cnc	ttyout
 009D  7A      		mov	a,d		;; 009d: 7a          z
 009E  0F      		rrc			;; 009e: 0f          .
-009F  DC3EFD  		cc	crtout
+009F  DC3CFD  		cc	crtout
 00A2  23      		inx	h		;; 00a2: 23          #
 00A3  05      		dcr	b		;; 00a3: 05          .
 00A4  C29700  		jnz	L0097		;; 00a4: c2 97 00    ...
@@ -346,1237 +346,1236 @@
 F800          		org	0f800h
 		
 F800  C330F8  	coldsf:	jmp	colds		;; f800: c3 30 f8    .0.
-F803  C387FC  		jmp	conin		;; f803: conin
-F806  C3BAFC  		jmp	rdrin		;; f806: rdrin
-F809  C31FFD  		jmp	conout		;; f809: conout
-F80C  C354FD  		jmp	punout		;; f80c: punout
-F80F  C386FD  		jmp	lstout		;; f80f: lstout
-F812  C3A6FD  		jmp	consts		;; f812: consts
-F815  C3CDFD  		jmp	Lfdcb		;; f815: chkcfg - get iobyte
-F818  C3D1FD  		jmp	Lfdcf		;; f818: setcfg - set iobyte
-F81B  C3D6FD  		jmp	Lfdd4		;; f81b: ramsiz - 16K: B=3EH, A=0C0H
-F81E  C3DEFD  		jmp	Lfddc		;; f81e: iodef - define usr i/o - C=fnc vec, DE=rtn
-F821  C3C8FF  		jmp	Lffc6		;; f821: nop - imm return
+F803  C385FC  		jmp	conin		;; f803: conin
+F806  C3B8FC  		jmp	rdrin		;; f806: rdrin
+F809  C31DFD  		jmp	conout		;; f809: conout
+F80C  C352FD  		jmp	punout		;; f80c: punout
+F80F  C384FD  		jmp	lstout		;; f80f: lstout
+F812  C3A4FD  		jmp	consts		;; f812: consts
+F815  C3CBFD  		jmp	Lfdcb		;; f815: chkcfg - get iobyte
+F818  C3CFFD  		jmp	Lfdcf		;; f818: setcfg - set iobyte
+F81B  C3D4FD  		jmp	Lfdd4		;; f81b: ramsiz - 16K: B=3EH, A=0C0H
+F81E  C3DCFD  		jmp	Lfddc		;; f81e: iodef - define usr i/o - C=fnc vec, DE=rtn
+F821  C3C6FF  		jmp	Lffc6		;; f821: nop - imm return
 		
 F824  0915    		db	9,21	; date code, MM,DD
 		
 F826  2A0400  	abort:	lhld	ramtop		;; f826: 2a 04 00    *..
 F829  2EC8    		mvi	l,LOW monstk	;; f829: 2e c8       ..
 F82B  F9      		sphl			;; f82b: f9          .
-F82C  CD49FD  		call	conimm		;; f82c: cd 47 fd    .G.
+F82C  CD47FD  		call	conimm		;; f82c: cd 47 fd    .G.
 F82F  23      		db	'#'
 		; cold start (RESET)
 F830  DBFF    	colds:	in	fpsw		;; f830: db ff       ..
 F832  E602    		ani	bsw		;; f832: e6 02       ..
-F834  E600    		ani	0		;; don't wait on boot switch
-F836  C230F8  		jnz	colds	; wait for BOOT switch to be turned OFF
-F839  FB      		ei			;; f837: fb          .
-F83A  CD1AFE  		call	coneol		;; f838: cd 18 fe    ...
-F83D  CD49FD  		call	conimm		;; f83b: cd 47 fd    .G.
-F840  2E      		db	'.'
-F841  CDC9FF  		call	echin		;; f83f: cd c7 ff    ...
-F844  D641    		sui	'A'		;; f842: d6 41       .A
-F846  FA30F8  		jm	colds		;; f844: fa 30 f8    .0.
-F849  0E02    		mvi	c,2	; default to 2 params?
-F84B  1130F8  		lxi	d,colds		;; f849: 11 30 f8    .0.
-F84E  D5      		push	d		;; f84c: d5          .
-F84F  2161F8  		lxi	h,cmdtab	;; f84d: 21 5f f8    ._.
-F852  FE18    		cpi	'X'-'A'+1	;; f850: fe 18       ..
-F854  F226F8  		jp	abort		;; f852: f2 26 f8    .&.
-F857  5F      		mov	e,a		;; f855: 5f          _
-F858  1600    		mvi	d,0		;; f856: 16 00       ..
-F85A  19      		dad	d		;; f858: 19          .
-F85B  19      		dad	d		;; f859: 19          .
-F85C  7E      		mov	a,m		;; f85a: 7e          ~
-F85D  23      		inx	h		;; f85b: 23          #
-F85E  66      		mov	h,m		;; f85c: 66          f
-F85F  6F      		mov	l,a		;; f85d: 6f          o
-F860  E9      		pchl			;; f85e: e9          .
+F834  C230F8  		jnz	colds	; wait for BOOT switch to be turned OFF
+F837  FB      		ei			;; f837: fb          .
+F838  CD18FE  		call	coneol		;; f838: cd 18 fe    ...
+F83B  CD47FD  		call	conimm		;; f83b: cd 47 fd    .G.
+F83E  2E      		db	'.'
+F83F  CDC7FF  		call	echin		;; f83f: cd c7 ff    ...
+F842  D641    		sui	'A'		;; f842: d6 41       .A
+F844  FA30F8  		jm	colds		;; f844: fa 30 f8    .0.
+F847  0E02    		mvi	c,2	; default to 2 params?
+F849  1130F8  		lxi	d,colds		;; f849: 11 30 f8    .0.
+F84C  D5      		push	d		;; f84c: d5          .
+F84D  215FF8  		lxi	h,cmdtab	;; f84d: 21 5f f8    ._.
+F850  FE18    		cpi	'X'-'A'+1	;; f850: fe 18       ..
+F852  F226F8  		jp	abort		;; f852: f2 26 f8    .&.
+F855  5F      		mov	e,a		;; f855: 5f          _
+F856  1600    		mvi	d,0		;; f856: 16 00       ..
+F858  19      		dad	d		;; f858: 19          .
+F859  19      		dad	d		;; f859: 19          .
+F85A  7E      		mov	a,m		;; f85a: 7e          ~
+F85B  23      		inx	h		;; f85b: 23          #
+F85C  66      		mov	h,m		;; f85c: 66          f
+F85D  6F      		mov	l,a		;; f85d: 6f          o
+F85E  E9      		pchl			;; f85e: e9          .
 		
-F861  91F8    	cmdtab:	dw	Acmd	; A (Assign) <ldev>=<pdev> [see ldevtb]
-F863  0EF9    		dw	Bcmd	; B (BNPF punch) <low-adr>,<high-adr>
-F865  47F9    		dw	Ccmd	; C (Compare PROM) <T/F><socket><low-adr>,<high-adr>
-F867  92F9    		dw	Dcmd	; D (Display mem) <low-adr>,<high-adr>
-F869  BEF9    		dw	Ecmd	; E (HEX EOF to PUN:) <entry-adr> [after W command(s)]
-F86B  DCF9    		dw	Fcmd	; F (Fill mem) <low-adr>,<high-adr>,<byte>
-F86D  EBF9    		dw	Gcmd	; G (Go/exec) <addr>,<bp-1>,<bp-2>
-F86F  34FA    		dw	Hcmd	; H (Hex math) <num-1>,<num-2>
-F871  26F8    		dw	abort	; I (invalid)
-F873  26F8    		dw	abort	; J (invalid)
-F875  26F8    		dw	abort	; K (invalid)
-F877  4FFA    		dw	Lcmd	; L (Load BNPF) <low-adr>,<high-adr>
-F879  80FA    		dw	Mcmd	; M (Move mem) <low-adr>,<high-adr>,<dest-adr>
-F87B  91FA    		dw	Ncmd	; N (NUL leader/trailer to PUN:) [60 NULs to PUN:]
-F87D  26F8    		dw	abort	; O (invalid)
-F87F  A1FA    		dw	Pcmd	; P (Prog PROM) <T/F><socket><low-adr>,<high-adr>,<prom-adr>
-F881  DFFA    		dw	Qcmd	; Q (Query I/O assignments)
-F883  1DFB    		dw	Rcmd	; R (Read HEX on RDR:) <bias>
-F885  79FB    		dw	Scmd	; S (Substitute mem) <address>
-F887  97FB    		dw	Tcmd	; T (Transfer PROM) <T/F><socket><low-adr>,<high-adr>
-F889  26F8    		dw	abort	; U (invalid)
-F88B  26F8    		dw	abort	; V (invalid)
-F88D  C3FB    		dw	Wcmd	; W (Write HEX on PUN:) <low-adr>,<high-adr>
-F88F  07FC    		dw	Xcmd	; X (Examine all regs)
+F85F  8FF8    	cmdtab:	dw	Acmd	; A (Assign) <ldev>=<pdev> [see ldevtb]
+F861  0CF9    		dw	Bcmd	; B (BNPF punch) <low-adr>,<high-adr>
+F863  45F9    		dw	Ccmd	; C (Compare PROM) <T/F><socket><low-adr>,<high-adr>
+F865  90F9    		dw	Dcmd	; D (Display mem) <low-adr>,<high-adr>
+F867  BCF9    		dw	Ecmd	; E (HEX EOF to PUN:) <entry-adr> [after W command(s)]
+F869  DAF9    		dw	Fcmd	; F (Fill mem) <low-adr>,<high-adr>,<byte>
+F86B  E9F9    		dw	Gcmd	; G (Go/exec) <addr>,<bp-1>,<bp-2>
+F86D  32FA    		dw	Hcmd	; H (Hex math) <num-1>,<num-2>
+F86F  26F8    		dw	abort	; I (invalid)
+F871  26F8    		dw	abort	; J (invalid)
+F873  26F8    		dw	abort	; K (invalid)
+F875  4DFA    		dw	Lcmd	; L (Load BNPF) <low-adr>,<high-adr>
+F877  7EFA    		dw	Mcmd	; M (Move mem) <low-adr>,<high-adr>,<dest-adr>
+F879  8FFA    		dw	Ncmd	; N (NUL leader/trailer to PUN:) [60 NULs to PUN:]
+F87B  26F8    		dw	abort	; O (invalid)
+F87D  9FFA    		dw	Pcmd	; P (Prog PROM) <T/F><socket><low-adr>,<high-adr>,<prom-adr>
+F87F  DDFA    		dw	Qcmd	; Q (Query I/O assignments)
+F881  1BFB    		dw	Rcmd	; R (Read HEX on RDR:) <bias>
+F883  77FB    		dw	Scmd	; S (Substitute mem) <address>
+F885  95FB    		dw	Tcmd	; T (Transfer PROM) <T/F><socket><low-adr>,<high-adr>
+F887  26F8    		dw	abort	; U (invalid)
+F889  26F8    		dw	abort	; V (invalid)
+F88B  C1FB    		dw	Wcmd	; W (Write HEX on PUN:) <low-adr>,<high-adr>
+F88D  05FC    		dw	Xcmd	; X (Examine all regs)
 					; X (Modify regs) <reg-id> [see regtbl]
 		
-F891  CDC9FF  	Acmd:	call	echin		;; f88f: cd c7 ff    ...
-F894  21DEF8  		lxi	h,ldevtb	;; f892: 21 dc f8    ...
-F897  0E04    		mvi	c,004h		;; f895: 0e 04       ..
-F899  BE      	Lf897:	cmp	m		;; f897: be          .
-F89A  23      		inx	h		;; f898: 23          #
-F89B  CAA8F8  		jz	Lf8a6		;; f899: ca a6 f8    ...
-F89E  23      		inx	h		;; f89c: 23          #
-F89F  23      		inx	h		;; f89d: 23          #
-F8A0  23      		inx	h		;; f89e: 23          #
-F8A1  0D      		dcr	c		;; f89f: 0d          .
-F8A2  C299F8  		jnz	Lf897		;; f8a0: c2 97 f8    ...
-F8A5  C326F8  		jmp	abort		;; f8a3: c3 26 f8    .&.
+F88F  CDC7FF  	Acmd:	call	echin		;; f88f: cd c7 ff    ...
+F892  21DCF8  		lxi	h,ldevtb	;; f892: 21 dc f8    ...
+F895  0E04    		mvi	c,004h		;; f895: 0e 04       ..
+F897  BE      	Lf897:	cmp	m		;; f897: be          .
+F898  23      		inx	h		;; f898: 23          #
+F899  CAA6F8  		jz	Lf8a6		;; f899: ca a6 f8    ...
+F89C  23      		inx	h		;; f89c: 23          #
+F89D  23      		inx	h		;; f89d: 23          #
+F89E  23      		inx	h		;; f89e: 23          #
+F89F  0D      		dcr	c		;; f89f: 0d          .
+F8A0  C297F8  		jnz	Lf897		;; f8a0: c2 97 f8    ...
+F8A3  C326F8  		jmp	abort		;; f8a3: c3 26 f8    .&.
 		
-F8A8  46      	Lf8a6:	mov	b,m		;; f8a6: 46          F
-F8A9  23      		inx	h		;; f8a7: 23          #
-F8AA  5E      		mov	e,m		;; f8a8: 5e          ^
-F8AB  23      		inx	h		;; f8a9: 23          #
-F8AC  56      		mov	d,m		;; f8aa: 56          V
-F8AD  EB      		xchg			;; f8ab: eb          .
-F8AE  CDC9FF  	Lf8ac:	call	echin		;; f8ac: cd c7 ff    ...
-F8B1  FE3D    		cpi	'='		;; f8af: fe 3d       .=
-F8B3  C2AEF8  		jnz	Lf8ac		;; f8b1: c2 ac f8    ...
-F8B6  CDC9FF  	Lf8b4:	call	echin		;; f8b4: cd c7 ff    ...
-F8B9  FE20    		cpi	' '		;; f8b7: fe 20       .
-F8BB  CAB6F8  		jz	Lf8b4		;; f8b9: ca b4 f8    ...
-F8BE  0E04    		mvi	c,004h		;; f8bc: 0e 04       ..
-F8C0  BE      	Lf8be:	cmp	m		;; f8be: be          .
-F8C1  23      		inx	h		;; f8bf: 23          #
-F8C2  CACDF8  		jz	Lf8cb		;; f8c0: ca cb f8    ...
-F8C5  23      		inx	h		;; f8c3: 23          #
-F8C6  0D      		dcr	c		;; f8c4: 0d          .
-F8C7  C2C0F8  		jnz	Lf8be		;; f8c5: c2 be f8    ...
-F8CA  C326F8  		jmp	abort		;; f8c8: c3 26 f8    .&.
+F8A6  46      	Lf8a6:	mov	b,m		;; f8a6: 46          F
+F8A7  23      		inx	h		;; f8a7: 23          #
+F8A8  5E      		mov	e,m		;; f8a8: 5e          ^
+F8A9  23      		inx	h		;; f8a9: 23          #
+F8AA  56      		mov	d,m		;; f8aa: 56          V
+F8AB  EB      		xchg			;; f8ab: eb          .
+F8AC  CDC7FF  	Lf8ac:	call	echin		;; f8ac: cd c7 ff    ...
+F8AF  FE3D    		cpi	'='		;; f8af: fe 3d       .=
+F8B1  C2ACF8  		jnz	Lf8ac		;; f8b1: c2 ac f8    ...
+F8B4  CDC7FF  	Lf8b4:	call	echin		;; f8b4: cd c7 ff    ...
+F8B7  FE20    		cpi	' '		;; f8b7: fe 20       .
+F8B9  CAB4F8  		jz	Lf8b4		;; f8b9: ca b4 f8    ...
+F8BC  0E04    		mvi	c,004h		;; f8bc: 0e 04       ..
+F8BE  BE      	Lf8be:	cmp	m		;; f8be: be          .
+F8BF  23      		inx	h		;; f8bf: 23          #
+F8C0  CACBF8  		jz	Lf8cb		;; f8c0: ca cb f8    ...
+F8C3  23      		inx	h		;; f8c3: 23          #
+F8C4  0D      		dcr	c		;; f8c4: 0d          .
+F8C5  C2BEF8  		jnz	Lf8be		;; f8c5: c2 be f8    ...
+F8C8  C326F8  		jmp	abort		;; f8c8: c3 26 f8    .&.
 		
-F8CD  CDC9FF  	Lf8cb:	call	echin		;; f8cb: cd c7 ff    ...
-F8D0  FE0D    		cpi	CR		;; f8ce: fe 0d       ..
-F8D2  C2CDF8  		jnz	Lf8cb		;; f8d0: c2 cb f8    ...
-F8D5  3A0300  		lda	iobyte		;; f8d3: 3a 03 00    :..
-F8D8  A0      		ana	b		;; f8d6: a0          .
-F8D9  B6      		ora	m		;; f8d7: b6          .
-F8DA  320300  		sta	iobyte		;; f8d8: 32 03 00    2..
-F8DD  C9      		ret			;; f8db: c9          .
+F8CB  CDC7FF  	Lf8cb:	call	echin		;; f8cb: cd c7 ff    ...
+F8CE  FE0D    		cpi	CR		;; f8ce: fe 0d       ..
+F8D0  C2CBF8  		jnz	Lf8cb		;; f8d0: c2 cb f8    ...
+F8D3  3A0300  		lda	iobyte		;; f8d3: 3a 03 00    :..
+F8D6  A0      		ana	b		;; f8d6: a0          .
+F8D7  B6      		ora	m		;; f8d7: b6          .
+F8D8  320300  		sta	iobyte		;; f8d8: 32 03 00    2..
+F8DB  C9      		ret			;; f8db: c9          .
 		
 		; decoding of 'A' command parameters
-F8DE  43FC    	ldevtb:	db	'C',11111100b !
-F8E0  EEF8    	 dw contbl	; CON:
-F8E2  52F3    		db	'R',11110011b !
-F8E4  F6F8    	 dw rdrtbl	; RDR:
-F8E6  50CF    		db	'P',11001111b !
-F8E8  FEF8    	 dw puntbl	; PUN:
-F8EA  4C3F    		db	'L',00111111b !
-F8EC  06F9    	 dw lsttbl	; LST:
+F8DC  43FC    	ldevtb:	db	'C',11111100b !
+F8DE  ECF8    	 dw contbl	; CON:
+F8E0  52F3    		db	'R',11110011b !
+F8E2  F4F8    	 dw rdrtbl	; RDR:
+F8E4  50CF    		db	'P',11001111b !
+F8E6  FCF8    	 dw puntbl	; PUN:
+F8E8  4C3F    		db	'L',00111111b !
+F8EA  04F9    	 dw lsttbl	; LST:
 		
-F8EE  5400    	contbl:	db	'T',00000000b	; TTY:
-F8F0  4301    		db	'C',00000001b	; CRT:
-F8F2  4202    		db	'B',00000010b	; BAT:
-F8F4  3103    		db	'1',00000011b	; UC1:
+F8EC  5400    	contbl:	db	'T',00000000b	; TTY:
+F8EE  4301    		db	'C',00000001b	; CRT:
+F8F0  4202    		db	'B',00000010b	; BAT:
+F8F2  3103    		db	'1',00000011b	; UC1:
 		
-F8F6  5400    	rdrtbl:	db	'T',00000000b	; TTY:
-F8F8  5004    		db	'P',00000100b	; PTR:
-F8FA  3108    		db	'1',00001000b	; UR1:
-F8FC  320C    		db	'2',00001100b	; UR2:
+F8F4  5400    	rdrtbl:	db	'T',00000000b	; TTY:
+F8F6  5004    		db	'P',00000100b	; PTR:
+F8F8  3108    		db	'1',00001000b	; UR1:
+F8FA  320C    		db	'2',00001100b	; UR2:
 		
-F8FE  5400    	puntbl:	db	'T',00000000b	; TTY:
-F900  5010    		db	'P',00010000b	; PTP:
-F902  3120    		db	'1',00100000b	; UP1:
-F904  3230    		db	'2',00110000b	; UP2:
+F8FC  5400    	puntbl:	db	'T',00000000b	; TTY:
+F8FE  5010    		db	'P',00010000b	; PTP:
+F900  3120    		db	'1',00100000b	; UP1:
+F902  3230    		db	'2',00110000b	; UP2:
 		
-F906  5400    	lsttbl:	db	'T',00000000b	; TTY:
-F908  4340    		db	'C',01000000b	; CRT:
-F90A  4C80    		db	'L',10000000b	; LPT:
-F90C  31C0    		db	'1',11000000b	; UL1:
+F904  5400    	lsttbl:	db	'T',00000000b	; TTY:
+F906  4340    		db	'C',01000000b	; CRT:
+F908  4C80    		db	'L',10000000b	; LPT:
+F90A  31C0    		db	'1',11000000b	; UL1:
 		
-F90E  CD59FE  	Bcmd:	call	Lfe57	; C=2
-F911  CD1AFE  		call	coneol
-F914  CD9AFE  		call	nulout		;; f912: cd 98 fe    ...
-F917  D1      		pop	d		;; f915: d1          .
-F918  E1      		pop	h		;; f916: e1          .
-F919  CD50FD  	Lf917:	call	punimm		;; f917: cd 4e fd    .N.
-F91C  42      		db	'B'
-F91D  0608    		mvi	b,008h		;; f91b: 06 08       ..
-F91F  7E      		mov	a,m		;; f91d: 7e          ~
-F920  07      	Lf91e:	rlc			;; f91e: 07          .
-F921  F5      		push	psw		;; f91f: f5          .
-F922  3E27    		mvi	a,027h		;; f920: 3e 27       >'
-F924  CE00    		aci	000h		;; f922: ce 00       ..
-F926  87      		add	a		;; f924: 87          .
-F927  4F      		mov	c,a		;; f925: 4f          O
-F928  CD54FD  		call	punout		;; f926: cd 52 fd    .R.
-F92B  F1      		pop	psw		;; f929: f1          .
-F92C  05      		dcr	b		;; f92a: 05          .
-F92D  C220F9  		jnz	Lf91e		;; f92b: c2 1e f9    ...
-F930  CD50FD  		call	punimm		;; f92e: cd 4e fd    .N.
-F933  46      		db	'F'
-F934  CD50FD  	Lf932:	call	punimm		;; f932: cd 4e fd    .N.
-F937  20      	Lf935:	db	' '
-F938  CD6CFE  		call	Lfe6a		;; f936: cd 6a fe    .j.
-F93B  DA99FA  		jc	Lfa97		;; f939: da 97 fa    ...
-F93E  7D      		mov	a,l		;; f93c: 7d          }
-F93F  E603    		ani	003h		;; f93d: e6 03       ..
-F941  CC08FF  		cz	puneol		;; f93f: cc 06 ff    ...
-F944  C319F9  		jmp	Lf917		;; f942: c3 17 f9    ...
+F90C  CD57FE  	Bcmd:	call	Lfe57	; C=2
+F90F  CD18FE  		call	coneol
+F912  CD98FE  		call	nulout		;; f912: cd 98 fe    ...
+F915  D1      		pop	d		;; f915: d1          .
+F916  E1      		pop	h		;; f916: e1          .
+F917  CD4EFD  	Lf917:	call	punimm		;; f917: cd 4e fd    .N.
+F91A  42      		db	'B'
+F91B  0608    		mvi	b,008h		;; f91b: 06 08       ..
+F91D  7E      		mov	a,m		;; f91d: 7e          ~
+F91E  07      	Lf91e:	rlc			;; f91e: 07          .
+F91F  F5      		push	psw		;; f91f: f5          .
+F920  3E27    		mvi	a,027h		;; f920: 3e 27       >'
+F922  CE00    		aci	000h		;; f922: ce 00       ..
+F924  87      		add	a		;; f924: 87          .
+F925  4F      		mov	c,a		;; f925: 4f          O
+F926  CD52FD  		call	punout		;; f926: cd 52 fd    .R.
+F929  F1      		pop	psw		;; f929: f1          .
+F92A  05      		dcr	b		;; f92a: 05          .
+F92B  C21EF9  		jnz	Lf91e		;; f92b: c2 1e f9    ...
+F92E  CD4EFD  		call	punimm		;; f92e: cd 4e fd    .N.
+F931  46      		db	'F'
+F932  CD4EFD  	Lf932:	call	punimm		;; f932: cd 4e fd    .N.
+F935  20      	Lf935:	db	' '
+F936  CD6AFE  		call	Lfe6a		;; f936: cd 6a fe    .j.
+F939  DA97FA  		jc	Lfa97		;; f939: da 97 fa    ...
+F93C  7D      		mov	a,l		;; f93c: 7d          }
+F93D  E603    		ani	003h		;; f93d: e6 03       ..
+F93F  CC06FF  		cz	puneol		;; f93f: cc 06 ff    ...
+F942  C317F9  		jmp	Lf917		;; f942: c3 17 f9    ...
 		
-F947  CD96FF  	Ccmd:	call	Lff94		;; f945: cd 94 ff    ...
-F94A  C5      		push	b		;; f948: c5          .
-F94B  0E02    		mvi	c,2		;; f949: 0e 02       ..
-F94D  CD59FE  		call	Lfe57		;; f94b: cd 57 fe    .W.
-F950  D1      		pop	d	; prom addr
-F951  E1      		pop	h	; mem addr
-F952  C1      		pop	b	; prom socket word - B=ctl, C=msk
-F953  C5      		push	b		;; f951: c5          .
-F954  0E00    		mvi	c,000h	; start addr 000
-F956  78      	Lf954:	mov	a,b		;; f954: 78          x
-F957  D3F1    		out	promah		;; f955: d3 f1       ..
-F959  79      		mov	a,c		;; f957: 79          y
-F95A  D3F2    		out	promal		;; f958: d3 f2       ..
-F95C  DBF0    		in	promda	; /WAIT until done
-F95E  E5      		push	h		;; f95c: e5          .
-F95F  210400  		lxi	h,ramtop	; data invert mask
-F962  AE      		xra	m		;; f960: ae          .
-F963  E1      		pop	h	; data to compare
-F964  AE      		xra	m		;; f962: ae          .
-F965  E3      		xthl		; prom socket word
-F966  A5      		ana	l	; mask off data bits
-F967  E3      		xthl			;; f965: e3          .
-F968  CA89F9  		jz	Lf987	; OK - data is same
+F945  CD94FF  	Ccmd:	call	Lff94		;; f945: cd 94 ff    ...
+F948  C5      		push	b		;; f948: c5          .
+F949  0E02    		mvi	c,2		;; f949: 0e 02       ..
+F94B  CD57FE  		call	Lfe57		;; f94b: cd 57 fe    .W.
+F94E  D1      		pop	d	; prom addr
+F94F  E1      		pop	h	; mem addr
+F950  C1      		pop	b	; prom socket word - B=ctl, C=msk
+F951  C5      		push	b		;; f951: c5          .
+F952  0E00    		mvi	c,000h	; start addr 000
+F954  78      	Lf954:	mov	a,b		;; f954: 78          x
+F955  D3F1    		out	promah		;; f955: d3 f1       ..
+F957  79      		mov	a,c		;; f957: 79          y
+F958  D3F2    		out	promal		;; f958: d3 f2       ..
+F95A  DBF0    		in	promda	; /WAIT until done
+F95C  E5      		push	h		;; f95c: e5          .
+F95D  210400  		lxi	h,ramtop	; data invert mask
+F960  AE      		xra	m		;; f960: ae          .
+F961  E1      		pop	h	; data to compare
+F962  AE      		xra	m		;; f962: ae          .
+F963  E3      		xthl		; prom socket word
+F964  A5      		ana	l	; mask off data bits
+F965  E3      		xthl			;; f965: e3          .
+F966  CA87F9  		jz	Lf987	; OK - data is same
 			; report compare error
-F96B  C5      		push	b		;; f969: c5          .
-F96C  CD1AFE  		call	coneol		;; f96a: cd 18 fe    ...
-F96F  CD7CFE  		call	adrout		;; f96d: cd 7a fe    .z.
-F972  CD13FD  		call	space		;; f970: cd 11 fd    ...
-F975  7E      		mov	a,m		;; f973: 7e          ~
-F976  CD84FE  		call	hexout		;; f974: cd 82 fe    ...
-F979  CD13FD  		call	space		;; f977: cd 11 fd    ...
-F97C  DBF0    		in	promda		;; f97a: db f0       ..
-F97E  CD84FE  		call	hexout		;; f97c: cd 82 fe    ...
-F981  DBF1    		in	promst		;; f97f: db f1       ..
-F983  E602    		ani	uppok		;; f981: e6 02       ..
-F985  CA26F8  		jz	abort		;; f983: ca 26 f8    .&.
-F988  C1      		pop	b		;; f986: c1          .
-F989  03      	Lf987:	inx	b	; next prom addr
-F98A  CD6CFE  		call	Lfe6a	; check for buffer end
-F98D  D256F9  		jnc	Lf954	; keep going until end
-F990  C1      		pop	b		;; f98e: c1          .
-F991  C9      		ret			;; f98f: c9          .
+F969  C5      		push	b		;; f969: c5          .
+F96A  CD18FE  		call	coneol		;; f96a: cd 18 fe    ...
+F96D  CD7AFE  		call	adrout		;; f96d: cd 7a fe    .z.
+F970  CD11FD  		call	space		;; f970: cd 11 fd    ...
+F973  7E      		mov	a,m		;; f973: 7e          ~
+F974  CD82FE  		call	hexout		;; f974: cd 82 fe    ...
+F977  CD11FD  		call	space		;; f977: cd 11 fd    ...
+F97A  DBF0    		in	promda		;; f97a: db f0       ..
+F97C  CD82FE  		call	hexout		;; f97c: cd 82 fe    ...
+F97F  DBF1    		in	promst		;; f97f: db f1       ..
+F981  E602    		ani	uppok		;; f981: e6 02       ..
+F983  CA26F8  		jz	abort		;; f983: ca 26 f8    .&.
+F986  C1      		pop	b		;; f986: c1          .
+F987  03      	Lf987:	inx	b	; next prom addr
+F988  CD6AFE  		call	Lfe6a	; check for buffer end
+F98B  D254F9  		jnc	Lf954	; keep going until end
+F98E  C1      		pop	b		;; f98e: c1          .
+F98F  C9      		ret			;; f98f: c9          .
 		
-F992  CD59FE  	Dcmd:	call	Lfe57	; C=2
-F995  D1      		pop	d		;; f993: d1          .
-F996  E1      		pop	h		;; f994: e1          .
-F997  CD90FE  	Lf995:	call	lsteol		;; f995: cd 8e fe    ...
-F99A  CD23FE  		call	Lfe21		;; f998: cd 21 fe    ...
-F99D  0E20    	Lf99b:	mvi	c,' '		;; f99b: 0e 20       .
-F99F  CD7CFD  		call	lstbrk		;; f99d: cd 7a fd    .z.
-F9A2  7E      		mov	a,m		;; f9a0: 7e          ~
-F9A3  CD2BFE  		call	Lfe29		;; f9a1: cd 29 fe    .).
-F9A6  CD6CFE  		call	Lfe6a		;; f9a4: cd 6a fe    .j.
-F9A9  DAB5F9  		jc	Lf9b3		;; f9a7: da b3 f9    ...
-F9AC  7D      		mov	a,l		;; f9aa: 7d          }
-F9AD  E60F    		ani	00fh		;; f9ab: e6 0f       ..
-F9AF  C29DF9  		jnz	Lf99b		;; f9ad: c2 9b f9    ...
-F9B2  C397F9  		jmp	Lf995		;; f9b0: c3 95 f9    ...
+F990  CD57FE  	Dcmd:	call	Lfe57	; C=2
+F993  D1      		pop	d		;; f993: d1          .
+F994  E1      		pop	h		;; f994: e1          .
+F995  CD8EFE  	Lf995:	call	lsteol		;; f995: cd 8e fe    ...
+F998  CD21FE  		call	Lfe21		;; f998: cd 21 fe    ...
+F99B  0E20    	Lf99b:	mvi	c,' '		;; f99b: 0e 20       .
+F99D  CD7AFD  		call	lstbrk		;; f99d: cd 7a fd    .z.
+F9A0  7E      		mov	a,m		;; f9a0: 7e          ~
+F9A1  CD29FE  		call	Lfe29		;; f9a1: cd 29 fe    .).
+F9A4  CD6AFE  		call	Lfe6a		;; f9a4: cd 6a fe    .j.
+F9A7  DAB3F9  		jc	Lf9b3		;; f9a7: da b3 f9    ...
+F9AA  7D      		mov	a,l		;; f9aa: 7d          }
+F9AB  E60F    		ani	00fh		;; f9ab: e6 0f       ..
+F9AD  C29BF9  		jnz	Lf99b		;; f9ad: c2 9b f9    ...
+F9B0  C395F9  		jmp	Lf995		;; f9b0: c3 95 f9    ...
 		
-F9B5  CD90FE  	Lf9b3:	call	lsteol		;; f9b3: cd 8e fe    ...
-F9B8  0E00    		mvi	c,NIL		;; f9b6: 0e 00       ..
-F9BA  CD7CFD  		call	lstbrk		;; f9b8: cd 7a fd    .z.
-F9BD  C9      		ret			;; f9bb: c9          .
+F9B3  CD8EFE  	Lf9b3:	call	lsteol		;; f9b3: cd 8e fe    ...
+F9B6  0E00    		mvi	c,NIL		;; f9b6: 0e 00       ..
+F9B8  CD7AFD  		call	lstbrk		;; f9b8: cd 7a fd    .z.
+F9BB  C9      		ret			;; f9bb: c9          .
 		
-F9BE  0D      	Ecmd:	dcr	c	; C=1
-F9BF  CD59FE  		call	Lfe57		;; f9bd: cd 57 fe    .W.
-F9C2  CD50FD  		call	punimm		;; f9c0: cd 4e fd    .N.
-F9C5  3A      		db	':'
-F9C6  AF      		xra	a		;; f9c4: af          .
-F9C7  57      		mov	d,a		;; f9c5: 57          W
-F9C8  CDE3FE  		call	punhex		;; f9c6: cd e1 fe    ...
-F9CB  E1      		pop	h		;; f9c9: e1          .
-F9CC  CDDBFE  		call	punadr		;; f9ca: cd d9 fe    ...
-F9CF  3E01    		mvi	a,001h		;; f9cd: 3e 01       >.
-F9D1  CDE3FE  		call	punhex		;; f9cf: cd e1 fe    ...
-F9D4  AF      		xra	a		;; f9d2: af          .
-F9D5  92      		sub	d		;; f9d3: 92          .
-F9D6  CDE3FE  		call	punhex		;; f9d4: cd e1 fe    ...
-F9D9  C399FA  		jmp	Lfa97		;; f9d7: c3 97 fa    ...
+F9BC  0D      	Ecmd:	dcr	c	; C=1
+F9BD  CD57FE  		call	Lfe57		;; f9bd: cd 57 fe    .W.
+F9C0  CD4EFD  		call	punimm		;; f9c0: cd 4e fd    .N.
+F9C3  3A      		db	':'
+F9C4  AF      		xra	a		;; f9c4: af          .
+F9C5  57      		mov	d,a		;; f9c5: 57          W
+F9C6  CDE1FE  		call	punhex		;; f9c6: cd e1 fe    ...
+F9C9  E1      		pop	h		;; f9c9: e1          .
+F9CA  CDD9FE  		call	punadr		;; f9ca: cd d9 fe    ...
+F9CD  3E01    		mvi	a,001h		;; f9cd: 3e 01       >.
+F9CF  CDE1FE  		call	punhex		;; f9cf: cd e1 fe    ...
+F9D2  AF      		xra	a		;; f9d2: af          .
+F9D3  92      		sub	d		;; f9d3: 92          .
+F9D4  CDE1FE  		call	punhex		;; f9d4: cd e1 fe    ...
+F9D7  C397FA  		jmp	Lfa97		;; f9d7: c3 97 fa    ...
 		
-F9DC  0C      	Fcmd:	inr	c	; C=3
-F9DD  CD59FE  		call	Lfe57		;; f9db: cd 57 fe    .W.
-F9E0  C1      		pop	b		;; f9de: c1          .
-F9E1  D1      		pop	d		;; f9df: d1          .
-F9E2  E1      		pop	h		;; f9e0: e1          .
-F9E3  71      	Lf9e1:	mov	m,c		;; f9e1: 71          q
-F9E4  CD6CFE  		call	Lfe6a		;; f9e2: cd 6a fe    .j.
-F9E7  D2E3F9  		jnc	Lf9e1		;; f9e5: d2 e1 f9    ...
-F9EA  C9      		ret			;; f9e8: c9          .
+F9DA  0C      	Fcmd:	inr	c	; C=3
+F9DB  CD57FE  		call	Lfe57		;; f9db: cd 57 fe    .W.
+F9DE  C1      		pop	b		;; f9de: c1          .
+F9DF  D1      		pop	d		;; f9df: d1          .
+F9E0  E1      		pop	h		;; f9e0: e1          .
+F9E1  71      	Lf9e1:	mov	m,c		;; f9e1: 71          q
+F9E2  CD6AFE  		call	Lfe6a		;; f9e2: cd 6a fe    .j.
+F9E5  D2E1F9  		jnc	Lf9e1		;; f9e5: d2 e1 f9    ...
+F9E8  C9      		ret			;; f9e8: c9          .
 		
-F9EB  2A0400  	Gcmd:	lhld	ramtop		;; f9e9: 2a 04 00    *..
-F9EE  2ED2    		mvi	l,LOW resume	;; f9ec: 2e d2       ..
-F9F0  E3      		xthl			;; f9ee: e3          .
-F9F1  CDF9FE  		call	trmin		;; f9ef: cd f7 fe    ...
-F9F4  CA03FA  		jz	Lfa01		;; f9f2: ca 01 fa    ...
-F9F7  CDABFE  		call	Lfea9		;; f9f5: cd a9 fe    ...
-F9FA  EB      		xchg			;; f9f8: eb          .
-F9FB  2A0400  		lhld	ramtop		;; f9f9: 2a 04 00    *..
-F9FE  2EE1    		mvi	l,LOW jmpPC+2	;; f9fc: 2e e1       ..
-FA00  72      		mov	m,d		;; f9fe: 72          r
-FA01  2B      		dcx	h		;; f9ff: 2b          +
-FA02  73      		mov	m,e		;; fa00: 73          s
-FA03  DA30FA  	Lfa01:	jc	Lfa2e		;; fa01: da 2e fa    ...
-FA06  110200  		lxi	d,00002h	;; fa04: 11 02 00    ...
-FA09  CD49FD  	Lfa07:	call	conimm		;; fa07: cd 47 fd    .G.
-FA0C  2D      		db	'-'
-FA0D  CDA5FE  		call	adrin		;; fa0b: cd a3 fe    ...
-FA10  E5      		push	h		;; fa0e: e5          .
-FA11  14      		inr	d		;; fa0f: 14          .
-FA12  DA19FA  		jc	Lfa17		;; fa10: da 17 fa    ...
-FA15  1D      		dcr	e		;; fa13: 1d          .
-FA16  C209FA  		jnz	Lfa07		;; fa14: c2 07 fa    ...
-FA19  D226F8  	Lfa17:	jnc	abort		;; fa17: d2 26 f8    .&.
-FA1C  2A0400  		lhld	ramtop		;; fa1a: 2a 04 00    *..
-FA1F  2EE2    		mvi	l,LOW brkpts	;; fa1d: 2e e2       ..
-FA21  C1      	Lfa1f:	pop	b		;; fa1f: c1          .
-FA22  71      		mov	m,c		;; fa20: 71          q
-FA23  23      		inx	h		;; fa21: 23          #
-FA24  70      		mov	m,b		;; fa22: 70          p
-FA25  23      		inx	h		;; fa23: 23          #
-FA26  0A      		ldax	b		;; fa24: 0a          .
-FA27  77      		mov	m,a		;; fa25: 77          w
-FA28  23      		inx	h		;; fa26: 23          #
-FA29  3EC7    		mvi	a,RST0	; set breakpoint
-FA2B  02      		stax	b		;; fa29: 02          .
-FA2C  15      		dcr	d		;; fa2a: 15          .
-FA2D  C221FA  		jnz	Lfa1f		;; fa2b: c2 1f fa    ...
-FA30  CD1AFE  	Lfa2e:	call	coneol		;; fa2e: cd 18 fe    ...
-FA33  C9      		ret			;; fa31: c9          .
+F9E9  2A0400  	Gcmd:	lhld	ramtop		;; f9e9: 2a 04 00    *..
+F9EC  2ED2    		mvi	l,LOW resume	;; f9ec: 2e d2       ..
+F9EE  E3      		xthl			;; f9ee: e3          .
+F9EF  CDF7FE  		call	trmin		;; f9ef: cd f7 fe    ...
+F9F2  CA01FA  		jz	Lfa01		;; f9f2: ca 01 fa    ...
+F9F5  CDA9FE  		call	Lfea9		;; f9f5: cd a9 fe    ...
+F9F8  EB      		xchg			;; f9f8: eb          .
+F9F9  2A0400  		lhld	ramtop		;; f9f9: 2a 04 00    *..
+F9FC  2EE1    		mvi	l,LOW jmpPC+2	;; f9fc: 2e e1       ..
+F9FE  72      		mov	m,d		;; f9fe: 72          r
+F9FF  2B      		dcx	h		;; f9ff: 2b          +
+FA00  73      		mov	m,e		;; fa00: 73          s
+FA01  DA2EFA  	Lfa01:	jc	Lfa2e		;; fa01: da 2e fa    ...
+FA04  110200  		lxi	d,00002h	;; fa04: 11 02 00    ...
+FA07  CD47FD  	Lfa07:	call	conimm		;; fa07: cd 47 fd    .G.
+FA0A  2D      		db	'-'
+FA0B  CDA3FE  		call	adrin		;; fa0b: cd a3 fe    ...
+FA0E  E5      		push	h		;; fa0e: e5          .
+FA0F  14      		inr	d		;; fa0f: 14          .
+FA10  DA17FA  		jc	Lfa17		;; fa10: da 17 fa    ...
+FA13  1D      		dcr	e		;; fa13: 1d          .
+FA14  C207FA  		jnz	Lfa07		;; fa14: c2 07 fa    ...
+FA17  D226F8  	Lfa17:	jnc	abort		;; fa17: d2 26 f8    .&.
+FA1A  2A0400  		lhld	ramtop		;; fa1a: 2a 04 00    *..
+FA1D  2EE2    		mvi	l,LOW brkpts	;; fa1d: 2e e2       ..
+FA1F  C1      	Lfa1f:	pop	b		;; fa1f: c1          .
+FA20  71      		mov	m,c		;; fa20: 71          q
+FA21  23      		inx	h		;; fa21: 23          #
+FA22  70      		mov	m,b		;; fa22: 70          p
+FA23  23      		inx	h		;; fa23: 23          #
+FA24  0A      		ldax	b		;; fa24: 0a          .
+FA25  77      		mov	m,a		;; fa25: 77          w
+FA26  23      		inx	h		;; fa26: 23          #
+FA27  3EC7    		mvi	a,RST0	; set breakpoint
+FA29  02      		stax	b		;; fa29: 02          .
+FA2A  15      		dcr	d		;; fa2a: 15          .
+FA2B  C21FFA  		jnz	Lfa1f		;; fa2b: c2 1f fa    ...
+FA2E  CD18FE  	Lfa2e:	call	coneol		;; fa2e: cd 18 fe    ...
+FA31  C9      		ret			;; fa31: c9          .
 		
-FA34  CD59FE  	Hcmd:	call	Lfe57	; C=2
-FA37  CD1AFE  		call	coneol		;; fa35: cd 18 fe    ...
-FA3A  D1      		pop	d		;; fa38: d1          .
-FA3B  E1      		pop	h		;; fa39: e1          .
-FA3C  E5      		push	h		;; fa3a: e5          .
-FA3D  19      		dad	d		;; fa3b: 19          .
-FA3E  CD7CFE  		call	adrout		;; fa3c: cd 7a fe    .z.
-FA41  CD13FD  		call	space		;; fa3f: cd 11 fd    ...
-FA44  E1      		pop	h		;; fa42: e1          .
-FA45  7D      		mov	a,l		;; fa43: 7d          }
-FA46  93      		sub	e		;; fa44: 93          .
-FA47  6F      		mov	l,a		;; fa45: 6f          o
-FA48  7C      		mov	a,h		;; fa46: 7c          |
-FA49  9A      		sbb	d		;; fa47: 9a          .
-FA4A  67      		mov	h,a		;; fa48: 67          g
-FA4B  CD7CFE  		call	adrout		;; fa49: cd 7a fe    .z.
-FA4E  C9      		ret			;; fa4c: c9          .
+FA32  CD57FE  	Hcmd:	call	Lfe57	; C=2
+FA35  CD18FE  		call	coneol		;; fa35: cd 18 fe    ...
+FA38  D1      		pop	d		;; fa38: d1          .
+FA39  E1      		pop	h		;; fa39: e1          .
+FA3A  E5      		push	h		;; fa3a: e5          .
+FA3B  19      		dad	d		;; fa3b: 19          .
+FA3C  CD7AFE  		call	adrout		;; fa3c: cd 7a fe    .z.
+FA3F  CD11FD  		call	space		;; fa3f: cd 11 fd    ...
+FA42  E1      		pop	h		;; fa42: e1          .
+FA43  7D      		mov	a,l		;; fa43: 7d          }
+FA44  93      		sub	e		;; fa44: 93          .
+FA45  6F      		mov	l,a		;; fa45: 6f          o
+FA46  7C      		mov	a,h		;; fa46: 7c          |
+FA47  9A      		sbb	d		;; fa47: 9a          .
+FA48  67      		mov	h,a		;; fa48: 67          g
+FA49  CD7AFE  		call	adrout		;; fa49: cd 7a fe    .z.
+FA4C  C9      		ret			;; fa4c: c9          .
 		
-FA4F  CD59FE  	Lcmd:	call	Lfe57	; C=2
-FA52  D1      		pop	d		;; fa50: d1          .
-FA53  E1      		pop	h		;; fa51: e1          .
-FA54  CD8DFF  	Lfa52:	call	Lff8b		;; fa52: cd 8b ff    ...
-FA57  FE42    		cpi	'B'		;; fa55: fe 42       .B
-FA59  C254FA  		jnz	Lfa52		;; fa57: c2 52 fa    .R.
-FA5C  3601    		mvi	m,001h		;; fa5a: 36 01       6.
-FA5E  CD8DFF  	Lfa5c:	call	Lff8b		;; fa5c: cd 8b ff    ...
-FA61  FE4E    		cpi	'N'		;; fa5f: fe 4e       .N
-FA63  CA6BFA  		jz	Lfa69		;; fa61: ca 69 fa    .i.
-FA66  C6B0    		adi	-'P'		;; fa64: c6 b0       ..
-FA68  C226F8  		jnz	abort		;; fa66: c2 26 f8    .&.
-FA6B  7E      	Lfa69:	mov	a,m		;; fa69: 7e          ~
-FA6C  17      		ral			;; fa6a: 17          .
-FA6D  77      		mov	m,a		;; fa6b: 77          w
-FA6E  D25EFA  		jnc	Lfa5c		;; fa6c: d2 5c fa    .\.
-FA71  CD8DFF  		call	Lff8b		;; fa6f: cd 8b ff    ...
-FA74  FE46    		cpi	'F'		;; fa72: fe 46       .F
-FA76  C226F8  		jnz	abort		;; fa74: c2 26 f8    .&.
-FA79  CD6CFE  		call	Lfe6a		;; fa77: cd 6a fe    .j.
-FA7C  D254FA  		jnc	Lfa52		;; fa7a: d2 52 fa    .R.
-FA7F  C9      		ret			;; fa7d: c9          .
+FA4D  CD57FE  	Lcmd:	call	Lfe57	; C=2
+FA50  D1      		pop	d		;; fa50: d1          .
+FA51  E1      		pop	h		;; fa51: e1          .
+FA52  CD8BFF  	Lfa52:	call	Lff8b		;; fa52: cd 8b ff    ...
+FA55  FE42    		cpi	'B'		;; fa55: fe 42       .B
+FA57  C252FA  		jnz	Lfa52		;; fa57: c2 52 fa    .R.
+FA5A  3601    		mvi	m,001h		;; fa5a: 36 01       6.
+FA5C  CD8BFF  	Lfa5c:	call	Lff8b		;; fa5c: cd 8b ff    ...
+FA5F  FE4E    		cpi	'N'		;; fa5f: fe 4e       .N
+FA61  CA69FA  		jz	Lfa69		;; fa61: ca 69 fa    .i.
+FA64  C6B0    		adi	-'P'		;; fa64: c6 b0       ..
+FA66  C226F8  		jnz	abort		;; fa66: c2 26 f8    .&.
+FA69  7E      	Lfa69:	mov	a,m		;; fa69: 7e          ~
+FA6A  17      		ral			;; fa6a: 17          .
+FA6B  77      		mov	m,a		;; fa6b: 77          w
+FA6C  D25CFA  		jnc	Lfa5c		;; fa6c: d2 5c fa    .\.
+FA6F  CD8BFF  		call	Lff8b		;; fa6f: cd 8b ff    ...
+FA72  FE46    		cpi	'F'		;; fa72: fe 46       .F
+FA74  C226F8  		jnz	abort		;; fa74: c2 26 f8    .&.
+FA77  CD6AFE  		call	Lfe6a		;; fa77: cd 6a fe    .j.
+FA7A  D252FA  		jnc	Lfa52		;; fa7a: d2 52 fa    .R.
+FA7D  C9      		ret			;; fa7d: c9          .
 		
-FA80  0C      	Mcmd:	inr	c		;; fa7e: 0c          .
-FA81  CD59FE  		call	Lfe57	; C=3
-FA84  C1      		pop	b		;; fa82: c1          .
-FA85  D1      		pop	d		;; fa83: d1          .
-FA86  E1      		pop	h		;; fa84: e1          .
-FA87  7E      	Lfa85:	mov	a,m		;; fa85: 7e          ~
-FA88  02      		stax	b		;; fa86: 02          .
-FA89  03      		inx	b		;; fa87: 03          .
-FA8A  CD6CFE  		call	Lfe6a		;; fa88: cd 6a fe    .j.
-FA8D  D287FA  		jnc	Lfa85		;; fa8b: d2 85 fa    ...
-FA90  C9      		ret			;; fa8e: c9          .
+FA7E  0C      	Mcmd:	inr	c		;; fa7e: 0c          .
+FA7F  CD57FE  		call	Lfe57	; C=3
+FA82  C1      		pop	b		;; fa82: c1          .
+FA83  D1      		pop	d		;; fa83: d1          .
+FA84  E1      		pop	h		;; fa84: e1          .
+FA85  7E      	Lfa85:	mov	a,m		;; fa85: 7e          ~
+FA86  02      		stax	b		;; fa86: 02          .
+FA87  03      		inx	b		;; fa87: 03          .
+FA88  CD6AFE  		call	Lfe6a		;; fa88: cd 6a fe    .j.
+FA8B  D285FA  		jnc	Lfa85		;; fa8b: d2 85 fa    ...
+FA8E  C9      		ret			;; fa8e: c9          .
 		
-FA91  CDC9FF  	Ncmd:	call	echin		;; fa8f: cd c7 ff    ...
-FA94  FE0D    		cpi	CR		;; fa92: fe 0d       ..
-FA96  C226F8  		jnz	abort		;; fa94: c2 26 f8    .&.
-FA99  CD9AFE  	Lfa97:	call	nulout		;; fa97: cd 98 fe    ...
-FA9C  CD50FD  		call	punimm		;; fa9a: cd 4e fd    .N.
-FA9F  00      		db	NIL
-FAA0  C9      		ret			;; fa9e: c9          .
+FA8F  CDC7FF  	Ncmd:	call	echin		;; fa8f: cd c7 ff    ...
+FA92  FE0D    		cpi	CR		;; fa92: fe 0d       ..
+FA94  C226F8  		jnz	abort		;; fa94: c2 26 f8    .&.
+FA97  CD98FE  	Lfa97:	call	nulout		;; fa97: cd 98 fe    ...
+FA9A  CD4EFD  		call	punimm		;; fa9a: cd 4e fd    .N.
+FA9D  00      		db	NIL
+FA9E  C9      		ret			;; fa9e: c9          .
 		
-FAA1  CD96FF  	Pcmd:	call	Lff94	; setup T/F (ramtop) and X/Y/Z (BC)
-FAA4  C5      		push	b		;; faa2: c5          .
-FAA5  0E03    		mvi	c,3		;; faa3: 0e 03       ..
-FAA7  CD59FE  		call	Lfe57	; get 3 addresses, on stack
-FAAA  CD1AFE  		call	coneol		;; faa8: cd 18 fe    ...
-FAAD  C1      		pop	b	; BC = param3 - PROM addr
-FAAE  D1      		pop	d	; DE = param2 - high addr
-FAAF  E1      		pop	h	; HL = param1 - low addr
-FAB0  3E0F    		mvi	a,HIGH promam	; limit to 0fffH (4K)
-FAB2  A0      		ana	b		;; fab0: a0          .
-FAB3  47      		mov	b,a		;; fab1: 47          G
-FAB4  F1      		pop	psw	; X/Y/Z - 00/30/20
-FAB5  B0      		ora	b		;; fab3: b0          .
-FAB6  47      		mov	b,a		;; fab4: 47          G
-FAB7  78      	Lfab5:	mov	a,b		;; fab5: 78          x
-FAB8  D3F1    		out	promah		;; fab6: d3 f1       ..
-FABA  79      		mov	a,c		;; fab8: 79          y
-FABB  D3F2    		out	promal		;; fab9: d3 f2       ..
-FABD  03      		inx	b		;; fabb: 03          .
-FABE  3A0400  		lda	ramtop		;; fabc: 3a 04 00    :..
-FAC1  AE      		xra	m		;; fabf: ae          .
-FAC2  D3F0    		out	promda		;; fac0: d3 f0       ..
-FAC4  DBF1    	Lfac2:	in	promst		;; fac2: db f1       ..
-FAC6  E601    		ani	uppbsy	; busy?
-FAC8  C2C4FA  		jnz	Lfac2		;; fac6: c2 c2 fa    ...
-FACB  DBF1    		in	promst		;; fac9: db f1       ..
-FACD  E602    		ani	uppok	; done/OK
-FACF  CAD9FA  		jz	Lfad7		;; facd: ca d7 fa    ...
-FAD2  CD6CFE  		call	Lfe6a	; check ++HL for reaching DE
-FAD5  D2B7FA  		jnc	Lfab5		;; fad3: d2 b5 fa    ...
-FAD8  C9      		ret		; done - success
+FA9F  CD94FF  	Pcmd:	call	Lff94	; setup T/F (ramtop) and X/Y/Z (BC)
+FAA2  C5      		push	b		;; faa2: c5          .
+FAA3  0E03    		mvi	c,3		;; faa3: 0e 03       ..
+FAA5  CD57FE  		call	Lfe57	; get 3 addresses, on stack
+FAA8  CD18FE  		call	coneol		;; faa8: cd 18 fe    ...
+FAAB  C1      		pop	b	; BC = param3 - PROM addr
+FAAC  D1      		pop	d	; DE = param2 - high addr
+FAAD  E1      		pop	h	; HL = param1 - low addr
+FAAE  3E0F    		mvi	a,HIGH promam	; limit to 0fffH (4K)
+FAB0  A0      		ana	b		;; fab0: a0          .
+FAB1  47      		mov	b,a		;; fab1: 47          G
+FAB2  F1      		pop	psw	; X/Y/Z - 00/30/20
+FAB3  B0      		ora	b		;; fab3: b0          .
+FAB4  47      		mov	b,a		;; fab4: 47          G
+FAB5  78      	Lfab5:	mov	a,b		;; fab5: 78          x
+FAB6  D3F1    		out	promah		;; fab6: d3 f1       ..
+FAB8  79      		mov	a,c		;; fab8: 79          y
+FAB9  D3F2    		out	promal		;; fab9: d3 f2       ..
+FABB  03      		inx	b		;; fabb: 03          .
+FABC  3A0400  		lda	ramtop		;; fabc: 3a 04 00    :..
+FABF  AE      		xra	m		;; fabf: ae          .
+FAC0  D3F0    		out	promda		;; fac0: d3 f0       ..
+FAC2  DBF1    	Lfac2:	in	promst		;; fac2: db f1       ..
+FAC4  E601    		ani	uppbsy	; busy?
+FAC6  C2C2FA  		jnz	Lfac2		;; fac6: c2 c2 fa    ...
+FAC9  DBF1    		in	promst		;; fac9: db f1       ..
+FACB  E602    		ani	uppok	; done/OK
+FACD  CAD7FA  		jz	Lfad7		;; facd: ca d7 fa    ...
+FAD0  CD6AFE  		call	Lfe6a	; check ++HL for reaching DE
+FAD3  D2B5FA  		jnc	Lfab5		;; fad3: d2 b5 fa    ...
+FAD6  C9      		ret		; done - success
 		
-FAD9  CD7CFE  	Lfad7:	call	adrout		;; fad7: cd 7a fe    .z.
-FADC  C326F8  		jmp	abort		;; fada: c3 26 f8    .&.
+FAD7  CD7AFE  	Lfad7:	call	adrout		;; fad7: cd 7a fe    .z.
+FADA  C326F8  		jmp	abort		;; fada: c3 26 f8    .&.
 		
-FADF  CDC9FF  	Qcmd:	call	echin		;; fadd: cd c7 ff    ...
-FAE2  FE0D    		cpi	CR		;; fae0: fe 0d       ..
-FAE4  C226F8  		jnz	abort		;; fae2: c2 26 f8    .&.
-FAE7  0604    		mvi	b,4	; 4 logical devices
-FAE9  21DEF8  		lxi	h,ldevtb	;; fae7: 21 dc f8    ...
-FAEC  CD1AFE  	Lfaea:	call	coneol		;; faea: cd 18 fe    ...
-FAEF  4E      		mov	c,m		;; faed: 4e          N
-FAF0  CD15FD  		call	conbrk		;; faee: cd 13 fd    ...
-FAF3  CD49FD  		call	conimm		;; faf1: cd 47 fd    .G.
-FAF6  3D      		db	'='
-FAF7  23      		inx	h		;; faf5: 23          #
-FAF8  7E      		mov	a,m		;; faf6: 7e          ~
-FAF9  2F      		cma			;; faf7: 2f          /
-FAFA  4F      		mov	c,a		;; faf8: 4f          O
-FAFB  23      		inx	h		;; faf9: 23          #
-FAFC  5E      		mov	e,m		;; fafa: 5e          ^
-FAFD  23      		inx	h		;; fafb: 23          #
-FAFE  56      		mov	d,m		;; fafc: 56          V
-FAFF  23      		inx	h		;; fafd: 23          #
-FB00  EB      		xchg			;; fafe: eb          .
-FB01  3A0300  		lda	iobyte		;; faff: 3a 03 00    :..
-FB04  A1      		ana	c		;; fb02: a1          .
-FB05  C5      		push	b		;; fb03: c5          .
-FB06  0604    		mvi	b,4	; 4 possible phys devices
-FB08  4E      	Lfb06:	mov	c,m		;; fb06: 4e          N
-FB09  23      		inx	h		;; fb07: 23          #
-FB0A  BE      		cmp	m		;; fb08: be          .
-FB0B  CA13FB  		jz	Lfb11		;; fb09: ca 11 fb    ...
-FB0E  23      		inx	h		;; fb0c: 23          #
-FB0F  05      		dcr	b		;; fb0d: 05          .
-FB10  C208FB  		jnz	Lfb06		;; fb0e: c2 06 fb    ...
-FB13  CD15FD  	Lfb11:	call	conbrk		;; fb11: cd 13 fd    ...
-FB16  EB      		xchg			;; fb14: eb          .
-FB17  C1      		pop	b		;; fb15: c1          .
-FB18  05      		dcr	b		;; fb16: 05          .
-FB19  C2ECFA  		jnz	Lfaea		;; fb17: c2 ea fa    ...
-FB1C  C9      		ret			;; fb1a: c9          .
+FADD  CDC7FF  	Qcmd:	call	echin		;; fadd: cd c7 ff    ...
+FAE0  FE0D    		cpi	CR		;; fae0: fe 0d       ..
+FAE2  C226F8  		jnz	abort		;; fae2: c2 26 f8    .&.
+FAE5  0604    		mvi	b,4	; 4 logical devices
+FAE7  21DCF8  		lxi	h,ldevtb	;; fae7: 21 dc f8    ...
+FAEA  CD18FE  	Lfaea:	call	coneol		;; faea: cd 18 fe    ...
+FAED  4E      		mov	c,m		;; faed: 4e          N
+FAEE  CD13FD  		call	conbrk		;; faee: cd 13 fd    ...
+FAF1  CD47FD  		call	conimm		;; faf1: cd 47 fd    .G.
+FAF4  3D      		db	'='
+FAF5  23      		inx	h		;; faf5: 23          #
+FAF6  7E      		mov	a,m		;; faf6: 7e          ~
+FAF7  2F      		cma			;; faf7: 2f          /
+FAF8  4F      		mov	c,a		;; faf8: 4f          O
+FAF9  23      		inx	h		;; faf9: 23          #
+FAFA  5E      		mov	e,m		;; fafa: 5e          ^
+FAFB  23      		inx	h		;; fafb: 23          #
+FAFC  56      		mov	d,m		;; fafc: 56          V
+FAFD  23      		inx	h		;; fafd: 23          #
+FAFE  EB      		xchg			;; fafe: eb          .
+FAFF  3A0300  		lda	iobyte		;; faff: 3a 03 00    :..
+FB02  A1      		ana	c		;; fb02: a1          .
+FB03  C5      		push	b		;; fb03: c5          .
+FB04  0604    		mvi	b,4	; 4 possible phys devices
+FB06  4E      	Lfb06:	mov	c,m		;; fb06: 4e          N
+FB07  23      		inx	h		;; fb07: 23          #
+FB08  BE      		cmp	m		;; fb08: be          .
+FB09  CA11FB  		jz	Lfb11		;; fb09: ca 11 fb    ...
+FB0C  23      		inx	h		;; fb0c: 23          #
+FB0D  05      		dcr	b		;; fb0d: 05          .
+FB0E  C206FB  		jnz	Lfb06		;; fb0e: c2 06 fb    ...
+FB11  CD13FD  	Lfb11:	call	conbrk		;; fb11: cd 13 fd    ...
+FB14  EB      		xchg			;; fb14: eb          .
+FB15  C1      		pop	b		;; fb15: c1          .
+FB16  05      		dcr	b		;; fb16: 05          .
+FB17  C2EAFA  		jnz	Lfaea		;; fb17: c2 ea fa    ...
+FB1A  C9      		ret			;; fb1a: c9          .
 		
 		; R <bias> = Read HEX file from RDR: (C=2)
-FB1D  0D      	Rcmd:	dcr	c	; C=1
-FB1E  CD59FE  		call	Lfe57	; get 1 address, on stack
-FB21  CD1AFE  		call	coneol		;; fb1f: cd 18 fe    ...
-FB24  CD8DFF  	Lfb22:	call	Lff8b		;; fb22: cd 8b ff    ...
-FB27  FE3A    		cpi	':'		;; fb25: fe 3a       .:
-FB29  C224FB  		jnz	Lfb22		;; fb27: c2 22 fb    .".
-FB2C  AF      		xra	a		;; fb2a: af          .
-FB2D  57      		mov	d,a	; init checksum
-FB2E  CDF7FD  		call	Lfdf5	; num bytes
-FB31  CA69FB  		jz	Lfb67	; EOF record
-FB34  5F      		mov	e,a		;; fb32: 5f          _
-FB35  CDF7FD  		call	Lfdf5	; addr high
-FB38  67      		mov	h,a		;; fb36: 67          g
-FB39  CDF7FD  		call	Lfdf5	; addr low
-FB3C  6F      		mov	l,a		;; fb3a: 6f          o
-FB3D  CDF7FD  		call	Lfdf5	; rec type - discard
-FB40  4B      		mov	c,e	; C=E=num bytes
-FB41  E5      		push	h		;; fb3f: e5          .
-FB42  2100FF  		lxi	h,-256	; buffer on stack
-FB45  39      		dad	sp		;; fb43: 39          9
-FB46  CDF7FD  	Lfb44:	call	Lfdf5	; data byte
-FB49  77      		mov	m,a		;; fb47: 77          w
-FB4A  23      		inx	h		;; fb48: 23          #
-FB4B  1D      		dcr	e		;; fb49: 1d          .
-FB4C  C246FB  		jnz	Lfb44		;; fb4a: c2 44 fb    .D.
-FB4F  CDF7FD  		call	Lfdf5	; checksum
-FB52  C226F8  		jnz	abort		;; fb50: c2 26 f8    .&.
-FB55  D1      		pop	d	; DE=load addr
-FB56  E3      		xthl		; TOS=buf end, HL=bias
-FB57  EB      		xchg		; DE=bias, HL=load addr
-FB58  19      		dad	d	; HL+=bias (mem addr)
-FB59  0600    		mvi	b,0
-FB5B  09      		dad	b	; HL+=num bytes (end of mem adr)
-FB5C  EB      		xchg		; DE=mem addr end, HL=bias
-FB5D  E3      		xthl		; TOS=bias, HL=buf end
+FB1B  0D      	Rcmd:	dcr	c	; C=1
+FB1C  CD57FE  		call	Lfe57	; get 1 address, on stack
+FB1F  CD18FE  		call	coneol		;; fb1f: cd 18 fe    ...
+FB22  CD8BFF  	Lfb22:	call	Lff8b		;; fb22: cd 8b ff    ...
+FB25  FE3A    		cpi	':'		;; fb25: fe 3a       .:
+FB27  C222FB  		jnz	Lfb22		;; fb27: c2 22 fb    .".
+FB2A  AF      		xra	a		;; fb2a: af          .
+FB2B  57      		mov	d,a	; init checksum
+FB2C  CDF5FD  		call	Lfdf5	; num bytes
+FB2F  CA67FB  		jz	Lfb67	; EOF record
+FB32  5F      		mov	e,a		;; fb32: 5f          _
+FB33  CDF5FD  		call	Lfdf5	; addr high
+FB36  67      		mov	h,a		;; fb36: 67          g
+FB37  CDF5FD  		call	Lfdf5	; addr low
+FB3A  6F      		mov	l,a		;; fb3a: 6f          o
+FB3B  CDF5FD  		call	Lfdf5	; rec type - discard
+FB3E  4B      		mov	c,e	; C=E=num bytes
+FB3F  E5      		push	h		;; fb3f: e5          .
+FB40  2100FF  		lxi	h,-256	; buffer on stack
+FB43  39      		dad	sp		;; fb43: 39          9
+FB44  CDF5FD  	Lfb44:	call	Lfdf5	; data byte
+FB47  77      		mov	m,a		;; fb47: 77          w
+FB48  23      		inx	h		;; fb48: 23          #
+FB49  1D      		dcr	e		;; fb49: 1d          .
+FB4A  C244FB  		jnz	Lfb44		;; fb4a: c2 44 fb    .D.
+FB4D  CDF5FD  		call	Lfdf5	; checksum
+FB50  C226F8  		jnz	abort		;; fb50: c2 26 f8    .&.
+FB53  D1      		pop	d	; DE=load addr
+FB54  E3      		xthl		; TOS=buf end, HL=bias
+FB55  EB      		xchg		; DE=bias, HL=load addr
+FB56  19      		dad	d	; HL+=bias (mem addr)
+FB57  0600    		mvi	b,0
+FB59  09      		dad	b	; HL+=num bytes (end of mem adr)
+FB5A  EB      		xchg		; DE=mem addr end, HL=bias
+FB5B  E3      		xthl		; TOS=bias, HL=buf end
 		; copy buf backwards into memory...
-FB5E  2B      	Lfb5c:	dcx	h		;; fb5c: 2b          +
-FB5F  7E      		mov	a,m		;; fb5d: 7e          ~
-FB60  1B      		dcx	d		;; fb5e: 1b          .
-FB61  12      		stax	d		;; fb5f: 12          .
-FB62  0D      		dcr	c		;; fb60: 0d          .
-FB63  C25EFB  		jnz	Lfb5c		;; fb61: c2 5c fb    .\.
-FB66  C324FB  		jmp	Lfb22	; look for next line
+FB5C  2B      	Lfb5c:	dcx	h		;; fb5c: 2b          +
+FB5D  7E      		mov	a,m		;; fb5d: 7e          ~
+FB5E  1B      		dcx	d		;; fb5e: 1b          .
+FB5F  12      		stax	d		;; fb5f: 12          .
+FB60  0D      		dcr	c		;; fb60: 0d          .
+FB61  C25CFB  		jnz	Lfb5c		;; fb61: c2 5c fb    .\.
+FB64  C322FB  		jmp	Lfb22	; look for next line
 		
 		; HEX EOF record
-FB69  2A0400  	Lfb67:	lhld	ramtop		;; fb67: 2a 04 00    *..
-FB6C  2EE1    		mvi	l,LOW jmpPC+2	;; fb6a: 2e e1       ..
-FB6E  CDF7FD  		call	Lfdf5	; entry high
-FB71  77      		mov	m,a		;; fb6f: 77          w
-FB72  2B      		dcx	h		;; fb70: 2b          +
-FB73  CDF7FD  		call	Lfdf5	; entry low
-FB76  77      		mov	m,a		;; fb74: 77          w
-FB77  E1      		pop	h	; discard bias
-FB78  C9      		ret
+FB67  2A0400  	Lfb67:	lhld	ramtop		;; fb67: 2a 04 00    *..
+FB6A  2EE1    		mvi	l,LOW jmpPC+2	;; fb6a: 2e e1       ..
+FB6C  CDF5FD  		call	Lfdf5	; entry high
+FB6F  77      		mov	m,a		;; fb6f: 77          w
+FB70  2B      		dcx	h		;; fb70: 2b          +
+FB71  CDF5FD  		call	Lfdf5	; entry low
+FB74  77      		mov	m,a		;; fb74: 77          w
+FB75  E1      		pop	h	; discard bias
+FB76  C9      		ret
 		
-FB79  CDA5FE  	Scmd:	call	adrin		;; fb77: cd a3 fe    ...
-FB7C  D8      		rc			;; fb7a: d8          .
-FB7D  7E      	Lfb7b:	mov	a,m		;; fb7b: 7e          ~
-FB7E  CD84FE  		call	hexout		;; fb7c: cd 82 fe    ...
-FB81  CD49FD  		call	conimm		;; fb7f: cd 47 fd    .G.
-FB84  2D      		db	'-'
-FB85  CDF9FE  		call	trmin		;; fb83: cd f7 fe    ...
-FB88  D8      		rc			;; fb86: d8          .
-FB89  CA93FB  		jz	Lfb91		;; fb87: ca 91 fb    ...
-FB8C  EB      		xchg			;; fb8a: eb          .
-FB8D  CDABFE  		call	Lfea9		;; fb8b: cd a9 fe    ...
-FB90  EB      		xchg			;; fb8e: eb          .
-FB91  73      		mov	m,e		;; fb8f: 73          s
-FB92  D8      		rc			;; fb90: d8          .
-FB93  23      	Lfb91:	inx	h		;; fb91: 23          #
-FB94  C37DFB  		jmp	Lfb7b		;; fb92: c3 7b fb    .{.
+FB77  CDA3FE  	Scmd:	call	adrin		;; fb77: cd a3 fe    ...
+FB7A  D8      		rc			;; fb7a: d8          .
+FB7B  7E      	Lfb7b:	mov	a,m		;; fb7b: 7e          ~
+FB7C  CD82FE  		call	hexout		;; fb7c: cd 82 fe    ...
+FB7F  CD47FD  		call	conimm		;; fb7f: cd 47 fd    .G.
+FB82  2D      		db	'-'
+FB83  CDF7FE  		call	trmin		;; fb83: cd f7 fe    ...
+FB86  D8      		rc			;; fb86: d8          .
+FB87  CA91FB  		jz	Lfb91		;; fb87: ca 91 fb    ...
+FB8A  EB      		xchg			;; fb8a: eb          .
+FB8B  CDA9FE  		call	Lfea9		;; fb8b: cd a9 fe    ...
+FB8E  EB      		xchg			;; fb8e: eb          .
+FB8F  73      		mov	m,e		;; fb8f: 73          s
+FB90  D8      		rc			;; fb90: d8          .
+FB91  23      	Lfb91:	inx	h		;; fb91: 23          #
+FB92  C37BFB  		jmp	Lfb7b		;; fb92: c3 7b fb    .{.
 		
-FB97  CD96FF  	Tcmd:	call	Lff94		;; fb95: cd 94 ff    ...
-FB9A  0E00    		mvi	c,0		;; fb98: 0e 00       ..
-FB9C  C5      		push	b		;; fb9a: c5          .
-FB9D  0E02    		mvi	c,2		;; fb9b: 0e 02       ..
-FB9F  CD59FE  		call	Lfe57		;; fb9d: cd 57 fe    .W.
-FBA2  D1      		pop	d		;; fba0: d1          .
-FBA3  E1      		pop	h		;; fba1: e1          .
-FBA4  C1      		pop	b		;; fba2: c1          .
-FBA5  78      	Lfba3:	mov	a,b		;; fba3: 78          x
-FBA6  D3F1    		out	promah		;; fba4: d3 f1       ..
-FBA8  79      		mov	a,c		;; fba6: 79          y
-FBA9  D3F2    		out	promal		;; fba7: d3 f2       ..
-FBAB  03      		inx	b		;; fba9: 03          .
-FBAC  DBF0    		in	promda		;; fbaa: db f0       ..
-FBAE  E5      		push	h		;; fbac: e5          .
-FBAF  210400  		lxi	h,ramtop	;; fbad: 21 04 00    ...
-FBB2  AE      		xra	m		;; fbb0: ae          .
-FBB3  E1      		pop	h		;; fbb1: e1          .
-FBB4  77      		mov	m,a		;; fbb2: 77          w
-FBB5  DBF1    		in	promst		;; fbb3: db f1       ..
-FBB7  E602    		ani	uppok		;; fbb5: e6 02       ..
-FBB9  CA26F8  		jz	abort		;; fbb7: ca 26 f8    .&.
-FBBC  CD6CFE  		call	Lfe6a		;; fbba: cd 6a fe    .j.
-FBBF  D2A5FB  		jnc	Lfba3		;; fbbd: d2 a3 fb    ...
-FBC2  C9      		ret			;; fbc0: c9          .
+FB95  CD94FF  	Tcmd:	call	Lff94		;; fb95: cd 94 ff    ...
+FB98  0E00    		mvi	c,0		;; fb98: 0e 00       ..
+FB9A  C5      		push	b		;; fb9a: c5          .
+FB9B  0E02    		mvi	c,2		;; fb9b: 0e 02       ..
+FB9D  CD57FE  		call	Lfe57		;; fb9d: cd 57 fe    .W.
+FBA0  D1      		pop	d		;; fba0: d1          .
+FBA1  E1      		pop	h		;; fba1: e1          .
+FBA2  C1      		pop	b		;; fba2: c1          .
+FBA3  78      	Lfba3:	mov	a,b		;; fba3: 78          x
+FBA4  D3F1    		out	promah		;; fba4: d3 f1       ..
+FBA6  79      		mov	a,c		;; fba6: 79          y
+FBA7  D3F2    		out	promal		;; fba7: d3 f2       ..
+FBA9  03      		inx	b		;; fba9: 03          .
+FBAA  DBF0    		in	promda		;; fbaa: db f0       ..
+FBAC  E5      		push	h		;; fbac: e5          .
+FBAD  210400  		lxi	h,ramtop	;; fbad: 21 04 00    ...
+FBB0  AE      		xra	m		;; fbb0: ae          .
+FBB1  E1      		pop	h		;; fbb1: e1          .
+FBB2  77      		mov	m,a		;; fbb2: 77          w
+FBB3  DBF1    		in	promst		;; fbb3: db f1       ..
+FBB5  E602    		ani	uppok		;; fbb5: e6 02       ..
+FBB7  CA26F8  		jz	abort		;; fbb7: ca 26 f8    .&.
+FBBA  CD6AFE  		call	Lfe6a		;; fbba: cd 6a fe    .j.
+FBBD  D2A3FB  		jnc	Lfba3		;; fbbd: d2 a3 fb    ...
+FBC0  C9      		ret			;; fbc0: c9          .
 		
-FBC3  CD59FE  	Wcmd:	call	Lfe57	; C=2
-FBC6  CD1AFE  		call	coneol		;; fbc4: cd 18 fe    ...
-FBC9  D1      		pop	d		;; fbc7: d1          .
-FBCA  E1      		pop	h		;; fbc8: e1          .
-FBCB  CD50FD  	Lfbc9:	call	punimm		;; fbc9: cd 4e fd    .N.
-FBCE  3A      		db	':'
+FBC1  CD57FE  	Wcmd:	call	Lfe57	; C=2
+FBC4  CD18FE  		call	coneol		;; fbc4: cd 18 fe    ...
+FBC7  D1      		pop	d		;; fbc7: d1          .
+FBC8  E1      		pop	h		;; fbc8: e1          .
+FBC9  CD4EFD  	Lfbc9:	call	punimm		;; fbc9: cd 4e fd    .N.
+FBCC  3A      		db	':'
 			; count number of bytes in record
-FBCF  011000  		lxi	b,16		;; fbcd: 01 10 00    ...
-FBD2  E5      		push	h		;; fbd0: e5          .
-FBD3  04      	Lfbd1:	inr	b		;; fbd1: 04          .
-FBD4  0D      		dcr	c		;; fbd2: 0d          .
-FBD5  CADEFB  		jz	Lfbdc		;; fbd3: ca dc fb    ...
-FBD8  CD6CFE  		call	Lfe6a	; check ++HL against DE
-FBDB  D2D3FB  		jnc	Lfbd1		;; fbd9: d2 d1 fb    ...
+FBCD  011000  		lxi	b,16		;; fbcd: 01 10 00    ...
+FBD0  E5      		push	h		;; fbd0: e5          .
+FBD1  04      	Lfbd1:	inr	b		;; fbd1: 04          .
+FBD2  0D      		dcr	c		;; fbd2: 0d          .
+FBD3  CADCFB  		jz	Lfbdc		;; fbd3: ca dc fb    ...
+FBD6  CD6AFE  		call	Lfe6a	; check ++HL against DE
+FBD9  D2D1FB  		jnc	Lfbd1		;; fbd9: d2 d1 fb    ...
 		; B=num bytes
-FBDE  E1      	Lfbdc:	pop	h		;; fbdc: e1          .
-FBDF  D5      		push	d		;; fbdd: d5          .
-FBE0  1600    		mvi	d,0		;; fbde: 16 00       ..
-FBE2  78      		mov	a,b		;; fbe0: 78          x
-FBE3  CDE3FE  		call	punhex	; num bytes
-FBE6  CDDBFE  		call	punadr	; addr H/L
-FBE9  AF      		xra	a
-FBEA  CDE3FE  		call	punhex	; rec type (00)
-FBED  7E      	Lfbeb:	mov	a,m		;; fbeb: 7e          ~
-FBEE  CDE3FE  		call	punhex	; data bytes
-FBF1  23      		inx	h		;; fbef: 23          #
-FBF2  05      		dcr	b		;; fbf0: 05          .
-FBF3  C2EDFB  		jnz	Lfbeb		;; fbf1: c2 eb fb    ...
-FBF6  AF      		xra	a		;; fbf4: af          .
-FBF7  92      		sub	d		;; fbf5: 92          .
-FBF8  CDE3FE  		call	punhex	; checksum
-FBFB  D1      		pop	d		;; fbf9: d1          .
-FBFC  2B      		dcx	h		;; fbfa: 2b          +
-FBFD  CD08FF  		call	puneol		;; fbfb: cd 06 ff    ...
-FC00  CD6CFE  		call	Lfe6a	; check ++HL against DE
-FC03  D2CBFB  		jnc	Lfbc9	; do another record
-FC06  C9      		ret
+FBDC  E1      	Lfbdc:	pop	h		;; fbdc: e1          .
+FBDD  D5      		push	d		;; fbdd: d5          .
+FBDE  1600    		mvi	d,0		;; fbde: 16 00       ..
+FBE0  78      		mov	a,b		;; fbe0: 78          x
+FBE1  CDE1FE  		call	punhex	; num bytes
+FBE4  CDD9FE  		call	punadr	; addr H/L
+FBE7  AF      		xra	a
+FBE8  CDE1FE  		call	punhex	; rec type (00)
+FBEB  7E      	Lfbeb:	mov	a,m		;; fbeb: 7e          ~
+FBEC  CDE1FE  		call	punhex	; data bytes
+FBEF  23      		inx	h		;; fbef: 23          #
+FBF0  05      		dcr	b		;; fbf0: 05          .
+FBF1  C2EBFB  		jnz	Lfbeb		;; fbf1: c2 eb fb    ...
+FBF4  AF      		xra	a		;; fbf4: af          .
+FBF5  92      		sub	d		;; fbf5: 92          .
+FBF6  CDE1FE  		call	punhex	; checksum
+FBF9  D1      		pop	d		;; fbf9: d1          .
+FBFA  2B      		dcx	h		;; fbfa: 2b          +
+FBFB  CD06FF  		call	puneol		;; fbfb: cd 06 ff    ...
+FBFE  CD6AFE  		call	Lfe6a	; check ++HL against DE
+FC01  D2C9FB  		jnc	Lfbc9	; do another record
+FC04  C9      		ret
 		
-FC07  2162FC  	Xcmd:	lxi	h,regtbl	;; fc05: 21 60 fc    .`.
-FC0A  CDF9FE  		call	trmin		;; fc08: cd f7 fe    ...
-FC0D  DA4BFC  		jc	regall	; CR hit
-FC10  0E0C    		mvi	c,12		;; fc0e: 0e 0c       ..
-FC12  BE      	Lfc10:	cmp	m		;; fc10: be          .
-FC13  CA20FC  		jz	Lfc1e	; matched reg-id
-FC16  23      		inx	h		;; fc14: 23          #
-FC17  23      		inx	h		;; fc15: 23          #
-FC18  23      		inx	h		;; fc16: 23          #
-FC19  0D      		dcr	c		;; fc17: 0d          .
-FC1A  C212FC  		jnz	Lfc10		;; fc18: c2 10 fc    ...
-FC1D  C326F8  		jmp	abort		;; fc1b: c3 26 f8    .&.
+FC05  2160FC  	Xcmd:	lxi	h,regtbl	;; fc05: 21 60 fc    .`.
+FC08  CDF7FE  		call	trmin		;; fc08: cd f7 fe    ...
+FC0B  DA49FC  		jc	regall	; CR hit
+FC0E  0E0C    		mvi	c,12		;; fc0e: 0e 0c       ..
+FC10  BE      	Lfc10:	cmp	m		;; fc10: be          .
+FC11  CA1EFC  		jz	Lfc1e	; matched reg-id
+FC14  23      		inx	h		;; fc14: 23          #
+FC15  23      		inx	h		;; fc15: 23          #
+FC16  23      		inx	h		;; fc16: 23          #
+FC17  0D      		dcr	c		;; fc17: 0d          .
+FC18  C210FC  		jnz	Lfc10		;; fc18: c2 10 fc    ...
+FC1B  C326F8  		jmp	abort		;; fc1b: c3 26 f8    .&.
 		
-FC20  CD13FD  	Lfc1e:	call	space		;; fc1e: cd 11 fd    ...
-FC23  CD45FE  	Lfc21:	call	regout		;; fc21: cd 43 fe    .C.
-FC26  CD49FD  		call	conimm		;; fc24: cd 47 fd    .G.
-FC29  2D      		db	'-'
-FC2A  CDF9FE  		call	trmin		;; fc28: cd f7 fe    ...
-FC2D  D8      		rc			;; fc2b: d8          .
-FC2E  CA41FC  		jz	Lfc3f		;; fc2c: ca 3f fc    .?.
-FC31  E5      		push	h		;; fc2f: e5          .
-FC32  C5      		push	b		;; fc30: c5          .
-FC33  CDABFE  		call	Lfea9		;; fc31: cd a9 fe    ...
-FC36  7D      		mov	a,l		;; fc34: 7d          }
-FC37  12      		stax	d		;; fc35: 12          .
-FC38  F1      		pop	psw		;; fc36: f1          .
-FC39  B7      		ora	a		;; fc37: b7          .
-FC3A  FA40FC  		jm	Lfc3e		;; fc38: fa 3e fc    .>.
-FC3D  13      		inx	d		;; fc3b: 13          .
-FC3E  7C      		mov	a,h		;; fc3c: 7c          |
-FC3F  12      		stax	d		;; fc3d: 12          .
-FC40  E1      	Lfc3e:	pop	h		;; fc3e: e1          .
-FC41  AF      	Lfc3f:	xra	a		;; fc3f: af          .
-FC42  B6      		ora	m		;; fc40: b6          .
-FC43  F8      		rm			;; fc41: f8          .
-FC44  78      		mov	a,b		;; fc42: 78          x
-FC45  FE0D    		cpi	CR		;; fc43: fe 0d       ..
-FC47  C8      		rz			;; fc45: c8          .
-FC48  C323FC  		jmp	Lfc21		;; fc46: c3 21 fc    ...
+FC1E  CD11FD  	Lfc1e:	call	space		;; fc1e: cd 11 fd    ...
+FC21  CD43FE  	Lfc21:	call	regout		;; fc21: cd 43 fe    .C.
+FC24  CD47FD  		call	conimm		;; fc24: cd 47 fd    .G.
+FC27  2D      		db	'-'
+FC28  CDF7FE  		call	trmin		;; fc28: cd f7 fe    ...
+FC2B  D8      		rc			;; fc2b: d8          .
+FC2C  CA3FFC  		jz	Lfc3f		;; fc2c: ca 3f fc    .?.
+FC2F  E5      		push	h		;; fc2f: e5          .
+FC30  C5      		push	b		;; fc30: c5          .
+FC31  CDA9FE  		call	Lfea9		;; fc31: cd a9 fe    ...
+FC34  7D      		mov	a,l		;; fc34: 7d          }
+FC35  12      		stax	d		;; fc35: 12          .
+FC36  F1      		pop	psw		;; fc36: f1          .
+FC37  B7      		ora	a		;; fc37: b7          .
+FC38  FA3EFC  		jm	Lfc3e		;; fc38: fa 3e fc    .>.
+FC3B  13      		inx	d		;; fc3b: 13          .
+FC3C  7C      		mov	a,h		;; fc3c: 7c          |
+FC3D  12      		stax	d		;; fc3d: 12          .
+FC3E  E1      	Lfc3e:	pop	h		;; fc3e: e1          .
+FC3F  AF      	Lfc3f:	xra	a		;; fc3f: af          .
+FC40  B6      		ora	m		;; fc40: b6          .
+FC41  F8      		rm			;; fc41: f8          .
+FC42  78      		mov	a,b		;; fc42: 78          x
+FC43  FE0D    		cpi	CR		;; fc43: fe 0d       ..
+FC45  C8      		rz			;; fc45: c8          .
+FC46  C321FC  		jmp	Lfc21		;; fc46: c3 21 fc    ...
 		
 		; HL=regtbl
-FC4B  CD1AFE  	regall:	call	coneol		;; fc49: cd 18 fe    ...
-FC4E  CD13FD  	Lfc4c:	call	space		;; fc4c: cd 11 fd    ...
-FC51  AF      		xra	a		;; fc4f: af          .
-FC52  B6      		ora	m		;; fc50: b6          .
-FC53  F8      		rm		; end of table marked 0ffh
-FC54  4E      		mov	c,m		;; fc52: 4e          N
-FC55  CD15FD  		call	conbrk		;; fc53: cd 13 fd    ...
-FC58  CD49FD  		call	conimm		;; fc56: cd 47 fd    .G.
-FC5B  3D      		db	'='
-FC5C  CD45FE  		call	regout		;; fc5a: cd 43 fe    .C.
-FC5F  C34EFC  		jmp	Lfc4c		;; fc5d: c3 4c fc    .L.
+FC49  CD18FE  	regall:	call	coneol		;; fc49: cd 18 fe    ...
+FC4C  CD11FD  	Lfc4c:	call	space		;; fc4c: cd 11 fd    ...
+FC4F  AF      		xra	a		;; fc4f: af          .
+FC50  B6      		ora	m		;; fc50: b6          .
+FC51  F8      		rm		; end of table marked 0ffh
+FC52  4E      		mov	c,m		;; fc52: 4e          N
+FC53  CD13FD  		call	conbrk		;; fc53: cd 13 fd    ...
+FC56  CD47FD  		call	conimm		;; fc56: cd 47 fd    .G.
+FC59  3D      		db	'='
+FC5A  CD43FE  		call	regout		;; fc5a: cd 43 fe    .C.
+FC5D  C34CFC  		jmp	Lfc4c		;; fc5d: c3 4c fc    .L.
 		
 		; decoding of X command parameters
 		; how/where to access saved registers
-FC62  41      	regtbl:	db 'A' !
-FC63  CF      	 db LOW savPSW+1!
-FC64  00      	 db 0	; A reg
-FC65  42      		db 'B' !
-FC66  CB      	 db LOW savBC+1 !
-FC67  00      	 db 0	; B reg
-FC68  43      		db 'C' !
-FC69  CA      	 db LOW savBC   !
-FC6A  00      	 db 0	; C reg
-FC6B  44      		db 'D' !
-FC6C  C9      	 db LOW savDE+1 !
-FC6D  00      	 db 0	; D reg
-FC6E  45      		db 'E' !
-FC6F  C8      	 db LOW savDE   !
-FC70  00      	 db 0	; E reg
-FC71  46      		db 'F' !
-FC72  CE      	 db LOW savPSW  !
-FC73  00      	 db 0	; flags
-FC74  48      		db 'H' !
-FC75  DD      	 db LOW lxiHL+2 !
-FC76  00      	 db 0	; H reg
-FC77  49      		db 'I' !
-FC78  CD      	 db LOW savIM+1 !
-FC79  00      	 db 0	; imask
-FC7A  4C      		db 'L' !
-FC7B  DC      	 db LOW lxiHL+1 !
-FC7C  00      	 db 0	; L reg
-FC7D  4D      		db 'M' !
-FC7E  DD      	 db LOW lxiHL+2 !
-FC7F  01      	 db 1	; HL (M ptr)
-FC80  50      		db 'P' !
-FC81  E1      	 db LOW jmpPC+2 !
-FC82  01      	 db 1	; PC
-FC83  53      		db 'S' !
-FC84  D1      	 db LOW savSP+1 !
-FC85  01      	 db 1	; SP
-FC86  FF      		db 0ffh	; termination
+FC60  41      	regtbl:	db 'A' !
+FC61  CF      	 db LOW savPSW+1!
+FC62  00      	 db 0	; A reg
+FC63  42      		db 'B' !
+FC64  CB      	 db LOW savBC+1 !
+FC65  00      	 db 0	; B reg
+FC66  43      		db 'C' !
+FC67  CA      	 db LOW savBC   !
+FC68  00      	 db 0	; C reg
+FC69  44      		db 'D' !
+FC6A  C9      	 db LOW savDE+1 !
+FC6B  00      	 db 0	; D reg
+FC6C  45      		db 'E' !
+FC6D  C8      	 db LOW savDE   !
+FC6E  00      	 db 0	; E reg
+FC6F  46      		db 'F' !
+FC70  CE      	 db LOW savPSW  !
+FC71  00      	 db 0	; flags
+FC72  48      		db 'H' !
+FC73  DD      	 db LOW lxiHL+2 !
+FC74  00      	 db 0	; H reg
+FC75  49      		db 'I' !
+FC76  CD      	 db LOW savIM+1 !
+FC77  00      	 db 0	; imask
+FC78  4C      		db 'L' !
+FC79  DC      	 db LOW lxiHL+1 !
+FC7A  00      	 db 0	; L reg
+FC7B  4D      		db 'M' !
+FC7C  DD      	 db LOW lxiHL+2 !
+FC7D  01      	 db 1	; HL (M ptr)
+FC7E  50      		db 'P' !
+FC7F  E1      	 db LOW jmpPC+2 !
+FC80  01      	 db 1	; PC
+FC81  53      		db 'S' !
+FC82  D1      	 db LOW savSP+1 !
+FC83  01      	 db 1	; SP
+FC84  FF      		db 0ffh	; termination
 		
-FC87  3A0300  	conin:	lda	iobyte
-FC8A  E603    		ani	003h		;; fc88: e6 03       ..
-FC8C  C299FC  		jnz	Lfc97		;; fc8a: c2 97 fc    ...
-FC8F  DBF5    	Lfc8d:	in	ttysts		;; fc8d: db f5       ..
-FC91  E602    		ani	002h		;; fc8f: e6 02       ..
-FC93  CA8FFC  		jz	Lfc8d		;; fc91: ca 8d fc    ...
-FC96  DBF4    		in	ttydat		;; fc94: db f4       ..
-FC98  C9      		ret			;; fc96: c9          .
+FC85  3A0300  	conin:	lda	iobyte
+FC88  E603    		ani	003h		;; fc88: e6 03       ..
+FC8A  C297FC  		jnz	Lfc97		;; fc8a: c2 97 fc    ...
+FC8D  DBF5    	Lfc8d:	in	ttysts		;; fc8d: db f5       ..
+FC8F  E602    		ani	002h		;; fc8f: e6 02       ..
+FC91  CA8DFC  		jz	Lfc8d		;; fc91: ca 8d fc    ...
+FC94  DBF4    		in	ttydat		;; fc94: db f4       ..
+FC96  C9      		ret			;; fc96: c9          .
 		
-FC99  FE01    	Lfc97:	cpi	001h		;; fc97: fe 01       ..
-FC9B  C2A8FC  		jnz	Lfca6		;; fc99: c2 a6 fc    ...
-FC9E  DBF7    	Lfc9c:	in	crtsts		;; fc9c: db f7       ..
-FCA0  E602    		ani	002h		;; fc9e: e6 02       ..
-FCA2  CA9EFC  		jz	Lfc9c		;; fca0: ca 9c fc    ...
-FCA5  DBF6    		in	crtdat		;; fca3: db f6       ..
-FCA7  C9      		ret			;; fca5: c9          .
+FC97  FE01    	Lfc97:	cpi	001h		;; fc97: fe 01       ..
+FC99  C2A6FC  		jnz	Lfca6		;; fc99: c2 a6 fc    ...
+FC9C  DBF7    	Lfc9c:	in	crtsts		;; fc9c: db f7       ..
+FC9E  E602    		ani	002h		;; fc9e: e6 02       ..
+FCA0  CA9CFC  		jz	Lfc9c		;; fca0: ca 9c fc    ...
+FCA3  DBF6    		in	crtdat		;; fca3: db f6       ..
+FCA5  C9      		ret			;; fca5: c9          .
 		
-FCA8  FE02    	Lfca6:	cpi	002h		;; fca6: fe 02       ..
-FCAA  CABAFC  		jz	rdrin		;; fca8: ca b8 fc    ...
-FCAD  3EE8    		mvi	a,LOW uc1in	;; fcab: 3e e8       >.
-FCAF  C30CFD  		jmp	usrvec		;; fcad: c3 0a fd    ...
+FCA6  FE02    	Lfca6:	cpi	002h		;; fca6: fe 02       ..
+FCA8  CAB8FC  		jz	rdrin		;; fca8: ca b8 fc    ...
+FCAB  3EE8    		mvi	a,LOW uc1in	;; fcab: 3e e8       >.
+FCAD  C30AFD  		jmp	usrvec		;; fcad: c3 0a fd    ...
 		
-FCB2  CDA6FD  	brkchk:	call	consts		;; fcb0: cd a4 fd    ...
-FCB5  B7      		ora	a		;; fcb3: b7          .
-FCB6  C8      		rz			;; fcb4: c8          .
-FCB7  C3C9FF  		jmp	echin		;; fcb5: c3 c7 ff    ...
+FCB0  CDA4FD  	brkchk:	call	consts		;; fcb0: cd a4 fd    ...
+FCB3  B7      		ora	a		;; fcb3: b7          .
+FCB4  C8      		rz			;; fcb4: c8          .
+FCB5  C3C7FF  		jmp	echin		;; fcb5: c3 c7 ff    ...
 		
 		; get char from RDR:, return CY on timeout
-FCBA  E5      	rdrin:	push	h		;; fcb8: e5          .
-FCBB  210300  		lxi	h,iobyte	;; fcb9: 21 03 00    ...
-FCBE  7E      		mov	a,m		;; fcbc: 7e          ~
-FCBF  E60C    		ani	00ch		;; fcbd: e6 0c       ..
-FCC1  C2E1FC  		jnz	Lfcdf		;; fcbf: c2 df fc    ...
+FCB8  E5      	rdrin:	push	h		;; fcb8: e5          .
+FCB9  210300  		lxi	h,iobyte	;; fcb9: 21 03 00    ...
+FCBC  7E      		mov	a,m		;; fcbc: 7e          ~
+FCBD  E60C    		ani	00ch		;; fcbd: e6 0c       ..
+FCBF  C2DFFC  		jnz	Lfcdf		;; fcbf: c2 df fc    ...
 		; TTY PTR
-FCC4  3E02    		mvi	a,ttyadv	;; fcc2: 3e 02       >.
-FCC6  D3F9    		out	ptctl		;; fcc4: d3 f9       ..
-FCC8  26FA    		mvi	h,250	; approx 1/4 sec
-FCCA  DBF5    	Lfcc8:	in	ttysts		;; fcc8: db f5       ..
-FCCC  E602    		ani	002h		;; fcca: e6 02       ..
-FCCE  C2DCFC  		jnz	Lfcda		;; fccc: c2 da fc    ...
-FCD1  CD3DFE  		call	wt1ms	; wait for 1ms tick
-FCD4  25      		dcr	h		;; fcd2: 25          %
-FCD5  C2CAFC  		jnz	Lfcc8		;; fcd3: c2 c8 fc    ...
-FCD8  AF      	Lfcd6:	xra	a		;; fcd6: af          .
-FCD9  37      		stc			;; fcd7: 37          7
-FCDA  E1      		pop	h		;; fcd8: e1          .
-FCDB  C9      		ret			;; fcd9: c9          .
+FCC2  3E02    		mvi	a,ttyadv	;; fcc2: 3e 02       >.
+FCC4  D3F9    		out	ptctl		;; fcc4: d3 f9       ..
+FCC6  26FA    		mvi	h,250	; approx 1/4 sec
+FCC8  DBF5    	Lfcc8:	in	ttysts		;; fcc8: db f5       ..
+FCCA  E602    		ani	002h		;; fcca: e6 02       ..
+FCCC  C2DAFC  		jnz	Lfcda		;; fccc: c2 da fc    ...
+FCCF  CD3BFE  		call	wt1ms	; wait for 1ms tick
+FCD2  25      		dcr	h		;; fcd2: 25          %
+FCD3  C2C8FC  		jnz	Lfcc8		;; fcd3: c2 c8 fc    ...
+FCD6  AF      	Lfcd6:	xra	a		;; fcd6: af          .
+FCD7  37      		stc			;; fcd7: 37          7
+FCD8  E1      		pop	h		;; fcd8: e1          .
+FCD9  C9      		ret			;; fcd9: c9          .
 		
-FCDC  DBF4    	Lfcda:	in	ttydat		;; fcda: db f4       ..
-FCDE  B7      		ora	a		;; fcdc: b7          .
-FCDF  E1      		pop	h		;; fcdd: e1          .
-FCE0  C9      		ret			;; fcde: c9          .
+FCDA  DBF4    	Lfcda:	in	ttydat		;; fcda: db f4       ..
+FCDC  B7      		ora	a		;; fcdc: b7          .
+FCDD  E1      		pop	h		;; fcdd: e1          .
+FCDE  C9      		ret			;; fcde: c9          .
 		
-FCE1  FE04    	Lfcdf:	cpi	004h		;; fcdf: fe 04       ..
-FCE3  C202FD  		jnz	Lfd00		;; fce1: c2 00 fd    ...
+FCDF  FE04    	Lfcdf:	cpi	004h		;; fcdf: fe 04       ..
+FCE1  C200FD  		jnz	Lfd00		;; fce1: c2 00 fd    ...
 		; high speed reader - PTR:
-FCE6  3E08    		mvi	a,ptrdrv	;; fce4: 3e 08       >.
-FCE8  D3F9    		out	ptctl		;; fce6: d3 f9       ..
-FCEA  26FA    		mvi	h,250	; approx 1/4 sec
-FCEC  DBF9    	Lfcea:	in	ptsts		;; fcea: db f9       ..
-FCEE  E601    		ani	ptrrdy		;; fcec: e6 01       ..
-FCF0  C2FDFC  		jnz	Lfcfb		;; fcee: c2 fb fc    ...
-FCF3  CD3DFE  		call	wt1ms	; wait for 1ms tick
-FCF6  25      		dcr	h		;; fcf4: 25          %
-FCF7  C2ECFC  		jnz	Lfcea		;; fcf5: c2 ea fc    ...
-FCFA  C3D8FC  		jmp	Lfcd6		;; fcf8: c3 d6 fc    ...
+FCE4  3E08    		mvi	a,ptrdrv	;; fce4: 3e 08       >.
+FCE6  D3F9    		out	ptctl		;; fce6: d3 f9       ..
+FCE8  26FA    		mvi	h,250	; approx 1/4 sec
+FCEA  DBF9    	Lfcea:	in	ptsts		;; fcea: db f9       ..
+FCEC  E601    		ani	ptrrdy		;; fcec: e6 01       ..
+FCEE  C2FBFC  		jnz	Lfcfb		;; fcee: c2 fb fc    ...
+FCF1  CD3BFE  		call	wt1ms	; wait for 1ms tick
+FCF4  25      		dcr	h		;; fcf4: 25          %
+FCF5  C2EAFC  		jnz	Lfcea		;; fcf5: c2 ea fc    ...
+FCF8  C3D6FC  		jmp	Lfcd6		;; fcf8: c3 d6 fc    ...
 		
-FCFD  DBF8    	Lfcfb:	in	ptdat		;; fcfb: db f8       ..
-FCFF  B7      		ora	a		;; fcfd: b7          .
-FD00  E1      		pop	h		;; fcfe: e1          .
-FD01  C9      		ret			;; fcff: c9          .
+FCFB  DBF8    	Lfcfb:	in	ptdat		;; fcfb: db f8       ..
+FCFD  B7      		ora	a		;; fcfd: b7          .
+FCFE  E1      		pop	h		;; fcfe: e1          .
+FCFF  C9      		ret			;; fcff: c9          .
 		
-FD02  E1      	Lfd00:	pop	h		;; fd00: e1          .
-FD03  FE08    		cpi	008h		;; fd01: fe 08       ..
-FD05  3EEE    		mvi	a,LOW ur1in	;; fd03: 3e ee       >.
-FD07  CA0CFD  		jz	usrvec		;; fd05: ca 0a fd    ...
-FD0A  3EF1    		mvi	a,LOW ur2in	;; fd08: 3e f1       >.
+FD00  E1      	Lfd00:	pop	h		;; fd00: e1          .
+FD01  FE08    		cpi	008h		;; fd01: fe 08       ..
+FD03  3EEE    		mvi	a,LOW ur1in	;; fd03: 3e ee       >.
+FD05  CA0AFD  		jz	usrvec		;; fd05: ca 0a fd    ...
+FD08  3EF1    		mvi	a,LOW ur2in	;; fd08: 3e f1       >.
 		; call a user device vector (A={e8,eb,ee,f1,f4,f7,fa,fd})
-FD0C  E5      	usrvec:	push	h		;; fd0a: e5          .
-FD0D  2A0400  		lhld	ramtop		;; fd0b: 2a 04 00    *..
-FD10  6F      		mov	l,a		;; fd0e: 6f          o
-FD11  E3      		xthl			;; fd0f: e3          .
-FD12  C9      		ret			;; fd10: c9          .
+FD0A  E5      	usrvec:	push	h		;; fd0a: e5          .
+FD0B  2A0400  		lhld	ramtop		;; fd0b: 2a 04 00    *..
+FD0E  6F      		mov	l,a		;; fd0e: 6f          o
+FD0F  E3      		xthl			;; fd0f: e3          .
+FD10  C9      		ret			;; fd10: c9          .
 		
-FD13  0E20    	space:	mvi	c,' '		;; fd11: 0e 20       .
-FD15  3A0300  	conbrk:	lda	iobyte		;; fd13: 3a 03 00    :..
-FD18  E603    		ani	003h		;; fd16: e6 03       ..
-FD1A  FE02    		cpi	002h		;; fd18: fe 02       ..
-FD1C  C4B2FC  		cnz	brkchk		;; fd1a: c4 b0 fc    ...
+FD11  0E20    	space:	mvi	c,' '		;; fd11: 0e 20       .
+FD13  3A0300  	conbrk:	lda	iobyte		;; fd13: 3a 03 00    :..
+FD16  E603    		ani	003h		;; fd16: e6 03       ..
+FD18  FE02    		cpi	002h		;; fd18: fe 02       ..
+FD1A  C4B0FC  		cnz	brkchk		;; fd1a: c4 b0 fc    ...
 		; CON: out from C
-FD1F  3A0300  	conout:	lda	iobyte		;; fd1d: 3a 03 00    :..
-FD22  E603    		ani	003h		;; fd20: e6 03       ..
-FD24  C232FD  		jnz	Lfd30		;; fd22: c2 30 fd    .0.
+FD1D  3A0300  	conout:	lda	iobyte		;; fd1d: 3a 03 00    :..
+FD20  E603    		ani	003h		;; fd20: e6 03       ..
+FD22  C230FD  		jnz	Lfd30		;; fd22: c2 30 fd    .0.
 		; TTY: out
-FD27  DBF5    	ttyout:	in	ttysts		;; fd25: db f5       ..
-FD29  E601    		ani	001h		;; fd27: e6 01       ..
-FD2B  CA27FD  		jz	ttyout		;; fd29: ca 25 fd    .%.
-FD2E  79      		mov	a,c		;; fd2c: 79          y
-FD2F  D3F4    		out	ttydat		;; fd2d: d3 f4       ..
-FD31  C9      		ret			;; fd2f: c9          .
+FD25  DBF5    	ttyout:	in	ttysts		;; fd25: db f5       ..
+FD27  E601    		ani	001h		;; fd27: e6 01       ..
+FD29  CA25FD  		jz	ttyout		;; fd29: ca 25 fd    .%.
+FD2C  79      		mov	a,c		;; fd2c: 79          y
+FD2D  D3F4    		out	ttydat		;; fd2d: d3 f4       ..
+FD2F  C9      		ret			;; fd2f: c9          .
 		
-FD32  FE02    	Lfd30:	cpi	002h		;; fd30: fe 02       ..
-FD34  CA86FD  		jz	lstout		;; fd32: ca 84 fd    ...
-FD37  FE01    		cpi	001h		;; fd35: fe 01       ..
-FD39  3EEB    		mvi	a,LOW uc1out	;; fd37: 3e eb       >.
-FD3B  C20CFD  		jnz	usrvec		;; fd39: c2 0a fd    ...
-FD3E  DBF7    	crtout:	in	crtsts		;; fd3c: db f7       ..
-FD40  E601    		ani	001h		;; fd3e: e6 01       ..
-FD42  CA3EFD  		jz	crtout		;; fd40: ca 3c fd    .<.
-FD45  79      		mov	a,c		;; fd43: 79          y
-FD46  D3F6    		out	crtdat		;; fd44: d3 f6       ..
-FD48  C9      		ret			;; fd46: c9          .
+FD30  FE02    	Lfd30:	cpi	002h		;; fd30: fe 02       ..
+FD32  CA84FD  		jz	lstout		;; fd32: ca 84 fd    ...
+FD35  FE01    		cpi	001h		;; fd35: fe 01       ..
+FD37  3EEB    		mvi	a,LOW uc1out	;; fd37: 3e eb       >.
+FD39  C20AFD  		jnz	usrvec		;; fd39: c2 0a fd    ...
+FD3C  DBF7    	crtout:	in	crtsts		;; fd3c: db f7       ..
+FD3E  E601    		ani	001h		;; fd3e: e6 01       ..
+FD40  CA3CFD  		jz	crtout		;; fd40: ca 3c fd    .<.
+FD43  79      		mov	a,c		;; fd43: 79          y
+FD44  D3F6    		out	crtdat		;; fd44: d3 f6       ..
+FD46  C9      		ret			;; fd46: c9          .
 		
-FD49  E3      	conimm:	xthl			;; fd47: e3          .
-FD4A  4E      		mov	c,m		;; fd48: 4e          N
-FD4B  23      		inx	h		;; fd49: 23          #
-FD4C  E3      		xthl			;; fd4a: e3          .
-FD4D  C315FD  		jmp	conbrk		;; fd4b: c3 13 fd    ...
+FD47  E3      	conimm:	xthl			;; fd47: e3          .
+FD48  4E      		mov	c,m		;; fd48: 4e          N
+FD49  23      		inx	h		;; fd49: 23          #
+FD4A  E3      		xthl			;; fd4a: e3          .
+FD4B  C313FD  		jmp	conbrk		;; fd4b: c3 13 fd    ...
 		
-FD50  E3      	punimm:	xthl			;; fd4e: e3          .
-FD51  4E      		mov	c,m		;; fd4f: 4e          N
-FD52  23      		inx	h		;; fd50: 23          #
-FD53  E3      		xthl			;; fd51: e3          .
-FD54  3A0300  	punout:	lda	iobyte		;; fd52: 3a 03 00    :..
-FD57  E630    		ani	030h		;; fd55: e6 30       .0
-FD59  CA27FD  		jz	ttyout		;; fd57: ca 25 fd    .%.
-FD5C  FE10    		cpi	010h		;; fd5a: fe 10       ..
-FD5E  C270FD  		jnz	Lfd6e		;; fd5c: c2 6e fd    .n.
-FD61  DBF9    	Lfd5f:	in	ptsts		;; fd5f: db f9       ..
-FD63  E604    		ani	ptprdy		;; fd61: e6 04       ..
-FD65  CA61FD  		jz	Lfd5f		;; fd63: ca 5f fd    ._.
-FD68  79      		mov	a,c		;; fd66: 79          y
-FD69  D3F8    		out	ptdat		;; fd67: d3 f8       ..
-FD6B  3E20    		mvi	a,ptpadv	;; fd69: 3e 20       >
-FD6D  D3F9    		out	ptctl		;; fd6b: d3 f9       ..
-FD6F  C9      		ret			;; fd6d: c9          .
+FD4E  E3      	punimm:	xthl			;; fd4e: e3          .
+FD4F  4E      		mov	c,m		;; fd4f: 4e          N
+FD50  23      		inx	h		;; fd50: 23          #
+FD51  E3      		xthl			;; fd51: e3          .
+FD52  3A0300  	punout:	lda	iobyte		;; fd52: 3a 03 00    :..
+FD55  E630    		ani	030h		;; fd55: e6 30       .0
+FD57  CA25FD  		jz	ttyout		;; fd57: ca 25 fd    .%.
+FD5A  FE10    		cpi	010h		;; fd5a: fe 10       ..
+FD5C  C26EFD  		jnz	Lfd6e		;; fd5c: c2 6e fd    .n.
+FD5F  DBF9    	Lfd5f:	in	ptsts		;; fd5f: db f9       ..
+FD61  E604    		ani	ptprdy		;; fd61: e6 04       ..
+FD63  CA5FFD  		jz	Lfd5f		;; fd63: ca 5f fd    ._.
+FD66  79      		mov	a,c		;; fd66: 79          y
+FD67  D3F8    		out	ptdat		;; fd67: d3 f8       ..
+FD69  3E20    		mvi	a,ptpadv	;; fd69: 3e 20       >
+FD6B  D3F9    		out	ptctl		;; fd6b: d3 f9       ..
+FD6D  C9      		ret			;; fd6d: c9          .
 		
-FD70  FE20    	Lfd6e:	cpi	020h		;; fd6e: fe 20       .
-FD72  3EF4    		mvi	a,LOW up1out	;; fd70: 3e f4       >.
-FD74  CA0CFD  		jz	usrvec		;; fd72: ca 0a fd    ...
-FD77  3EF7    		mvi	a,LOW up2out	;; fd75: 3e f7       >.
-FD79  C30CFD  		jmp	usrvec		;; fd77: c3 0a fd    ...
+FD6E  FE20    	Lfd6e:	cpi	020h		;; fd6e: fe 20       .
+FD70  3EF4    		mvi	a,LOW up1out	;; fd70: 3e f4       >.
+FD72  CA0AFD  		jz	usrvec		;; fd72: ca 0a fd    ...
+FD75  3EF7    		mvi	a,LOW up2out	;; fd75: 3e f7       >.
+FD77  C30AFD  		jmp	usrvec		;; fd77: c3 0a fd    ...
 		
 		; output char to LST:, check for console break
-FD7C  3A0300  	lstbrk:	lda	iobyte		;; fd7a: 3a 03 00    :..
-FD7F  E603    		ani	003h		;; fd7d: e6 03       ..
-FD81  FE02    		cpi	002h		;; fd7f: fe 02       ..
-FD83  C4B2FC  		cnz	brkchk		;; fd81: c4 b0 fc    ...
-FD86  3A0300  	lstout:	lda	iobyte		;; fd84: 3a 03 00    :..
-FD89  E6C0    		ani	0c0h		;; fd87: e6 c0       ..
-FD8B  CA27FD  		jz	ttyout		;; fd89: ca 25 fd    .%.
-FD8E  FE40    		cpi	040h		;; fd8c: fe 40       .@
-FD90  CA3EFD  		jz	crtout		;; fd8e: ca 3c fd    .<.
-FD93  FEC0    		cpi	0c0h		;; fd91: fe c0       ..
-FD95  3EFA    		mvi	a,LOW ul1out	;; fd93: 3e fa       >.
-FD97  CA0CFD  		jz	usrvec		;; fd95: ca 0a fd    ...
-FD9A  DBFB    	Lfd98:	in	lptsts		;; fd98: db fb       ..
-FD9C  E601    		ani	lptbsy		;; fd9a: e6 01       ..
-FD9E  CA9AFD  		jz	Lfd98		;; fd9c: ca 98 fd    ...
-FDA1  79      		mov	a,c		;; fd9f: 79          y
-FDA2  2F      		cma			;; fda0: 2f          /
-FDA3  D3FA    		out	lptdat		;; fda1: d3 fa       ..
-FDA5  C9      		ret			;; fda3: c9          .
+FD7A  3A0300  	lstbrk:	lda	iobyte		;; fd7a: 3a 03 00    :..
+FD7D  E603    		ani	003h		;; fd7d: e6 03       ..
+FD7F  FE02    		cpi	002h		;; fd7f: fe 02       ..
+FD81  C4B0FC  		cnz	brkchk		;; fd81: c4 b0 fc    ...
+FD84  3A0300  	lstout:	lda	iobyte		;; fd84: 3a 03 00    :..
+FD87  E6C0    		ani	0c0h		;; fd87: e6 c0       ..
+FD89  CA25FD  		jz	ttyout		;; fd89: ca 25 fd    .%.
+FD8C  FE40    		cpi	040h		;; fd8c: fe 40       .@
+FD8E  CA3CFD  		jz	crtout		;; fd8e: ca 3c fd    .<.
+FD91  FEC0    		cpi	0c0h		;; fd91: fe c0       ..
+FD93  3EFA    		mvi	a,LOW ul1out	;; fd93: 3e fa       >.
+FD95  CA0AFD  		jz	usrvec		;; fd95: ca 0a fd    ...
+FD98  DBFB    	Lfd98:	in	lptsts		;; fd98: db fb       ..
+FD9A  E601    		ani	lptbsy		;; fd9a: e6 01       ..
+FD9C  CA98FD  		jz	Lfd98		;; fd9c: ca 98 fd    ...
+FD9F  79      		mov	a,c		;; fd9f: 79          y
+FDA0  2F      		cma			;; fda0: 2f          /
+FDA1  D3FA    		out	lptdat		;; fda1: d3 fa       ..
+FDA3  C9      		ret			;; fda3: c9          .
 		
-FDA6  3A0300  	consts:	lda	iobyte		;; fda4: 3a 03 00    :..
-FDA9  E603    		ani	003h		;; fda7: e6 03       ..
-FDAB  C2B3FD  		jnz	Lfdb1		;; fda9: c2 b1 fd    ...
-FDAE  DBF5    		in	ttysts		;; fdac: db f5       ..
-FDB0  C3BAFD  		jmp	Lfdb8		;; fdae: c3 b8 fd    ...
+FDA4  3A0300  	consts:	lda	iobyte		;; fda4: 3a 03 00    :..
+FDA7  E603    		ani	003h		;; fda7: e6 03       ..
+FDA9  C2B1FD  		jnz	Lfdb1		;; fda9: c2 b1 fd    ...
+FDAC  DBF5    		in	ttysts		;; fdac: db f5       ..
+FDAE  C3B8FD  		jmp	Lfdb8		;; fdae: c3 b8 fd    ...
 		
-FDB3  FE01    	Lfdb1:	cpi	001h		;; fdb1: fe 01       ..
-FDB5  C2C1FD  		jnz	Lfdbf		;; fdb3: c2 bf fd    ...
-FDB8  DBF7    		in	crtsts		;; fdb6: db f7       ..
-FDBA  E602    	Lfdb8:	ani	002h		;; fdb8: e6 02       ..
-FDBC  3E00    		mvi	a,000h		;; fdba: 3e 00       >.
-FDBE  C8      	Lfdbc:	rz			;; fdbc: c8          .
-FDBF  2F      		cma			;; fdbd: 2f          /
-FDC0  C9      		ret			;; fdbe: c9          .
+FDB1  FE01    	Lfdb1:	cpi	001h		;; fdb1: fe 01       ..
+FDB3  C2BFFD  		jnz	Lfdbf		;; fdb3: c2 bf fd    ...
+FDB6  DBF7    		in	crtsts		;; fdb6: db f7       ..
+FDB8  E602    	Lfdb8:	ani	002h		;; fdb8: e6 02       ..
+FDBA  3E00    		mvi	a,000h		;; fdba: 3e 00       >.
+FDBC  C8      	Lfdbc:	rz			;; fdbc: c8          .
+FDBD  2F      		cma			;; fdbd: 2f          /
+FDBE  C9      		ret			;; fdbe: c9          .
 		
-FDC1  FE02    	Lfdbf:	cpi	002h		;; fdbf: fe 02       ..
-FDC3  3EFF    		mvi	a,0ffh		;; fdc1: 3e ff       >.
-FDC5  CABEFD  		jz	Lfdbc		;; fdc3: ca bc fd    ...
-FDC8  3EFD    		mvi	a,LOW uc1sts	;; fdc6: 3e fd       >.
-FDCA  C30CFD  		jmp	usrvec		;; fdc8: c3 0a fd    ...
+FDBF  FE02    	Lfdbf:	cpi	002h		;; fdbf: fe 02       ..
+FDC1  3EFF    		mvi	a,0ffh		;; fdc1: 3e ff       >.
+FDC3  CABCFD  		jz	Lfdbc		;; fdc3: ca bc fd    ...
+FDC6  3EFD    		mvi	a,LOW uc1sts	;; fdc6: 3e fd       >.
+FDC8  C30AFD  		jmp	usrvec		;; fdc8: c3 0a fd    ...
 		
-FDCD  3A0300  	Lfdcb:	lda	iobyte		;; fdcb: 3a 03 00    :..
-FDD0  C9      		ret			;; fdce: c9          .
+FDCB  3A0300  	Lfdcb:	lda	iobyte		;; fdcb: 3a 03 00    :..
+FDCE  C9      		ret			;; fdce: c9          .
 		
-FDD1  79      	Lfdcf:	mov	a,c		;; fdcf: 79          y
-FDD2  320300  		sta	iobyte		;; fdd0: 32 03 00    2..
-FDD5  C9      		ret			;; fdd3: c9          .
+FDCF  79      	Lfdcf:	mov	a,c		;; fdcf: 79          y
+FDD0  320300  		sta	iobyte		;; fdd0: 32 03 00    2..
+FDD3  C9      		ret			;; fdd3: c9          .
 		
-FDD6  3A0500  	Lfdd4:	lda	ramtop+1
-FDD9  3D      		dcr	a		; last page for users
-FDDA  47      		mov	b,a
-FDDB  3EC0    		mvi	a,LOW usrtop	; offset of user top RAM
-FDDD  C9      		ret
+FDD4  3A0500  	Lfdd4:	lda	ramtop+1
+FDD7  3D      		dcr	a		; last page for users
+FDD8  47      		mov	b,a
+FDD9  3EC0    		mvi	a,LOW usrtop	; offset of user top RAM
+FDDB  C9      		ret
 		
 		; Define user I/O routine. C=vector, DE=routine
-FDDE  E5      	Lfddc:	push	h		;; fddc: e5          .
-FDDF  C5      		push	b		;; fddd: c5          .
-FDE0  2A0400  		lhld	ramtop		;; fdde: 2a 04 00    *..
-FDE3  2EE9    		mvi	l,LOW uc1in+1	;; fde1: 2e e9       ..
-FDE5  79      		mov	a,c		;; fde3: 79          y
-FDE6  FE08    		cpi	008h		;; fde4: fe 08       ..
-FDE8  D226F8  		jnc	abort		;; fde6: d2 26 f8    .&.
-FDEB  81      		add	c		;; fde9: 81          .
-FDEC  81      		add	c		;; fdea: 81          .
-FDED  4F      		mov	c,a		;; fdeb: 4f          O
-FDEE  0600    		mvi	b,000h		;; fdec: 06 00       ..
-FDF0  09      		dad	b	; point to vector
-FDF1  73      		mov	m,e	; install routine from DE
-FDF2  23      		inx	h		;; fdf0: 23          #
-FDF3  72      		mov	m,d		;; fdf1: 72          r
-FDF4  C1      		pop	b		;; fdf2: c1          .
-FDF5  E1      		pop	h		;; fdf3: e1          .
-FDF6  C9      		ret			;; fdf4: c9          .
+FDDC  E5      	Lfddc:	push	h		;; fddc: e5          .
+FDDD  C5      		push	b		;; fddd: c5          .
+FDDE  2A0400  		lhld	ramtop		;; fdde: 2a 04 00    *..
+FDE1  2EE9    		mvi	l,LOW uc1in+1	;; fde1: 2e e9       ..
+FDE3  79      		mov	a,c		;; fde3: 79          y
+FDE4  FE08    		cpi	008h		;; fde4: fe 08       ..
+FDE6  D226F8  		jnc	abort		;; fde6: d2 26 f8    .&.
+FDE9  81      		add	c		;; fde9: 81          .
+FDEA  81      		add	c		;; fdea: 81          .
+FDEB  4F      		mov	c,a		;; fdeb: 4f          O
+FDEC  0600    		mvi	b,000h		;; fdec: 06 00       ..
+FDEE  09      		dad	b	; point to vector
+FDEF  73      		mov	m,e	; install routine from DE
+FDF0  23      		inx	h		;; fdf0: 23          #
+FDF1  72      		mov	m,d		;; fdf1: 72          r
+FDF2  C1      		pop	b		;; fdf2: c1          .
+FDF3  E1      		pop	h		;; fdf3: e1          .
+FDF4  C9      		ret			;; fdf4: c9          .
 		
-FDF7  C5      	Lfdf5:	push	b		;; fdf5: c5          .
-FDF8  CD8DFF  		call	Lff8b		;; fdf6: cd 8b ff    ...
-FDFB  CDC9FE  		call	a2hex		;; fdf9: cd c7 fe    ...
-FDFE  07      		rlc			;; fdfc: 07          .
-FDFF  07      		rlc			;; fdfd: 07          .
-FE00  07      		rlc			;; fdfe: 07          .
-FE01  07      		rlc			;; fdff: 07          .
-FE02  4F      		mov	c,a		;; fe00: 4f          O
-FE03  CD8DFF  		call	Lff8b		;; fe01: cd 8b ff    ...
-FE06  CDC9FE  		call	a2hex		;; fe04: cd c7 fe    ...
-FE09  B1      		ora	c		;; fe07: b1          .
-FE0A  4F      		mov	c,a		;; fe08: 4f          O
-FE0B  82      		add	d		;; fe09: 82          .
-FE0C  57      		mov	d,a		;; fe0a: 57          W
-FE0D  79      		mov	a,c		;; fe0b: 79          y
-FE0E  C1      		pop	b		;; fe0c: c1          .
-FE0F  C9      		ret			;; fe0d: c9          .
+FDF5  C5      	Lfdf5:	push	b		;; fdf5: c5          .
+FDF6  CD8BFF  		call	Lff8b		;; fdf6: cd 8b ff    ...
+FDF9  CDC7FE  		call	a2hex		;; fdf9: cd c7 fe    ...
+FDFC  07      		rlc			;; fdfc: 07          .
+FDFD  07      		rlc			;; fdfd: 07          .
+FDFE  07      		rlc			;; fdfe: 07          .
+FDFF  07      		rlc			;; fdff: 07          .
+FE00  4F      		mov	c,a		;; fe00: 4f          O
+FE01  CD8BFF  		call	Lff8b		;; fe01: cd 8b ff    ...
+FE04  CDC7FE  		call	a2hex		;; fe04: cd c7 fe    ...
+FE07  B1      		ora	c		;; fe07: b1          .
+FE08  4F      		mov	c,a		;; fe08: 4f          O
+FE09  82      		add	d		;; fe09: 82          .
+FE0A  57      		mov	d,a		;; fe0a: 57          W
+FE0B  79      		mov	a,c		;; fe0b: 79          y
+FE0C  C1      		pop	b		;; fe0c: c1          .
+FE0D  C9      		ret			;; fe0d: c9          .
 		
-FE10  E60F    	hex2a:	ani	00fh		;; fe0e: e6 0f       ..
-FE12  C690    		adi	090h		;; fe10: c6 90       ..
-FE14  27      		daa			;; fe12: 27          '
-FE15  CE40    		aci	040h		;; fe13: ce 40       .@
-FE17  27      		daa			;; fe15: 27          '
-FE18  4F      		mov	c,a		;; fe16: 4f          O
-FE19  C9      		ret			;; fe17: c9          .
+FE0E  E60F    	hex2a:	ani	00fh		;; fe0e: e6 0f       ..
+FE10  C690    		adi	090h		;; fe10: c6 90       ..
+FE12  27      		daa			;; fe12: 27          '
+FE13  CE40    		aci	040h		;; fe13: ce 40       .@
+FE15  27      		daa			;; fe15: 27          '
+FE16  4F      		mov	c,a		;; fe16: 4f          O
+FE17  C9      		ret			;; fe17: c9          .
 		
-FE1A  CD49FD  	coneol:	call	conimm		;; fe18: cd 47 fd    .G.
-FE1D  0D      		db	CR
-FE1E  CD49FD  		call	conimm		;; fe1c: cd 47 fd    .G.
-FE21  0A      		db	LF
-FE22  C9      		ret			;; fe20: c9          .
+FE18  CD47FD  	coneol:	call	conimm		;; fe18: cd 47 fd    .G.
+FE1B  0D      		db	CR
+FE1C  CD47FD  		call	conimm		;; fe1c: cd 47 fd    .G.
+FE1F  0A      		db	LF
+FE20  C9      		ret			;; fe20: c9          .
 		
-FE23  7C      	Lfe21:	mov	a,h		;; fe21: 7c          |
-FE24  CD2BFE  		call	Lfe29		;; fe22: cd 29 fe    .).
-FE27  7D      		mov	a,l		;; fe25: 7d          }
-FE28  C32BFE  		jmp	Lfe29		;; fe26: c3 29 fe    .).
+FE21  7C      	Lfe21:	mov	a,h		;; fe21: 7c          |
+FE22  CD29FE  		call	Lfe29		;; fe22: cd 29 fe    .).
+FE25  7D      		mov	a,l		;; fe25: 7d          }
+FE26  C329FE  		jmp	Lfe29		;; fe26: c3 29 fe    .).
 		
-FE2B  F5      	Lfe29:	push	psw		;; fe29: f5          .
-FE2C  0F      		rrc			;; fe2a: 0f          .
-FE2D  0F      		rrc			;; fe2b: 0f          .
-FE2E  0F      		rrc			;; fe2c: 0f          .
-FE2F  0F      		rrc			;; fe2d: 0f          .
-FE30  CD10FE  		call	hex2a		;; fe2e: cd 0e fe    ...
-FE33  CD7CFD  		call	lstbrk		;; fe31: cd 7a fd    .z.
-FE36  F1      		pop	psw		;; fe34: f1          .
-FE37  CD10FE  		call	hex2a		;; fe35: cd 0e fe    ...
-FE3A  C37CFD  		jmp	lstbrk		;; fe38: c3 7a fd    .z.
+FE29  F5      	Lfe29:	push	psw		;; fe29: f5          .
+FE2A  0F      		rrc			;; fe2a: 0f          .
+FE2B  0F      		rrc			;; fe2b: 0f          .
+FE2C  0F      		rrc			;; fe2c: 0f          .
+FE2D  0F      		rrc			;; fe2d: 0f          .
+FE2E  CD0EFE  		call	hex2a		;; fe2e: cd 0e fe    ...
+FE31  CD7AFD  		call	lstbrk		;; fe31: cd 7a fd    .z.
+FE34  F1      		pop	psw		;; fe34: f1          .
+FE35  CD0EFE  		call	hex2a		;; fe35: cd 0e fe    ...
+FE38  C37AFD  		jmp	lstbrk		;; fe38: c3 7a fd    .z.
 		
-FE3D  DBFF    	wt1ms:	in	fpsw		;; fe3b: db ff       ..
-FE3F  E601    		ani	fp1ms		;; fe3d: e6 01       ..
-FE41  CA3DFE  		jz	wt1ms		;; fe3f: ca 3b fe    .;.
-FE44  C9      		ret			;; fe42: c9          .
+FE3B  DBFF    	wt1ms:	in	fpsw		;; fe3b: db ff       ..
+FE3D  E601    		ani	fp1ms		;; fe3d: e6 01       ..
+FE3F  CA3BFE  		jz	wt1ms		;; fe3f: ca 3b fe    .;.
+FE42  C9      		ret			;; fe42: c9          .
 		
 		; reg-id match
-FE45  23      	regout:	inx	h		;; fe43: 23          #
-FE46  5E      		mov	e,m		;; fe44: 5e          ^
-FE47  3A0500  		lda	ramtop+1	;; fe45: 3a 05 00    :..
-FE4A  57      		mov	d,a		;; fe48: 57          W
-FE4B  23      		inx	h		;; fe49: 23          #
-FE4C  46      		mov	b,m		;; fe4a: 46          F
-FE4D  23      		inx	h		;; fe4b: 23          #
+FE43  23      	regout:	inx	h		;; fe43: 23          #
+FE44  5E      		mov	e,m		;; fe44: 5e          ^
+FE45  3A0500  		lda	ramtop+1	;; fe45: 3a 05 00    :..
+FE48  57      		mov	d,a		;; fe48: 57          W
+FE49  23      		inx	h		;; fe49: 23          #
+FE4A  46      		mov	b,m		;; fe4a: 46          F
+FE4B  23      		inx	h		;; fe4b: 23          #
 		; params = DE=reg adr, B=num-bytes (-1)
-FE4E  1A      		ldax	d		;; fe4c: 1a          .
-FE4F  CD84FE  		call	hexout		;; fe4d: cd 82 fe    ...
-FE52  05      		dcr	b		;; fe50: 05          .
-FE53  F8      		rm			;; fe51: f8          .
-FE54  1B      		dcx	d		;; fe52: 1b          .
-FE55  1A      		ldax	d		;; fe53: 1a          .
-FE56  C384FE  		jmp	hexout		;; fe54: c3 82 fe    ...
+FE4C  1A      		ldax	d		;; fe4c: 1a          .
+FE4D  CD82FE  		call	hexout		;; fe4d: cd 82 fe    ...
+FE50  05      		dcr	b		;; fe50: 05          .
+FE51  F8      		rm			;; fe51: f8          .
+FE52  1B      		dcx	d		;; fe52: 1b          .
+FE53  1A      		ldax	d		;; fe53: 1a          .
+FE54  C382FE  		jmp	hexout		;; fe54: c3 82 fe    ...
 		
 		; input C addresses from console, put on stack
-FE59  CDA5FE  	Lfe57:	call	adrin		;; fe57: cd a3 fe    ...
-FE5C  E3      		xthl			;; fe5a: e3          .
-FE5D  E5      		push	h		;; fe5b: e5          .
-FE5E  0D      		dcr	c		;; fe5c: 0d          .
-FE5F  D266FE  		jnc	Lfe64		;; fe5d: d2 64 fe    .d.
-FE62  C226F8  		jnz	abort		;; fe60: c2 26 f8    .&.
-FE65  C9      		ret			;; fe63: c9          .
+FE57  CDA3FE  	Lfe57:	call	adrin		;; fe57: cd a3 fe    ...
+FE5A  E3      		xthl			;; fe5a: e3          .
+FE5B  E5      		push	h		;; fe5b: e5          .
+FE5C  0D      		dcr	c		;; fe5c: 0d          .
+FE5D  D264FE  		jnc	Lfe64		;; fe5d: d2 64 fe    .d.
+FE60  C226F8  		jnz	abort		;; fe60: c2 26 f8    .&.
+FE63  C9      		ret			;; fe63: c9          .
 		
-FE66  C259FE  	Lfe64:	jnz	Lfe57		;; fe64: c2 57 fe    .W.
-FE69  C326F8  		jmp	abort		;; fe67: c3 26 f8    .&.
+FE64  C257FE  	Lfe64:	jnz	Lfe57		;; fe64: c2 57 fe    .W.
+FE67  C326F8  		jmp	abort		;; fe67: c3 26 f8    .&.
 		
 		; ++HL, compare DE :: HL, unless HL=0 (overflow?)
-FE6C  23      	Lfe6a:	inx	h		;; fe6a: 23          #
-FE6D  7C      		mov	a,h		;; fe6b: 7c          |
-FE6E  B5      		ora	l		;; fe6c: b5          .
-FE6F  37      		stc			;; fe6d: 37          7
-FE70  C8      		rz			;; fe6e: c8          .
-FE71  7B      		mov	a,e		;; fe6f: 7b          {
-FE72  95      		sub	l		;; fe70: 95          .
-FE73  7A      		mov	a,d		;; fe71: 7a          z
-FE74  9C      		sbb	h		;; fe72: 9c          .
-FE75  C9      		ret			;; fe73: c9          .
+FE6A  23      	Lfe6a:	inx	h		;; fe6a: 23          #
+FE6B  7C      		mov	a,h		;; fe6b: 7c          |
+FE6C  B5      		ora	l		;; fe6c: b5          .
+FE6D  37      		stc			;; fe6d: 37          7
+FE6E  C8      		rz			;; fe6e: c8          .
+FE6F  7B      		mov	a,e		;; fe6f: 7b          {
+FE70  95      		sub	l		;; fe70: 95          .
+FE71  7A      		mov	a,d		;; fe71: 7a          z
+FE72  9C      		sbb	h		;; fe72: 9c          .
+FE73  C9      		ret			;; fe73: c9          .
 		
-FE76  CD10FE  	Lfe74:	call	hex2a		;; fe74: cd 0e fe    ...
-FE79  C315FD  		jmp	conbrk		;; fe77: c3 13 fd    ...
+FE74  CD0EFE  	Lfe74:	call	hex2a		;; fe74: cd 0e fe    ...
+FE77  C313FD  		jmp	conbrk		;; fe77: c3 13 fd    ...
 		
-FE7C  7C      	adrout:	mov	a,h		;; fe7a: 7c          |
-FE7D  CD84FE  		call	hexout		;; fe7b: cd 82 fe    ...
-FE80  7D      		mov	a,l		;; fe7e: 7d          }
-FE81  C384FE  		jmp	hexout		;; fe7f: c3 82 fe    ...
+FE7A  7C      	adrout:	mov	a,h		;; fe7a: 7c          |
+FE7B  CD82FE  		call	hexout		;; fe7b: cd 82 fe    ...
+FE7E  7D      		mov	a,l		;; fe7e: 7d          }
+FE7F  C382FE  		jmp	hexout		;; fe7f: c3 82 fe    ...
 		
-FE84  F5      	hexout:	push	psw		;; fe82: f5          .
-FE85  0F      		rrc			;; fe83: 0f          .
-FE86  0F      		rrc			;; fe84: 0f          .
-FE87  0F      		rrc			;; fe85: 0f          .
-FE88  0F      		rrc			;; fe86: 0f          .
-FE89  CD76FE  		call	Lfe74		;; fe87: cd 74 fe    .t.
-FE8C  F1      		pop	psw		;; fe8a: f1          .
-FE8D  C376FE  		jmp	Lfe74		;; fe8b: c3 74 fe    .t.
+FE82  F5      	hexout:	push	psw		;; fe82: f5          .
+FE83  0F      		rrc			;; fe83: 0f          .
+FE84  0F      		rrc			;; fe84: 0f          .
+FE85  0F      		rrc			;; fe85: 0f          .
+FE86  0F      		rrc			;; fe86: 0f          .
+FE87  CD74FE  		call	Lfe74		;; fe87: cd 74 fe    .t.
+FE8A  F1      		pop	psw		;; fe8a: f1          .
+FE8B  C374FE  		jmp	Lfe74		;; fe8b: c3 74 fe    .t.
 		
-FE90  0E0D    	lsteol:	mvi	c,CR		;; fe8e: 0e 0d       ..
-FE92  CD7CFD  		call	lstbrk		;; fe90: cd 7a fd    .z.
-FE95  0E0A    		mvi	c,LF		;; fe93: 0e 0a       ..
-FE97  C37CFD  		jmp	lstbrk		;; fe95: c3 7a fd    .z.
+FE8E  0E0D    	lsteol:	mvi	c,CR		;; fe8e: 0e 0d       ..
+FE90  CD7AFD  		call	lstbrk		;; fe90: cd 7a fd    .z.
+FE93  0E0A    		mvi	c,LF		;; fe93: 0e 0a       ..
+FE95  C37AFD  		jmp	lstbrk		;; fe95: c3 7a fd    .z.
 		
-FE9A  063C    	nulout:	mvi	b,60		;; fe98: 06 3c       .<
-FE9C  CD50FD  	Lfe9a:	call	punimm		;; fe9a: cd 4e fd    .N.
-FE9F  00      		db	NIL
-FEA0  05      		dcr	b		;; fe9e: 05          .
-FEA1  C29CFE  		jnz	Lfe9a		;; fe9f: c2 9a fe    ...
-FEA4  C9      		ret			;; fea2: c9          .
+FE98  063C    	nulout:	mvi	b,60		;; fe98: 06 3c       .<
+FE9A  CD4EFD  	Lfe9a:	call	punimm		;; fe9a: cd 4e fd    .N.
+FE9D  00      		db	NIL
+FE9E  05      		dcr	b		;; fe9e: 05          .
+FE9F  C29AFE  		jnz	Lfe9a		;; fe9f: c2 9a fe    ...
+FEA2  C9      		ret			;; fea2: c9          .
 		
-FEA5  CDF9FE  	adrin:	call	trmin		;; fea3: cd f7 fe    ...
-FEA8  CA26F8  		jz	abort		;; fea6: ca 26 f8    .&.
-FEAB  210000  	Lfea9:	lxi	h,00000h	;; fea9: 21 00 00    ...
-FEAE  47      	Lfeac:	mov	b,a		;; feac: 47          G
-FEAF  CDC9FE  		call	a2hex		;; fead: cd c7 fe    ...
-FEB2  DAC1FE  		jc	Lfebf		;; feb0: da bf fe    ...
-FEB5  29      		dad	h		;; feb3: 29          )
-FEB6  29      		dad	h		;; feb4: 29          )
-FEB7  29      		dad	h		;; feb5: 29          )
-FEB8  29      		dad	h		;; feb6: 29          )
-FEB9  B5      		ora	l		;; feb7: b5          .
-FEBA  6F      		mov	l,a		;; feb8: 6f          o
-FEBB  CDC9FF  		call	echin		;; feb9: cd c7 ff    ...
-FEBE  C3AEFE  		jmp	Lfeac		;; febc: c3 ac fe    ...
+FEA3  CDF7FE  	adrin:	call	trmin		;; fea3: cd f7 fe    ...
+FEA6  CA26F8  		jz	abort		;; fea6: ca 26 f8    .&.
+FEA9  210000  	Lfea9:	lxi	h,00000h	;; fea9: 21 00 00    ...
+FEAC  47      	Lfeac:	mov	b,a		;; feac: 47          G
+FEAD  CDC7FE  		call	a2hex		;; fead: cd c7 fe    ...
+FEB0  DABFFE  		jc	Lfebf		;; feb0: da bf fe    ...
+FEB3  29      		dad	h		;; feb3: 29          )
+FEB4  29      		dad	h		;; feb4: 29          )
+FEB5  29      		dad	h		;; feb5: 29          )
+FEB6  29      		dad	h		;; feb6: 29          )
+FEB7  B5      		ora	l		;; feb7: b5          .
+FEB8  6F      		mov	l,a		;; feb8: 6f          o
+FEB9  CDC7FF  		call	echin		;; feb9: cd c7 ff    ...
+FEBC  C3ACFE  		jmp	Lfeac		;; febc: c3 ac fe    ...
 		
-FEC1  78      	Lfebf:	mov	a,b		;; febf: 78          x
-FEC2  CDFCFE  		call	Lfefa		;; fec0: cd fa fe    ...
-FEC5  C226F8  		jnz	abort		;; fec3: c2 26 f8    .&.
-FEC8  C9      		ret			;; fec6: c9          .
+FEBF  78      	Lfebf:	mov	a,b		;; febf: 78          x
+FEC0  CDFAFE  		call	Lfefa		;; fec0: cd fa fe    ...
+FEC3  C226F8  		jnz	abort		;; fec3: c2 26 f8    .&.
+FEC6  C9      		ret			;; fec6: c9          .
 		
-FEC9  D630    	a2hex:	sui	'0'		;; fec7: d6 30       .0
-FECB  D8      		rc			;; fec9: d8          .
-FECC  C6E9    		adi	0e9h		;; feca: c6 e9       ..
-FECE  D8      		rc			;; fecc: d8          .
-FECF  C606    		adi	6		;; fecd: c6 06       ..
-FED1  F2D7FE  		jp	Lfed5		;; fecf: f2 d5 fe    ...
-FED4  C607    		adi	7		;; fed2: c6 07       ..
-FED6  D8      		rc			;; fed4: d8          .
-FED7  C60A    	Lfed5:	adi	10		;; fed5: c6 0a       ..
-FED9  B7      		ora	a		;; fed7: b7          .
-FEDA  C9      		ret			;; fed8: c9          .
+FEC7  D630    	a2hex:	sui	'0'		;; fec7: d6 30       .0
+FEC9  D8      		rc			;; fec9: d8          .
+FECA  C6E9    		adi	0e9h		;; feca: c6 e9       ..
+FECC  D8      		rc			;; fecc: d8          .
+FECD  C606    		adi	6		;; fecd: c6 06       ..
+FECF  F2D5FE  		jp	Lfed5		;; fecf: f2 d5 fe    ...
+FED2  C607    		adi	7		;; fed2: c6 07       ..
+FED4  D8      		rc			;; fed4: d8          .
+FED5  C60A    	Lfed5:	adi	10		;; fed5: c6 0a       ..
+FED7  B7      		ora	a		;; fed7: b7          .
+FED8  C9      		ret			;; fed8: c9          .
 		
-FEDB  7C      	punadr:	mov	a,h		;; fed9: 7c          |
-FEDC  CDE3FE  		call	punhex		;; feda: cd e1 fe    ...
-FEDF  7D      		mov	a,l		;; fedd: 7d          }
-FEE0  C3E3FE  		jmp	punhex		;; fede: c3 e1 fe    ...
+FED9  7C      	punadr:	mov	a,h		;; fed9: 7c          |
+FEDA  CDE1FE  		call	punhex		;; feda: cd e1 fe    ...
+FEDD  7D      		mov	a,l		;; fedd: 7d          }
+FEDE  C3E1FE  		jmp	punhex		;; fede: c3 e1 fe    ...
 		
-FEE3  5F      	punhex:	mov	e,a		;; fee1: 5f          _
-FEE4  0F      		rrc			;; fee2: 0f          .
-FEE5  0F      		rrc			;; fee3: 0f          .
-FEE6  0F      		rrc			;; fee4: 0f          .
-FEE7  0F      		rrc			;; fee5: 0f          .
-FEE8  CD10FE  		call	hex2a		;; fee6: cd 0e fe    ...
-FEEB  CD54FD  		call	punout		;; fee9: cd 52 fd    .R.
-FEEE  7B      		mov	a,e		;; feec: 7b          {
-FEEF  CD10FE  		call	hex2a		;; feed: cd 0e fe    ...
-FEF2  CD54FD  		call	punout		;; fef0: cd 52 fd    .R.
-FEF5  7B      		mov	a,e		;; fef3: 7b          {
-FEF6  82      		add	d		;; fef4: 82          .
-FEF7  57      		mov	d,a		;; fef5: 57          W
-FEF8  C9      		ret			;; fef6: c9          .
+FEE1  5F      	punhex:	mov	e,a		;; fee1: 5f          _
+FEE2  0F      		rrc			;; fee2: 0f          .
+FEE3  0F      		rrc			;; fee3: 0f          .
+FEE4  0F      		rrc			;; fee4: 0f          .
+FEE5  0F      		rrc			;; fee5: 0f          .
+FEE6  CD0EFE  		call	hex2a		;; fee6: cd 0e fe    ...
+FEE9  CD52FD  		call	punout		;; fee9: cd 52 fd    .R.
+FEEC  7B      		mov	a,e		;; feec: 7b          {
+FEED  CD0EFE  		call	hex2a		;; feed: cd 0e fe    ...
+FEF0  CD52FD  		call	punout		;; fef0: cd 52 fd    .R.
+FEF3  7B      		mov	a,e		;; fef3: 7b          {
+FEF4  82      		add	d		;; fef4: 82          .
+FEF5  57      		mov	d,a		;; fef5: 57          W
+FEF6  C9      		ret			;; fef6: c9          .
 		
-FEF9  CDC9FF  	trmin:	call	echin		;; fef7: cd c7 ff    ...
-FEFC  FE20    	Lfefa:	cpi	' '		;; fefa: fe 20       .
-FEFE  C8      		rz			;; fefc: c8          .
-FEFF  FE2C    		cpi	','		;; fefd: fe 2c       .,
-FF01  C8      		rz			;; feff: c8          .
-FF02  FE0D    	Lff00:	cpi	CR		;; ff00: fe 0d       ..
-FF04  37      		stc			;; ff02: 37          7
-FF05  C8      		rz			;; ff03: c8          .
-FF06  3F      		cmc			;; ff04: 3f          ?
-FF07  C9      		ret			;; ff05: c9          .
+FEF7  CDC7FF  	trmin:	call	echin		;; fef7: cd c7 ff    ...
+FEFA  FE20    	Lfefa:	cpi	' '		;; fefa: fe 20       .
+FEFC  C8      		rz			;; fefc: c8          .
+FEFD  FE2C    		cpi	','		;; fefd: fe 2c       .,
+FEFF  C8      		rz			;; feff: c8          .
+FF00  FE0D    	Lff00:	cpi	CR		;; ff00: fe 0d       ..
+FF02  37      		stc			;; ff02: 37          7
+FF03  C8      		rz			;; ff03: c8          .
+FF04  3F      		cmc			;; ff04: 3f          ?
+FF05  C9      		ret			;; ff05: c9          .
 		
-FF08  CD50FD  	puneol:	call	punimm		;; ff06: cd 4e fd    .N.
-FF0B  0D      		db	CR
-FF0C  CD50FD  		call	punimm		;; ff0a: cd 4e fd    .N.
-FF0F  0A      		db	LF
-FF10  C9      		ret			;; ff0e: c9          .
+FF06  CD4EFD  	puneol:	call	punimm		;; ff06: cd 4e fd    .N.
+FF09  0D      		db	CR
+FF0A  CD4EFD  		call	punimm		;; ff0a: cd 4e fd    .N.
+FF0D  0A      		db	LF
+FF0E  C9      		ret			;; ff0e: c9          .
 		
 		; program exit
-FF11  F3      	pgmxit:	di			;; ff0f: f3          .
-FF12  E5      		push	h	; HL (+4)
-FF13  D5      		push	d	; DE (+6)
-FF14  C5      		push	b	; BC (+8)
-FF15  F5      		push	psw		;; ff13: f5          .
-FF16  E1      		pop	h		;; ff14: e1          .
-FF17  DBFC    		in	imask		;; ff15: db fc       ..
-FF19  F5      		push	psw	; IN FCH (+10)
-FF1A  E5      		push	h	; PSW (+12)
-FF1B  3EFE    		mvi	a,im1$7
-FF1D  D3FC    		out	imask		;; ff1b: d3 fc       ..
-FF1F  2A0400  		lhld	ramtop		;; ff1d: 2a 04 00    *..
-FF22  2ED2    		mvi	l,LOW resume	;; ff20: 2e d2       ..
-FF24  EB      		xchg			;; ff22: eb          .
-FF25  210C00  		lxi	h,savlen+2	;; ff23: 21 0c 00    ...
-FF28  39      		dad	sp		;; ff26: 39          9
-FF29  0605    		mvi	b,savlen/2	;; ff27: 06 05       ..
-FF2B  EB      		xchg			;; ff29: eb          .
+FF0F  F3      	pgmxit:	di			;; ff0f: f3          .
+FF10  E5      		push	h	; HL (+4)
+FF11  D5      		push	d	; DE (+6)
+FF12  C5      		push	b	; BC (+8)
+FF13  F5      		push	psw		;; ff13: f5          .
+FF14  E1      		pop	h		;; ff14: e1          .
+FF15  DBFC    		in	imask		;; ff15: db fc       ..
+FF17  F5      		push	psw	; IN FCH (+10)
+FF18  E5      		push	h	; PSW (+12)
+FF19  3EFE    		mvi	a,im1$7
+FF1B  D3FC    		out	imask		;; ff1b: d3 fc       ..
+FF1D  2A0400  		lhld	ramtop		;; ff1d: 2a 04 00    *..
+FF20  2ED2    		mvi	l,LOW resume	;; ff20: 2e d2       ..
+FF22  EB      		xchg			;; ff22: eb          .
+FF23  210C00  		lxi	h,savlen+2	;; ff23: 21 0c 00    ...
+FF26  39      		dad	sp		;; ff26: 39          9
+FF27  0605    		mvi	b,savlen/2	;; ff27: 06 05       ..
+FF29  EB      		xchg			;; ff29: eb          .
 		; stored saved regs in memtop...
-FF2C  2B      	Lff2a:	dcx	h		;; ff2a: 2b          +
-FF2D  72      		mov	m,d		;; ff2b: 72          r
-FF2E  2B      		dcx	h		;; ff2c: 2b          +
-FF2F  73      		mov	m,e		;; ff2d: 73          s
-FF30  D1      		pop	d		;; ff2e: d1          .
-FF31  05      		dcr	b		;; ff2f: 05          .
-FF32  C22CFF  		jnz	Lff2a		;; ff30: c2 2a ff    .*.
-FF35  C1      		pop	b		;; ff33: c1          .
-FF36  0B      		dcx	b		;; ff34: 0b          .
-FF37  F9      		sphl			;; ff35: f9          .
+FF2A  2B      	Lff2a:	dcx	h		;; ff2a: 2b          +
+FF2B  72      		mov	m,d		;; ff2b: 72          r
+FF2C  2B      		dcx	h		;; ff2c: 2b          +
+FF2D  73      		mov	m,e		;; ff2d: 73          s
+FF2E  D1      		pop	d		;; ff2e: d1          .
+FF2F  05      		dcr	b		;; ff2f: 05          .
+FF30  C22AFF  		jnz	Lff2a		;; ff30: c2 2a ff    .*.
+FF33  C1      		pop	b		;; ff33: c1          .
+FF34  0B      		dcx	b		;; ff34: 0b          .
+FF35  F9      		sphl			;; ff35: f9          .
 			; find which breakpoint, if any
-FF38  2A0400  		lhld	ramtop		;; ff36: 2a 04 00    *..
-FF3B  2EE2    		mvi	l,LOW brkpts	;; ff39: 2e e2       ..
-FF3D  7E      		mov	a,m		;; ff3b: 7e          ~
-FF3E  91      		sub	c		;; ff3c: 91          .
-FF3F  23      		inx	h		;; ff3d: 23          #
-FF40  C248FF  		jnz	Lff46		;; ff3e: c2 46 ff    .F.
-FF43  7E      		mov	a,m		;; ff41: 7e          ~
-FF44  98      		sbb	b		;; ff42: 98          .
-FF45  CA5AFF  		jz	Lff58		;; ff43: ca 58 ff    .X.
-FF48  23      	Lff46:	inx	h		;; ff46: 23          #
-FF49  23      		inx	h		;; ff47: 23          #
-FF4A  7E      		mov	a,m		;; ff48: 7e          ~
-FF4B  91      		sub	c		;; ff49: 91          .
-FF4C  23      		inx	h		;; ff4a: 23          #
-FF4D  C255FF  		jnz	Lff53		;; ff4b: c2 53 ff    .S.
-FF50  7E      		mov	a,m		;; ff4e: 7e          ~
-FF51  98      		sbb	b		;; ff4f: 98          .
-FF52  CA5AFF  		jz	Lff58		;; ff50: ca 58 ff    .X.
-FF55  3E20    	Lff53:	mvi	a,020h	; OCW2: EOI to i8259
-FF57  D3FD    		out	rstint	; "restore operating level" (intr)
-FF59  03      		inx	b		;; ff57: 03          .
-FF5A  2A0400  	Lff58:	lhld	ramtop		;; ff58: 2a 04 00    *..
-FF5D  2EDC    		mvi	l,LOW lxiHL+1	;; ff5b: 2e dc       ..
-FF5F  73      		mov	m,e		;; ff5d: 73          s
-FF60  23      		inx	h		;; ff5e: 23          #
-FF61  72      		mov	m,d		;; ff5f: 72          r
-FF62  2EE0    		mvi	l,LOW jmpPC+1	;; ff60: 2e e0       ..
-FF64  71      		mov	m,c		;; ff62: 71          q
-FF65  23      		inx	h		;; ff63: 23          #
-FF66  70      		mov	m,b		;; ff64: 70          p
-FF67  C5      		push	b		;; ff65: c5          .
-FF68  CD49FD  		call	conimm		;; ff66: cd 47 fd    .G.
-FF6B  23      		db	'#'
-FF6C  E1      		pop	h		;; ff6a: e1          .
-FF6D  CD7CFE  		call	adrout		;; ff6b: cd 7a fe    .z.
+FF36  2A0400  		lhld	ramtop		;; ff36: 2a 04 00    *..
+FF39  2EE2    		mvi	l,LOW brkpts	;; ff39: 2e e2       ..
+FF3B  7E      		mov	a,m		;; ff3b: 7e          ~
+FF3C  91      		sub	c		;; ff3c: 91          .
+FF3D  23      		inx	h		;; ff3d: 23          #
+FF3E  C246FF  		jnz	Lff46		;; ff3e: c2 46 ff    .F.
+FF41  7E      		mov	a,m		;; ff41: 7e          ~
+FF42  98      		sbb	b		;; ff42: 98          .
+FF43  CA58FF  		jz	Lff58		;; ff43: ca 58 ff    .X.
+FF46  23      	Lff46:	inx	h		;; ff46: 23          #
+FF47  23      		inx	h		;; ff47: 23          #
+FF48  7E      		mov	a,m		;; ff48: 7e          ~
+FF49  91      		sub	c		;; ff49: 91          .
+FF4A  23      		inx	h		;; ff4a: 23          #
+FF4B  C253FF  		jnz	Lff53		;; ff4b: c2 53 ff    .S.
+FF4E  7E      		mov	a,m		;; ff4e: 7e          ~
+FF4F  98      		sbb	b		;; ff4f: 98          .
+FF50  CA58FF  		jz	Lff58		;; ff50: ca 58 ff    .X.
+FF53  3E20    	Lff53:	mvi	a,020h	; OCW2: EOI to i8259
+FF55  D3FD    		out	rstint	; "restore operating level" (intr)
+FF57  03      		inx	b		;; ff57: 03          .
+FF58  2A0400  	Lff58:	lhld	ramtop		;; ff58: 2a 04 00    *..
+FF5B  2EDC    		mvi	l,LOW lxiHL+1	;; ff5b: 2e dc       ..
+FF5D  73      		mov	m,e		;; ff5d: 73          s
+FF5E  23      		inx	h		;; ff5e: 23          #
+FF5F  72      		mov	m,d		;; ff5f: 72          r
+FF60  2EE0    		mvi	l,LOW jmpPC+1	;; ff60: 2e e0       ..
+FF62  71      		mov	m,c		;; ff62: 71          q
+FF63  23      		inx	h		;; ff63: 23          #
+FF64  70      		mov	m,b		;; ff64: 70          p
+FF65  C5      		push	b		;; ff65: c5          .
+FF66  CD47FD  		call	conimm		;; ff66: cd 47 fd    .G.
+FF69  23      		db	'#'
+FF6A  E1      		pop	h		;; ff6a: e1          .
+FF6B  CD7AFE  		call	adrout		;; ff6b: cd 7a fe    .z.
 			; cleanup breakpoints
-FF70  2A0400  		lhld	ramtop		;; ff6e: 2a 04 00    *..
-FF73  2EE2    		mvi	l,LOW brkpts	;; ff71: 2e e2       ..
-FF75  1602    		mvi	d,2		;; ff73: 16 02       ..
-FF77  4E      	Lff75:	mov	c,m		;; ff75: 4e          N
-FF78  AF      		xra	a		;; ff76: af          .
-FF79  77      		mov	m,a		;; ff77: 77          w
-FF7A  23      		inx	h		;; ff78: 23          #
-FF7B  46      		mov	b,m		;; ff79: 46          F
-FF7C  77      		mov	m,a		;; ff7a: 77          w
-FF7D  23      		inx	h		;; ff7b: 23          #
-FF7E  79      		mov	a,c		;; ff7c: 79          y
-FF7F  B0      		ora	b		;; ff7d: b0          .
-FF80  CA85FF  		jz	Lff83		;; ff7e: ca 83 ff    ...
-FF83  7E      		mov	a,m		;; ff81: 7e          ~
-FF84  02      		stax	b		;; ff82: 02          .
-FF85  23      	Lff83:	inx	h		;; ff83: 23          #
-FF86  15      		dcr	d		;; ff84: 15          .
-FF87  C277FF  		jnz	Lff75		;; ff85: c2 75 ff    .u.
-FF8A  C330F8  		jmp	colds		;; ff88: c3 30 f8    .0.
+FF6E  2A0400  		lhld	ramtop		;; ff6e: 2a 04 00    *..
+FF71  2EE2    		mvi	l,LOW brkpts	;; ff71: 2e e2       ..
+FF73  1602    		mvi	d,2		;; ff73: 16 02       ..
+FF75  4E      	Lff75:	mov	c,m		;; ff75: 4e          N
+FF76  AF      		xra	a		;; ff76: af          .
+FF77  77      		mov	m,a		;; ff77: 77          w
+FF78  23      		inx	h		;; ff78: 23          #
+FF79  46      		mov	b,m		;; ff79: 46          F
+FF7A  77      		mov	m,a		;; ff7a: 77          w
+FF7B  23      		inx	h		;; ff7b: 23          #
+FF7C  79      		mov	a,c		;; ff7c: 79          y
+FF7D  B0      		ora	b		;; ff7d: b0          .
+FF7E  CA83FF  		jz	Lff83		;; ff7e: ca 83 ff    ...
+FF81  7E      		mov	a,m		;; ff81: 7e          ~
+FF82  02      		stax	b		;; ff82: 02          .
+FF83  23      	Lff83:	inx	h		;; ff83: 23          #
+FF84  15      		dcr	d		;; ff84: 15          .
+FF85  C275FF  		jnz	Lff75		;; ff85: c2 75 ff    .u.
+FF88  C330F8  		jmp	colds		;; ff88: c3 30 f8    .0.
 		
-FF8D  CDBAFC  	Lff8b:	call	rdrin		;; ff8b: cd b8 fc    ...
-FF90  DA26F8  		jc	abort		;; ff8e: da 26 f8    .&.
-FF93  E67F    		ani	07fh		;; ff91: e6 7f       ..
-FF95  C9      		ret			;; ff93: c9          .
+FF8B  CDB8FC  	Lff8b:	call	rdrin		;; ff8b: cd b8 fc    ...
+FF8E  DA26F8  		jc	abort		;; ff8e: da 26 f8    .&.
+FF91  E67F    		ani	07fh		;; ff91: e6 7f       ..
+FF93  C9      		ret			;; ff93: c9          .
 		
 		; get PROM params T/F and X/Y/Z
 		;	T/F: set ramtop to data XOR mask
 		;	X/Y/Z: set BC according to socket type
-FF96  DBF1    	Lff94:	in	promst		;; ff94: db f1       ..
-FF98  B7      		ora	a		;; ff96: b7          .
-FF99  CA26F8  		jz	abort		;; ff97: ca 26 f8    .&.
-FF9C  CDC9FF  		call	echin	; T/F - PROM data invert
-FF9F  FE54    		cpi	'T'		;; ff9d: fe 54       .T
-FFA1  C2A8FF  		jnz	Lffa6		;; ff9f: c2 a6 ff    ...
-FFA4  AF      		xra	a		;; ffa2: af          .
-FFA5  C3AFFF  		jmp	Lffad		;; ffa3: c3 ad ff    ...
+FF94  DBF1    	Lff94:	in	promst		;; ff94: db f1       ..
+FF96  B7      		ora	a		;; ff96: b7          .
+FF97  CA26F8  		jz	abort		;; ff97: ca 26 f8    .&.
+FF9A  CDC7FF  		call	echin	; T/F - PROM data invert
+FF9D  FE54    		cpi	'T'		;; ff9d: fe 54       .T
+FF9F  C2A6FF  		jnz	Lffa6		;; ff9f: c2 a6 ff    ...
+FFA2  AF      		xra	a		;; ffa2: af          .
+FFA3  C3ADFF  		jmp	Lffad		;; ffa3: c3 ad ff    ...
 		
-FFA8  FE46    	Lffa6:	cpi	'F'		;; ffa6: fe 46       .F
-FFAA  C226F8  		jnz	abort		;; ffa8: c2 26 f8    .&.
-FFAD  3EFF    		mvi	a,0ffh		;; ffab: 3e ff       >.
-FFAF  320400  	Lffad:	sta	ramtop		;; ffad: 32 04 00    2..
-FFB2  CDC9FF  		call	echin	; X/Y/Z - PROM socket type
-FFB5  D658    		sui	'X'		;; ffb3: d6 58       .X
-FFB7  01FF00  		lxi	b,promsX	;; ffb5: 01 ff 00    ...
-FFBA  C8      		rz			;; ffb8: c8          .
-FFBB  3D      		dcr	a	; 'Y'
-FFBC  01F030  		lxi	b,promsY	;; ffba: 01 f0 30    ..0
-FFBF  C8      		rz			;; ffbd: c8          .
-FFC0  3D      		dcr	a	; 'Z'
-FFC1  C226F8  		jnz	abort		;; ffbf: c2 26 f8    .&.
-FFC4  010F20  		lxi	b,promsZ	;; ffc2: 01 0f 20    ..
-FFC7  C9      		ret			;; ffc5: c9          .
+FFA6  FE46    	Lffa6:	cpi	'F'		;; ffa6: fe 46       .F
+FFA8  C226F8  		jnz	abort		;; ffa8: c2 26 f8    .&.
+FFAB  3EFF    		mvi	a,0ffh		;; ffab: 3e ff       >.
+FFAD  320400  	Lffad:	sta	ramtop		;; ffad: 32 04 00    2..
+FFB0  CDC7FF  		call	echin	; X/Y/Z - PROM socket type
+FFB3  D658    		sui	'X'		;; ffb3: d6 58       .X
+FFB5  01FF00  		lxi	b,promsX	;; ffb5: 01 ff 00    ...
+FFB8  C8      		rz			;; ffb8: c8          .
+FFB9  3D      		dcr	a	; 'Y'
+FFBA  01F030  		lxi	b,promsY	;; ffba: 01 f0 30    ..0
+FFBD  C8      		rz			;; ffbd: c8          .
+FFBE  3D      		dcr	a	; 'Z'
+FFBF  C226F8  		jnz	abort		;; ffbf: c2 26 f8    .&.
+FFC2  010F20  		lxi	b,promsZ	;; ffc2: 01 0f 20    ..
+FFC5  C9      		ret			;; ffc5: c9          .
 		
-FFC8  C9      	Lffc6:	ret			;; ffc6: c9          .
+FFC6  C9      	Lffc6:	ret			;; ffc6: c9          .
 		
 		; input char, toupper, check ^C, echo
-FFC9  C5      	echin:	push	b		;; ffc7: c5          .
-FFCA  CD87FC  		call	conin		;; ffc8: cd 85 fc    ...
-FFCD  E67F    		ani	07fh		;; ffcb: e6 7f       ..
-FFCF  CDDEFF  		call	toupper		;; ffcd: cd dc ff    ...
-FFD2  FE03    		cpi	CTRL$C		;; ffd0: fe 03       ..
-FFD4  CA26F8  		jz	abort		;; ffd2: ca 26 f8    .&.
-FFD7  4F      		mov	c,a		;; ffd5: 4f          O
-FFD8  CD1FFD  		call	conout		;; ffd6: cd 1d fd    ...
-FFDB  79      		mov	a,c		;; ffd9: 79          y
-FFDC  C1      		pop	b		;; ffda: c1          .
-FFDD  C9      		ret			;; ffdb: c9          .
+FFC7  C5      	echin:	push	b		;; ffc7: c5          .
+FFC8  CD85FC  		call	conin		;; ffc8: cd 85 fc    ...
+FFCB  E67F    		ani	07fh		;; ffcb: e6 7f       ..
+FFCD  CDDCFF  		call	toupper		;; ffcd: cd dc ff    ...
+FFD0  FE03    		cpi	CTRL$C		;; ffd0: fe 03       ..
+FFD2  CA26F8  		jz	abort		;; ffd2: ca 26 f8    .&.
+FFD5  4F      		mov	c,a		;; ffd5: 4f          O
+FFD6  CD1DFD  		call	conout		;; ffd6: cd 1d fd    ...
+FFD9  79      		mov	a,c		;; ffd9: 79          y
+FFDA  C1      		pop	b		;; ffda: c1          .
+FFDB  C9      		ret			;; ffdb: c9          .
 		
-FFDE          	toupper:
-FFDE  FE61    		cpi	'a'		;; ffdc: fe 61       .a
-FFE0  F8      		rm			;; ffde: f8          .
-FFE1  FE7B    		cpi	'z'+1		;; ffdf: fe 7b       .{
-FFE3  F0      		rp			;; ffe1: f0          .
-FFE4  E6DF    		ani	11011111b	;; ffe2: e6 df       ..
-FFE6  C9      		ret			;; ffe4: c9          .
+FFDC          	toupper:
+FFDC  FE61    		cpi	'a'		;; ffdc: fe 61       .a
+FFDE  F8      		rm			;; ffde: f8          .
+FFDF  FE7B    		cpi	'z'+1		;; ffdf: fe 7b       .{
+FFE1  F0      		rp			;; ffe1: f0          .
+FFE2  E6DF    		ani	11011111b	;; ffe2: e6 df       ..
+FFE4  C9      		ret			;; ffe4: c9          .
 		
-FFE7  23000000		db	'#',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+FFE5  23000000		db	'#',0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
       00000000
       00000000
       00000000
       00000000
       00000000
       000000
-0002          		end
+0000          		end
 
 
 
@@ -1585,4 +1584,4 @@ Statistics:
      4	passes
      0	jr promotions
    277	symbols
-  2306	bytes
+  2304	bytes

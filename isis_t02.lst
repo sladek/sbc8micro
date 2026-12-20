@@ -1,0 +1,1748 @@
+3000  C3 7D 30    JMP 307DH      ; .}0
+3003  4D          MOV C,L        ; M
+3004  2A 0C ED    LHLD 0ED0CH    ; *..
+3007  EB          XCHG           ; .
+3008  CD 8F EB    CALL 0EB8FH    ; ...
+300B  2A 0C ED    LHLD 0ED0CH    ; *..
+300E  3E 00       MVI A,00H      ; >.
+3010  41          MOV B,C        ; A
+3011  C3 21 F8    JMP 0F821H     ; .!.
+3014  C5          PUSH B         ; .
+3015  E1          POP H          ; .
+3016  4E          MOV C,M        ; N
+3017  06 15       MVI B,15H      ; ..
+3019  CD 44 F8    CALL 0F844H    ; .D.
+301C  16 04       MVI D,04H      ; ..
+301E  23          INX H          ; #
+301F  4E          MOV C,M        ; N
+3020  06 16       MVI B,16H      ; ..
+3022  CD 44 F8    CALL 0F844H    ; .D.
+3025  15          DCR D          ; .
+3026  C2 1E 30    JNZ 301EH      ; ..0
+3029  C9          RET            ; .
+302A  28          DB 28          ; (
+302B  43          MOV B,E        ; C
+302C  29          DAD H          ; )
+302D  20          DB 20          ;  
+302E  31 39 37    LXI SP,3739H   ; 197
+3031  35          DCR M          ; 5
+3032  2C          INR L          ; ,
+3033  31 39 37    LXI SP,3739H   ; 197
+3036  36 2C       MVI M,2CH      ; 6,
+3038  31 39 37    LXI SP,3739H   ; 197
+303B  37          STC            ; 7
+303C  2C          INR L          ; ,
+303D  31 39 37    LXI SP,3739H   ; 197
+3040  38          DB 38          ; 8
+3041  2C          INR L          ; ,
+3042  31 39 37    LXI SP,3739H   ; 197
+3045  39          DAD SP         ; 9
+3046  2C          INR L          ; ,
+3047  31 39 38    LXI SP,3839H   ; 198
+304A  30          DB 30          ; 0
+304B  2C          INR L          ; ,
+304C  31 39 38    LXI SP,3839H   ; 198
+304F  31 2C 31    LXI SP,312CH   ; 1,1
+3052  39          DAD SP         ; 9
+3053  38          DB 38          ; 8
+3054  32 20 49    STA 4920H      ; 2 I
+3057  4E          MOV C,M        ; N
+3058  54          MOV D,H        ; T
+3059  45          MOV B,L        ; E
+305A  4C          MOV C,H        ; L
+305B  20          DB 20          ;  
+305C  43          MOV B,E        ; C
+305D  4F          MOV C,A        ; O
+305E  52          MOV D,D        ; R
+305F  50          MOV D,B        ; P
+3060  00          NOP            ; .
+3061  10          DB 10          ; .
+3062  20          DB 20          ;  
+3063  30          DB 30          ; 0
+3064  01 02 20    LXI B,2002H    ; .. 
+3067  40          MOV B,B        ; @
+3068  00          NOP            ; .
+3069  30          DB 30          ; 0
+306A  00          NOP            ; .
+306B  30          DB 30          ; 0
+306C  01 02 01    LXI B,0102H    ; ...
+306F  02          STAX B         ; .
+3070  40          MOV B,B        ; @
+3071  00          NOP            ; .
+3072  50          MOV D,B        ; P
+3073  10          DB 10          ; .
+3074  01 01 02    LXI B,0201H    ; ...
+3077  02          STAX B         ; .
+3078  00          NOP            ; .
+3079  00          NOP            ; .
+307A  31 F3 3A    LXI SP,3AF3H   ; 1.:
+307D  FF          RST 7          ; .
+307E  00          NOP            ; .
+307F  FF          RST 7          ; .
+3080  FA 44 00    JM 0044H       ; .D.
+3083  00          NOP            ; .
+3084  00          NOP            ; .
+3085  00          NOP            ; .
+3086  01 00 00    LXI B,0000H    ; ...
+3089  00          NOP            ; .
+308A  FA 44 00    JM 0044H       ; .D.
+308D  00          NOP            ; .
+308E  FF          RST 7          ; .
+308F  00          NOP            ; .
+3090  00          NOP            ; .
+3091  00          NOP            ; .
+3092  00          NOP            ; .
+3093  FA 44 00    JM 0044H       ; .D.
+3096  00          NOP            ; .
+3097  00          NOP            ; .
+3098  00          NOP            ; .
+3099  FA 44 91    JM 9144H       ; .D.
+309C  04          INR B          ; .
+309D  05          DCR B          ; .
+309E  00          NOP            ; .
+309F  01 00 D8    LXI B,0D800H   ; ...
+30A2  36 E8       MVI M,0E8H     ; 6.
+30A4  0E 01       MVI C,01H      ; ..
+30A6  00          NOP            ; .
+30A7  F1          POP PSW        ; .
+30A8  00          NOP            ; .
+30A9  00          NOP            ; .
+30AA  00          NOP            ; .
+30AB  00          NOP            ; .
+30AC  00          NOP            ; .
+30AD  00          NOP            ; .
+30AE  00          NOP            ; .
+30AF  00          NOP            ; .
+30B0  00          NOP            ; .
+30B1  00          NOP            ; .
+30B2  00          NOP            ; .
+30B3  00          NOP            ; .
+30B4  00          NOP            ; .
+30B5  00          NOP            ; .
+30B6  00          NOP            ; .
+30B7  00          NOP            ; .
+30B8  00          NOP            ; .
+30B9  00          NOP            ; .
+30BA  00          NOP            ; .
+30BB  00          NOP            ; .
+30BC  00          NOP            ; .
+30BD  00          NOP            ; .
+30BE  00          NOP            ; .
+30BF  00          NOP            ; .
+30C0  00          NOP            ; .
+30C1  00          NOP            ; .
+30C2  00          NOP            ; .
+30C3  00          NOP            ; .
+30C4  00          NOP            ; .
+30C5  00          NOP            ; .
+30C6  00          NOP            ; .
+30C7  00          NOP            ; .
+30C8  00          NOP            ; .
+30C9  00          NOP            ; .
+30CA  00          NOP            ; .
+30CB  00          NOP            ; .
+30CC  00          NOP            ; .
+30CD  00          NOP            ; .
+30CE  00          NOP            ; .
+30CF  00          NOP            ; .
+30D0  00          NOP            ; .
+30D1  00          NOP            ; .
+30D2  00          NOP            ; .
+30D3  00          NOP            ; .
+30D4  00          NOP            ; .
+30D5  00          NOP            ; .
+30D6  00          NOP            ; .
+30D7  00          NOP            ; .
+30D8  00          NOP            ; .
+30D9  00          NOP            ; .
+30DA  00          NOP            ; .
+30DB  00          NOP            ; .
+30DC  00          NOP            ; .
+30DD  00          NOP            ; .
+30DE  00          NOP            ; .
+30DF  00          NOP            ; .
+30E0  00          NOP            ; .
+30E1  00          NOP            ; .
+30E2  00          NOP            ; .
+30E3  00          NOP            ; .
+30E4  00          NOP            ; .
+30E5  00          NOP            ; .
+30E6  00          NOP            ; .
+30E7  00          NOP            ; .
+30E8  00          NOP            ; .
+30E9  00          NOP            ; .
+30EA  00          NOP            ; .
+30EB  00          NOP            ; .
+30EC  00          NOP            ; .
+30ED  00          NOP            ; .
+30EE  00          NOP            ; .
+30EF  00          NOP            ; .
+30F0  00          NOP            ; .
+30F1  00          NOP            ; .
+30F2  00          NOP            ; .
+30F3  00          NOP            ; .
+30F4  00          NOP            ; .
+30F5  00          NOP            ; .
+30F6  00          NOP            ; .
+30F7  00          NOP            ; .
+30F8  00          NOP            ; .
+30F9  00          NOP            ; .
+30FA  00          NOP            ; .
+30FB  00          NOP            ; .
+30FC  00          NOP            ; .
+30FD  00          NOP            ; .
+30FE  00          NOP            ; .
+30FF  00          NOP            ; .
+3100  00          NOP            ; .
+3101  00          NOP            ; .
+3102  00          NOP            ; .
+3103  00          NOP            ; .
+3104  15          DCR D          ; .
+3105  05          DCR B          ; .
+3106  16 05       MVI D,05H      ; ..
+3108  17          RAL            ; .
+3109  05          DCR B          ; .
+310A  18          DB 18          ; .
+310B  05          DCR B          ; .
+310C  19          DAD D          ; .
+310D  05          DCR B          ; .
+310E  1A          LDAX D         ; .
+310F  05          DCR B          ; .
+3110  01 06 02    LXI B,0206H    ; ...
+3113  06 03       MVI B,03H      ; ..
+3115  06 04       MVI B,04H      ; ..
+3117  06 05       MVI B,05H      ; ..
+3119  06 06       MVI B,06H      ; ..
+311B  06 07       MVI B,07H      ; ..
+311D  06 08       MVI B,08H      ; ..
+311F  06 09       MVI B,09H      ; ..
+3121  06 0A       MVI B,0AH      ; ..
+3123  06 0B       MVI B,0BH      ; ..
+3125  06 0C       MVI B,0CH      ; ..
+3127  06 0D       MVI B,0DH      ; ..
+3129  06 0E       MVI B,0EH      ; ..
+312B  06 0F       MVI B,0FH      ; ..
+312D  06 10       MVI B,10H      ; ..
+312F  06 11       MVI B,11H      ; ..
+3131  06 12       MVI B,12H      ; ..
+3133  06 00       MVI B,00H      ; ..
+3135  00          NOP            ; .
+3136  00          NOP            ; .
+3137  00          NOP            ; .
+3138  00          NOP            ; .
+3139  00          NOP            ; .
+313A  00          NOP            ; .
+313B  00          NOP            ; .
+313C  00          NOP            ; .
+313D  00          NOP            ; .
+313E  00          NOP            ; .
+313F  00          NOP            ; .
+3140  00          NOP            ; .
+3141  00          NOP            ; .
+3142  00          NOP            ; .
+3143  00          NOP            ; .
+3144  00          NOP            ; .
+3145  00          NOP            ; .
+3146  00          NOP            ; .
+3147  00          NOP            ; .
+3148  00          NOP            ; .
+3149  00          NOP            ; .
+314A  00          NOP            ; .
+314B  00          NOP            ; .
+314C  00          NOP            ; .
+314D  00          NOP            ; .
+314E  00          NOP            ; .
+314F  00          NOP            ; .
+3150  00          NOP            ; .
+3151  00          NOP            ; .
+3152  00          NOP            ; .
+3153  00          NOP            ; .
+3154  00          NOP            ; .
+3155  00          NOP            ; .
+3156  00          NOP            ; .
+3157  00          NOP            ; .
+3158  00          NOP            ; .
+3159  00          NOP            ; .
+315A  00          NOP            ; .
+315B  00          NOP            ; .
+315C  00          NOP            ; .
+315D  00          NOP            ; .
+315E  00          NOP            ; .
+315F  00          NOP            ; .
+3160  00          NOP            ; .
+3161  00          NOP            ; .
+3162  00          NOP            ; .
+3163  00          NOP            ; .
+3164  00          NOP            ; .
+3165  00          NOP            ; .
+3166  00          NOP            ; .
+3167  00          NOP            ; .
+3168  00          NOP            ; .
+3169  00          NOP            ; .
+316A  00          NOP            ; .
+316B  00          NOP            ; .
+316C  00          NOP            ; .
+316D  00          NOP            ; .
+316E  00          NOP            ; .
+316F  00          NOP            ; .
+3170  00          NOP            ; .
+3171  00          NOP            ; .
+3172  00          NOP            ; .
+3173  00          NOP            ; .
+3174  00          NOP            ; .
+3175  00          NOP            ; .
+3176  00          NOP            ; .
+3177  00          NOP            ; .
+3178  00          NOP            ; .
+3179  00          NOP            ; .
+317A  00          NOP            ; .
+317B  00          NOP            ; .
+317C  00          NOP            ; .
+317D  00          NOP            ; .
+317E  00          NOP            ; .
+317F  00          NOP            ; .
+3180  00          NOP            ; .
+3181  E5          PUSH H         ; .
+3182  11 0F 3B    LXI D,3B0FH    ; ..;
+3185  0E 0A       MVI C,0AH      ; ..
+3187  CD D3 30    CALL 30D3H     ; ..0
+318A  2A 69 3B    LHLD 3B69H     ; *i;
+318D  4E          MOV C,M        ; N
+318E  23          INX H          ; #
+318F  46          MOV B,M        ; F
+3190  C5          PUSH B         ; .
+3191  11 1C 3B    LXI D,3B1CH    ; ..;
+3194  0E 10       MVI C,10H      ; ..
+3196  CD D3 30    CALL 30D3H     ; ..0
+3199  CD 15 F8    CALL 0F815H    ; ...
+319C  E6 FC       ANI 0FCH       ; ..
+319E  2A 06 3B    LHLD 3B06H     ; *.;
+31A1  F5          PUSH PSW       ; .
+31A2  3E 03       MVI A,03H      ; >.
+31A4  A6          ANA M          ; .
+31A5  C1          POP B          ; .
+31A6  48          MOV C,B        ; H
+31A7  B1          ORA C          ; .
+31A8  4F          MOV C,A        ; O
+31A9  CD 18 F8    CALL 0F818H    ; ...
+31AC  21 BF 3B    LXI H,3BBFH    ; !.;
+31AF  36 19       MVI M,19H      ; 6.
+31B1  3A BD 3B    LDA 3BBDH      ; :.;
+31B4  FE 18       CPI 18H        ; ..
+31B6  C2 E1 31    JNZ 31E1H      ; ..1
+31B9  2A 70 3B    LHLD 3B70H     ; *p;
+31BC  7C          MOV A,H        ; |
+31BD  FE 00       CPI 00H        ; ..
+31BF  CA C8 31    JZ 31C8H       ; ..1
+31C2  21 80 00    LXI H,0080H    ; !..
+31C5  22 70 3B    SHLD 3B70H     ; "p;
+31C8  21 BF 3B    LXI H,3BBFH    ; !.;
+31CB  36 2F       MVI M,2FH      ; 6/
+31CD  2A 70 3B    LHLD 3B70H     ; *p;
+31D0  E5          PUSH H         ; .
+31D1  11 29 3B    LXI D,3B29H    ; .);
+31D4  0E 10       MVI C,10H      ; ..
+31D6  CD D3 30    CALL 30D3H     ; ..0
+31D9  3A 32 3B    LDA 3B32H      ; :2;
+31DC  F6 30       ORI 30H        ; .0
+31DE  32 32 3B    STA 3B32H      ; 22;
+31E1  21 BE 3B    LXI H,3BBEH    ; !.;
+31E4  36 00       MVI M,00H      ; 6.
+31E6  3A BF 3B    LDA 3BBFH      ; :.;
+31E9  21 BE 3B    LXI H,3BBEH    ; !.;
+31EC  BE          CMP M          ; .
+31ED  DA 04 32    JC 3204H       ; ..2
+31F0  2A BE 3B    LHLD 3BBEH     ; *.;
+31F3  26 00       MVI H,00H      ; &.
+31F5  01 08 3B    LXI B,3B08H    ; ..;
+31F8  09          DAD B          ; .
+31F9  4E          MOV C,M        ; N
+31FA  CD 09 F8    CALL 0F809H    ; ...
+31FD  21 BE 3B    LXI H,3BBEH    ; !.;
+3200  34          INR M          ; 4
+3201  C2 E6 31    JNZ 31E6H      ; ..1
+3204  21 0C 32    LXI H,320CH    ; !.2
+3207  E5          PUSH H         ; .
+3208  2A 78 30    LHLD 3078H     ; *x0
+320B  E9          PCHL           ; .
+320C  C9          RET            ; .
+320D  21 71 2D    LXI H,2D71H    ; !q-
+3210  36 30       MVI M,30H      ; 60
+3212  21 C0 3B    LXI H,3BC0H    ; !.;
+3215  36 00       MVI M,00H      ; 6.
+3217  3E 3B       MVI A,3BH      ; >;
+3219  21 C0 3B    LXI H,3BC0H    ; !.;
+321C  BE          CMP M          ; .
+321D  DA 32 32    JC 3232H       ; .22
+3220  2A C0 3B    LHLD 3BC0H     ; *.;
+3223  26 00       MVI H,00H      ; &.
+3225  01 76 3B    LXI B,3B76H    ; .v;
+3228  09          DAD B          ; .
+3229  36 00       MVI M,00H      ; 6.
+322B  21 C0 3B    LXI H,3BC0H    ; !.;
+322E  34          INR M          ; 4
+322F  C2 17 32    JNZ 3217H      ; ..2
+3232  DB 78       IN 78H         ; .x
+3234  32 75 3B    STA 3B75H      ; 2u;
+3237  E6 08       ANI 08H        ; ..
+3239  FE 00       CPI 00H        ; ..
+323B  CA 81 32    JZ 3281H       ; ..2
+323E  3A 75 3B    LDA 3B75H      ; :u;
+3241  E6 10       ANI 10H        ; ..
+3243  FE 00       CPI 00H        ; ..
+3245  CA 66 32    JZ 3266H       ; .f2
+3248  0E 00       MVI C,00H      ; ..
+324A  C5          PUSH B         ; .
+324B  0E 03       MVI C,03H      ; ..
+324D  C5          PUSH B         ; .
+324E  0E 01       MVI C,01H      ; ..
+3250  C5          PUSH B         ; .
+3251  0E 01       MVI C,01H      ; ..
+3253  C5          PUSH B         ; .
+3254  0E 4C       MVI C,4CH      ; .L
+3256  C5          PUSH B         ; .
+3257  0E 34       MVI C,34H      ; .4
+3259  C5          PUSH B         ; .
+325A  11 64 30    LXI D,3064H    ; .d0
+325D  01 60 30    LXI B,3060H    ; .`0
+3260  CD 20 34    CALL 3420H     ; . 4
+3263  C3 81 32    JMP 3281H      ; ..2
+3266  0E 00       MVI C,00H      ; ..
+3268  C5          PUSH B         ; .
+3269  0E 01       MVI C,01H      ; ..
+326B  C5          PUSH B         ; .
+326C  0E 01       MVI C,01H      ; ..
+326E  C5          PUSH B         ; .
+326F  0E 02       MVI C,02H      ; ..
+3271  C5          PUSH B         ; .
+3272  0E 4C       MVI C,4CH      ; .L
+3274  C5          PUSH B         ; .
+3275  0E 1A       MVI C,1AH      ; ..
+3277  C5          PUSH B         ; .
+3278  11 6C 30    LXI D,306CH    ; .l0
+327B  01 68 30    LXI B,3068H    ; .h0
+327E  CD 20 34    CALL 3420H     ; . 4
+3281  DB 88       IN 88H         ; ..
+3283  32 75 3B    STA 3B75H      ; 2u;
+3286  E6 08       ANI 08H        ; ..
+3288  FE 00       CPI 00H        ; ..
+328A  CA EA 32    JZ 32EAH       ; ..2
+328D  3A 75 3B    LDA 3B75H      ; :u;
+3290  E6 10       ANI 10H        ; ..
+3292  FE 00       CPI 00H        ; ..
+3294  CA A2 32    JZ 32A2H       ; ..2
+3297  21 56 3B    LXI H,3B56H    ; !V;
+329A  36 38       MVI M,38H      ; 68
+329C  CD 19 35    CALL 3519H     ; ..5
+329F  C3 EA 32    JMP 32EAH      ; ..2
+32A2  3A 78 3B    LDA 3B78H      ; :x;
+32A5  D6 00       SUI 00H        ; ..
+32A7  D6 01       SUI 01H        ; ..
+32A9  9F          SBB A          ; .
+32AA  F5          PUSH PSW       ; .
+32AB  3A 79 3B    LDA 3B79H      ; :y;
+32AE  D6 00       SUI 00H        ; ..
+32B0  D6 01       SUI 01H        ; ..
+32B2  9F          SBB A          ; .
+32B3  C1          POP B          ; .
+32B4  48          MOV C,B        ; H
+32B5  A1          ANA C          ; .
+32B6  1F          RAR            ; .
+32B7  D2 C2 32    JNC 32C2H      ; ..2
+32BA  21 C0 3B    LXI H,3BC0H    ; !.;
+32BD  36 00       MVI M,00H      ; 6.
+32BF  C3 C7 32    JMP 32C7H      ; ..2
+32C2  21 C0 3B    LXI H,3BC0H    ; !.;
+32C5  36 02       MVI M,02H      ; 6.
+32C7  3A C0 3B    LDA 3BC0H      ; :.;
+32CA  3C          INR A          ; <
+32CB  3C          INR A          ; <
+32CC  4F          MOV C,A        ; O
+32CD  C5          PUSH B         ; .
+32CE  3A C0 3B    LDA 3BC0H      ; :.;
+32D1  C6 03       ADI 03H        ; ..
+32D3  4F          MOV C,A        ; O
+32D4  C5          PUSH B         ; .
+32D5  0E 02       MVI C,02H      ; ..
+32D7  C5          PUSH B         ; .
+32D8  0E 02       MVI C,02H      ; ..
+32DA  C5          PUSH B         ; .
+32DB  0E 4C       MVI C,4CH      ; .L
+32DD  C5          PUSH B         ; .
+32DE  0E 1A       MVI C,1AH      ; ..
+32E0  C5          PUSH B         ; .
+32E1  11 6C 30    LXI D,306CH    ; .l0
+32E4  01 68 30    LXI B,3068H    ; .h0
+32E7  CD 20 34    CALL 3420H     ; . 4
+32EA  3A FF FF    LDA 0FFFFH     ; :..
+32ED  FE 01       CPI 01H        ; ..
+32EF  C2 86 33    JNZ 3386H      ; ..3
+32F2  3E 0D       MVI A,0DH      ; >.
+32F4  D3 FF       OUT 0FFH       ; ..
+32F6  21 C0 3B    LXI H,3BC0H    ; !.;
+32F9  36 19       MVI M,19H      ; 6.
+32FB  DB C1       IN 0C1H        ; ..
+32FD  E6 07       ANI 07H        ; ..
+32FF  D6 00       SUI 00H        ; ..
+3301  C6 FF       ADI 0FFH       ; ..
+3303  9F          SBB A          ; .
+3304  F5          PUSH PSW       ; .
+3305  3A C0 3B    LDA 3BC0H      ; :.;
+3308  3D          DCR A          ; =
+3309  32 C0 3B    STA 3BC0H      ; 2.;
+330C  D6 00       SUI 00H        ; ..
+330E  C6 FF       ADI 0FFH       ; ..
+3310  9F          SBB A          ; .
+3311  C1          POP B          ; .
+3312  48          MOV C,B        ; H
+3313  A1          ANA C          ; .
+3314  1F          RAR            ; .
+3315  D2 1B 33    JNC 331BH      ; ..3
+3318  C3 FB 32    JMP 32FBH      ; ..2
+331B  3A C0 3B    LDA 3BC0H      ; :.;
+331E  FE 00       CPI 00H        ; ..
+3320  C2 28 33    JNZ 3328H      ; .(3
+3323  3E 05       MVI A,05H      ; >.
+3325  D3 FF       OUT 0FFH       ; ..
+3327  C9          RET            ; .
+3328  3E 1C       MVI A,1CH      ; >.
+332A  D3 C1       OUT 0C1H       ; ..
+332C  21 C0 3B    LXI H,3BC0H    ; !.;
+332F  36 FA       MVI M,0FAH     ; 6.
+3331  DB C1       IN 0C1H        ; ..
+3333  E6 07       ANI 07H        ; ..
+3335  D6 01       SUI 01H        ; ..
+3337  C6 FF       ADI 0FFH       ; ..
+3339  9F          SBB A          ; .
+333A  F5          PUSH PSW       ; .
+333B  3A C0 3B    LDA 3BC0H      ; :.;
+333E  3D          DCR A          ; =
+333F  32 C0 3B    STA 3BC0H      ; 2.;
+3342  D6 00       SUI 00H        ; ..
+3344  C6 FF       ADI 0FFH       ; ..
+3346  9F          SBB A          ; .
+3347  C1          POP B          ; .
+3348  48          MOV C,B        ; H
+3349  A1          ANA C          ; .
+334A  1F          RAR            ; .
+334B  D2 51 33    JNC 3351H      ; .Q3
+334E  C3 31 33    JMP 3331H      ; .13
+3351  3A C0 3B    LDA 3BC0H      ; :.;
+3354  FE 00       CPI 00H        ; ..
+3356  C2 5E 33    JNZ 335EH      ; .^3
+3359  3E 05       MVI A,05H      ; >.
+335B  D3 FF       OUT 0FFH       ; ..
+335D  C9          RET            ; .
+335E  DB C0       IN 0C0H        ; ..
+3360  32 75 3B    STA 3B75H      ; 2u;
+3363  3E 05       MVI A,05H      ; >.
+3365  D3 FF       OUT 0FFH       ; ..
+3367  3A 75 3B    LDA 3B75H      ; :u;
+336A  E6 08       ANI 08H        ; ..
+336C  FE 00       CPI 00H        ; ..
+336E  CA 86 33    JZ 3386H       ; ..3
+3371  3A 76 3B    LDA 3B76H      ; :v;
+3374  FE 00       CPI 00H        ; ..
+3376  C2 81 33    JNZ 3381H      ; ..3
+3379  0E 00       MVI C,00H      ; ..
+337B  CD D2 34    CALL 34D2H     ; ..4
+337E  C3 86 33    JMP 3386H      ; ..3
+3381  0E 04       MVI C,04H      ; ..
+3383  CD D2 34    CALL 34D2H     ; ..4
+3386  3E 00       MVI A,00H      ; >.
+3388  D3 6F       OUT 6FH        ; .o
+338A  21 C0 3B    LXI H,3BC0H    ; !.;
+338D  36 01       MVI M,01H      ; 6.
+338F  3E 50       MVI A,50H      ; >P
+3391  21 C0 3B    LXI H,3BC0H    ; !.;
+3394  BE          CMP M          ; .
+3395  DA 9F 33    JC 339FH       ; ..3
+3398  21 C0 3B    LXI H,3BC0H    ; !.;
+339B  34          INR M          ; 4
+339C  C2 8F 33    JNZ 338FH      ; ..3
+339F  DB 68       IN 68H         ; .h
+33A1  32 75 3B    STA 3B75H      ; 2u;
+33A4  E6 08       ANI 08H        ; ..
+33A6  FE 00       CPI 00H        ; ..
+33A8  CA 1F 34    JZ 341FH       ; ..4
+33AB  3A 75 3B    LDA 3B75H      ; :u;
+33AE  E6 80       ANI 80H        ; ..
+33B0  FE 00       CPI 00H        ; ..
+33B2  CA 1F 34    JZ 341FH       ; ..4
+33B5  DB 69       IN 69H         ; .i
+33B7  E6 03       ANI 03H        ; ..
+33B9  FE 01       CPI 01H        ; ..
+33BB  CA C9 33    JZ 33C9H       ; ..3
+33BE  21 56 3B    LXI H,3B56H    ; !V;
+33C1  36 36       MVI M,36H      ; 66
+33C3  CD 19 35    CALL 3519H     ; ..5
+33C6  C3 1F 34    JMP 341FH      ; ..4
+33C9  21 C0 3B    LXI H,3BC0H    ; !.;
+33CC  36 38       MVI M,38H      ; 68
+33CE  3A C0 3B    LDA 3BC0H      ; :.;
+33D1  FE 00       CPI 00H        ; ..
+33D3  CA F5 33    JZ 33F5H       ; ..3
+33D6  3A C0 3B    LDA 3BC0H      ; :.;
+33D9  3D          DCR A          ; =
+33DA  4F          MOV C,A        ; O
+33DB  06 00       MVI B,00H      ; ..
+33DD  21 76 3B    LXI H,3B76H    ; !v;
+33E0  09          DAD B          ; .
+33E1  E5          PUSH H         ; .
+33E2  2A C0 3B    LHLD 3BC0H     ; *.;
+33E5  26 00       MVI H,00H      ; &.
+33E7  01 79 3B    LXI B,3B79H    ; .y;
+33EA  09          DAD B          ; .
+33EB  D1          POP D          ; .
+33EC  1A          LDAX D         ; .
+33ED  77          MOV M,A        ; w
+33EE  21 C0 3B    LXI H,3BC0H    ; !.;
+33F1  35          DCR M          ; 5
+33F2  C3 CE 33    JMP 33CEH      ; ..3
+33F5  0E 00       MVI C,00H      ; ..
+33F7  C5          PUSH B         ; .
+33F8  0E 03       MVI C,03H      ; ..
+33FA  C5          PUSH B         ; .
+33FB  0E 04       MVI C,04H      ; ..
+33FD  C5          PUSH B         ; .
+33FE  0E 04       MVI C,04H      ; ..
+3400  C5          PUSH B         ; .
+3401  0E C7       MVI C,0C7H     ; ..
+3403  C5          PUSH B         ; .
+3404  0E 90       MVI C,90H      ; ..
+3406  C5          PUSH B         ; .
+3407  11 74 30    LXI D,3074H    ; .t0
+340A  01 70 30    LXI B,3070H    ; .p0
+340D  CD 20 34    CALL 3420H     ; . 4
+3410  3A 75 3B    LDA 3B75H      ; :u;
+3413  E6 01       ANI 01H        ; ..
+3415  FE 00       CPI 00H        ; ..
+3417  C2 1F 34    JNZ 341FH      ; ..4
+341A  21 71 2D    LXI H,2D71H    ; !q-
+341D  36 34       MVI M,34H      ; 64
+341F  C9          RET            ; .
+3420  21 CD 3B    LXI H,3BCDH    ; !.;
+3423  72          MOV M,D        ; r
+3424  2B          DCX H          ; +
+3425  73          MOV M,E        ; s
+3426  2B          DCX H          ; +
+3427  70          MOV M,B        ; p
+3428  2B          DCX H          ; +
+3429  71          MOV M,C        ; q
+342A  2B          DCX H          ; +
+342B  D1          POP D          ; .
+342C  C1          POP B          ; .
+342D  71          MOV M,C        ; q
+342E  2B          DCX H          ; +
+342F  C1          POP B          ; .
+3430  71          MOV M,C        ; q
+3431  2B          DCX H          ; +
+3432  C1          POP B          ; .
+3433  71          MOV M,C        ; q
+3434  2B          DCX H          ; +
+3435  C1          POP B          ; .
+3436  71          MOV M,C        ; q
+3437  2B          DCX H          ; +
+3438  C1          POP B          ; .
+3439  71          MOV M,C        ; q
+343A  2B          DCX H          ; +
+343B  C1          POP B          ; .
+343C  71          MOV M,C        ; q
+343D  D5          PUSH D         ; .
+343E  21 CE 3B    LXI H,3BCEH    ; !.;
+3441  36 00       MVI M,00H      ; 6.
+3443  3A C4 3B    LDA 3BC4H      ; :.;
+3446  FE 04       CPI 04H        ; ..
+3448  C2 50 34    JNZ 3450H      ; .P4
+344B  21 CE 3B    LXI H,3BCEH    ; !.;
+344E  36 FC       MVI M,0FCH     ; 6.
+3450  3A C4 3B    LDA 3BC4H      ; :.;
+3453  32 C4 3B    STA 3BC4H      ; 2.;
+3456  3A C5 3B    LDA 3BC5H      ; :.;
+3459  21 C4 3B    LXI H,3BC4H    ; !.;
+345C  BE          CMP M          ; .
+345D  DA D1 34    JC 34D1H       ; ..4
+3460  2A C4 3B    LHLD 3BC4H     ; *.;
+3463  26 00       MVI H,00H      ; &.
+3465  01 76 3B    LXI B,3B76H    ; .v;
+3468  09          DAD B          ; .
+3469  3A C7 3B    LDA 3BC7H      ; :.;
+346C  77          MOV M,A        ; w
+346D  2A C4 3B    LHLD 3BC4H     ; *.;
+3470  26 00       MVI H,00H      ; &.
+3472  01 80 3B    LXI B,3B80H    ; ..;
+3475  09          DAD B          ; .
+3476  3A C6 3B    LDA 3BC6H      ; :.;
+3479  77          MOV M,A        ; w
+347A  3A CE 3B    LDA 3BCEH      ; :.;
+347D  21 C4 3B    LXI H,3BC4H    ; !.;
+3480  86          ADD M          ; .
+3481  4F          MOV C,A        ; O
+3482  06 00       MVI B,00H      ; ..
+3484  2A CA 3B    LHLD 3BCAH     ; *.;
+3487  09          DAD B          ; .
+3488  E5          PUSH H         ; .
+3489  2A C4 3B    LHLD 3BC4H     ; *.;
+348C  26 00       MVI H,00H      ; &.
+348E  01 8A 3B    LXI B,3B8AH    ; ..;
+3491  09          DAD B          ; .
+3492  D1          POP D          ; .
+3493  1A          LDAX D         ; .
+3494  77          MOV M,A        ; w
+3495  3A CE 3B    LDA 3BCEH      ; :.;
+3498  21 C4 3B    LXI H,3BC4H    ; !.;
+349B  86          ADD M          ; .
+349C  4F          MOV C,A        ; O
+349D  06 00       MVI B,00H      ; ..
+349F  2A CC 3B    LHLD 3BCCH     ; *.;
+34A2  09          DAD B          ; .
+34A3  E5          PUSH H         ; .
+34A4  2A C4 3B    LHLD 3BC4H     ; *.;
+34A7  26 00       MVI H,00H      ; &.
+34A9  01 94 3B    LXI B,3B94H    ; ..;
+34AC  09          DAD B          ; .
+34AD  D1          POP D          ; .
+34AE  1A          LDAX D         ; .
+34AF  77          MOV M,A        ; w
+34B0  2A C4 3B    LHLD 3BC4H     ; *.;
+34B3  26 00       MVI H,00H      ; &.
+34B5  01 9E 3B    LXI B,3B9EH    ; ..;
+34B8  09          DAD B          ; .
+34B9  3A C8 3B    LDA 3BC8H      ; :.;
+34BC  77          MOV M,A        ; w
+34BD  2A C4 3B    LHLD 3BC4H     ; *.;
+34C0  26 00       MVI H,00H      ; &.
+34C2  01 A8 3B    LXI B,3BA8H    ; ..;
+34C5  09          DAD B          ; .
+34C6  3A C9 3B    LDA 3BC9H      ; :.;
+34C9  77          MOV M,A        ; w
+34CA  21 C4 3B    LXI H,3BC4H    ; !.;
+34CD  34          INR M          ; 4
+34CE  C2 56 34    JNZ 3456H      ; .V4
+34D1  C9          RET            ; .
+34D2  21 CF 3B    LXI H,3BCFH    ; !.;
+34D5  71          MOV M,C        ; q
+34D6  2A CF 3B    LHLD 3BCFH     ; *.;
+34D9  26 00       MVI H,00H      ; &.
+34DB  01 76 3B    LXI B,3B76H    ; .v;
+34DE  09          DAD B          ; .
+34DF  36 03       MVI M,03H      ; 6.
+34E1  2A CF 3B    LHLD 3BCFH     ; *.;
+34E4  26 00       MVI H,00H      ; &.
+34E6  01 80 3B    LXI B,3B80H    ; ..;
+34E9  09          DAD B          ; .
+34EA  36 03       MVI M,03H      ; 6.
+34EC  2A CF 3B    LHLD 3BCFH     ; *.;
+34EF  26 00       MVI H,00H      ; &.
+34F1  01 8A 3B    LXI B,3B8AH    ; ..;
+34F4  09          DAD B          ; .
+34F5  36 00       MVI M,00H      ; 6.
+34F7  2A CF 3B    LHLD 3BCFH     ; *.;
+34FA  26 00       MVI H,00H      ; &.
+34FC  01 94 3B    LXI B,3B94H    ; ..;
+34FF  09          DAD B          ; .
+3500  36 01       MVI M,01H      ; 6.
+3502  2A CF 3B    LHLD 3BCFH     ; *.;
+3505  26 00       MVI H,00H      ; &.
+3507  01 9E 3B    LXI B,3B9EH    ; ..;
+350A  09          DAD B          ; .
+350B  36 4C       MVI M,4CH      ; 6L
+350D  2A CF 3B    LHLD 3BCFH     ; *.;
+3510  26 00       MVI H,00H      ; &.
+3512  01 A8 3B    LXI B,3BA8H    ; ..;
+3515  09          DAD B          ; .
+3516  36 1A       MVI M,1AH      ; 6.
+3518  C9          RET            ; .
+3519  21 C0 3B    LXI H,3BC0H    ; !.;
+351C  36 00       MVI M,00H      ; 6.
+351E  3E 23       MVI A,23H      ; >#
+3520  21 C0 3B    LXI H,3BC0H    ; !.;
+3523  BE          CMP M          ; .
+3524  DA 3B 35    JC 353BH       ; .;5
+3527  2A C0 3B    LHLD 3BC0H     ; *.;
+352A  26 00       MVI H,00H      ; &.
+352C  01 38 3B    LXI B,3B38H    ; .8;
+352F  09          DAD B          ; .
+3530  4E          MOV C,M        ; N
+3531  CD 09 F8    CALL 0F809H    ; ...
+3534  21 C0 3B    LXI H,3BC0H    ; !.;
+3537  34          INR M          ; 4
+3538  C2 1E 35    JNZ 351EH      ; ..5
+353B  21 43 35    LXI H,3543H    ; !C5
+353E  E5          PUSH H         ; .
+353F  2A 78 30    LHLD 3078H     ; *x0
+3542  E9          PCHL           ; .
+3543  C9          RET            ; .
+3544  3A 71 2D    LDA 2D71H      ; :q-
+3547  32 75 3B    STA 3B75H      ; 2u;
+354A  E6 0F       ANI 0FH        ; ..
+354C  4F          MOV C,A        ; O
+354D  06 00       MVI B,00H      ; ..
+354F  21 76 3B    LXI H,3B76H    ; !v;
+3552  09          DAD B          ; .
+3553  7E          MOV A,M        ; ~
+3554  FE 01       CPI 01H        ; ..
+3556  C2 62 35    JNZ 3562H      ; .b5
+3559  21 06 02    LXI H,0206H    ; !..
+355C  22 72 3B    SHLD 3B72H     ; "r;
+355F  C3 83 35    JMP 3583H      ; ..5
+3562  3A 71 2D    LDA 2D71H      ; :q-
+3565  E6 0F       ANI 0FH        ; ..
+3567  4F          MOV C,A        ; O
+3568  06 00       MVI B,00H      ; ..
+356A  21 76 3B    LXI H,3B76H    ; !v;
+356D  09          DAD B          ; .
+356E  7E          MOV A,M        ; ~
+356F  FE 04       CPI 04H        ; ..
+3571  C2 7D 35    JNZ 357DH      ; .}5
+3574  21 1F 02    LXI H,021FH    ; !..
+3577  22 72 3B    SHLD 3B72H     ; "r;
+357A  C3 83 35    JMP 3583H      ; ..5
+357D  21 04 02    LXI H,0204H    ; !..
+3580  22 72 3B    SHLD 3B72H     ; "r;
+3583  C9          RET            ; .
+3584  3A 75 3B    LDA 3B75H      ; :u;
+3587  32 71 2D    STA 2D71H      ; 2q-
+358A  21 74 3B    LXI H,3B74H    ; !t;
+358D  36 00       MVI M,00H      ; 6.
+358F  3E 09       MVI A,09H      ; >.
+3591  21 74 3B    LXI H,3B74H    ; !t;
+3594  BE          CMP M          ; .
+3595  DA 23 36    JC 3623H       ; .#6
+3598  2A 74 3B    LHLD 3B74H     ; *t;
+359B  26 00       MVI H,00H      ; &.
+359D  01 76 3B    LXI B,3B76H    ; .v;
+35A0  09          DAD B          ; .
+35A1  E5          PUSH H         ; .
+35A2  2A 74 3B    LHLD 3B74H     ; *t;
+35A5  26 00       MVI H,00H      ; &.
+35A7  01 A0 07    LXI B,07A0H    ; ...
+35AA  09          DAD B          ; .
+35AB  D1          POP D          ; .
+35AC  1A          LDAX D         ; .
+35AD  77          MOV M,A        ; w
+35AE  2A 74 3B    LHLD 3B74H     ; *t;
+35B1  26 00       MVI H,00H      ; &.
+35B3  01 80 3B    LXI B,3B80H    ; ..;
+35B6  09          DAD B          ; .
+35B7  E5          PUSH H         ; .
+35B8  2A 74 3B    LHLD 3B74H     ; *t;
+35BB  26 00       MVI H,00H      ; &.
+35BD  01 BE 07    LXI B,07BEH    ; ...
+35C0  09          DAD B          ; .
+35C1  D1          POP D          ; .
+35C2  1A          LDAX D         ; .
+35C3  77          MOV M,A        ; w
+35C4  2A 74 3B    LHLD 3B74H     ; *t;
+35C7  26 00       MVI H,00H      ; &.
+35C9  01 8A 3B    LXI B,3B8AH    ; ..;
+35CC  09          DAD B          ; .
+35CD  E5          PUSH H         ; .
+35CE  2A 74 3B    LHLD 3B74H     ; *t;
+35D1  26 00       MVI H,00H      ; &.
+35D3  01 B4 07    LXI B,07B4H    ; ...
+35D6  09          DAD B          ; .
+35D7  D1          POP D          ; .
+35D8  1A          LDAX D         ; .
+35D9  77          MOV M,A        ; w
+35DA  2A 74 3B    LHLD 3B74H     ; *t;
+35DD  26 00       MVI H,00H      ; &.
+35DF  01 94 3B    LXI B,3B94H    ; ..;
+35E2  09          DAD B          ; .
+35E3  E5          PUSH H         ; .
+35E4  2A 74 3B    LHLD 3B74H     ; *t;
+35E7  26 00       MVI H,00H      ; &.
+35E9  01 AA 07    LXI B,07AAH    ; ...
+35EC  09          DAD B          ; .
+35ED  D1          POP D          ; .
+35EE  1A          LDAX D         ; .
+35EF  77          MOV M,A        ; w
+35F0  2A 74 3B    LHLD 3B74H     ; *t;
+35F3  26 00       MVI H,00H      ; &.
+35F5  01 9E 3B    LXI B,3B9EH    ; ..;
+35F8  09          DAD B          ; .
+35F9  E5          PUSH H         ; .
+35FA  2A 74 3B    LHLD 3B74H     ; *t;
+35FD  26 00       MVI H,00H      ; &.
+35FF  01 1F 2E    LXI B,2E1FH    ; ...
+3602  09          DAD B          ; .
+3603  D1          POP D          ; .
+3604  1A          LDAX D         ; .
+3605  77          MOV M,A        ; w
+3606  2A 74 3B    LHLD 3B74H     ; *t;
+3609  26 00       MVI H,00H      ; &.
+360B  01 A8 3B    LXI B,3BA8H    ; ..;
+360E  09          DAD B          ; .
+360F  E5          PUSH H         ; .
+3610  2A 74 3B    LHLD 3B74H     ; *t;
+3613  26 00       MVI H,00H      ; &.
+3615  01 29 2E    LXI B,2E29H    ; .).
+3618  09          DAD B          ; .
+3619  D1          POP D          ; .
+361A  1A          LDAX D         ; .
+361B  77          MOV M,A        ; w
+361C  21 74 3B    LXI H,3B74H    ; !t;
+361F  34          INR M          ; 4
+3620  C2 8F 35    JNZ 358FH      ; ..5
+3623  3A 76 3B    LDA 3B76H      ; :v;
+3626  FE 04       CPI 04H        ; ..
+3628  C2 59 36    JNZ 3659H      ; .Y6
+362B  21 74 3B    LXI H,3B74H    ; !t;
+362E  36 00       MVI M,00H      ; 6.
+3630  3E 03       MVI A,03H      ; >.
+3632  21 74 3B    LXI H,3B74H    ; !t;
+3635  BE          CMP M          ; .
+3636  DA 59 36    JC 3659H       ; .Y6
+3639  11 1C 00    LXI D,001CH    ; ...
+363C  2A 74 3B    LHLD 3B74H     ; *t;
+363F  26 00       MVI H,00H      ; &.
+3641  CD 94 3A    CALL 3A94H     ; ..:
+3644  01 F0 2A    LXI B,2AF0H    ; ..*
+3647  09          DAD B          ; .
+3648  01 11 00    LXI B,0011H    ; ...
+364B  09          DAD B          ; .
+364C  3E 7C       MVI A,7CH      ; >|
+364E  77          MOV M,A        ; w
+364F  23          INX H          ; #
+3650  36 00       MVI M,00H      ; 6.
+3652  21 74 3B    LXI H,3B74H    ; !t;
+3655  34          INR M          ; 4
+3656  C2 30 36    JNZ 3630H      ; .06
+3659  C9          RET            ; .
+365A  21 D2 3B    LXI H,3BD2H    ; !.;
+365D  72          MOV M,D        ; r
+365E  2B          DCX H          ; +
+365F  73          MOV M,E        ; s
+3660  2B          DCX H          ; +
+3661  71          MOV M,C        ; q
+3662  DB FC       IN 0FCH        ; ..
+3664  32 D7 3B    STA 3BD7H      ; 2.;
+3667  F6 02       ORI 02H        ; ..
+3669  D3 FC       OUT 0FCH       ; ..
+366B  2A D0 3B    LHLD 3BD0H     ; *.;
+366E  26 00       MVI H,00H      ; &.
+3670  01 76 3B    LXI B,3B76H    ; .v;
+3673  09          DAD B          ; .
+3674  7E          MOV A,M        ; ~
+3675  32 D5 3B    STA 3BD5H      ; 2.;
+3678  21 D6 3B    LXI H,3BD6H    ; !.;
+367B  36 00       MVI M,00H      ; 6.
+367D  3E 0A       MVI A,0AH      ; >.
+367F  21 70 72    LXI H,7270H    ; !pr
+3682  6F          MOV L,A        ; o
+3683  67          MOV H,A        ; g
+3684  72          MOV M,D        ; r
+3685  61          MOV H,C        ; a
+3686  6D          MOV L,L        ; m
+3687  5F          MOV E,A        ; _
+3688  76          HLT            ; v
+3689  65          MOV H,L        ; e
+368A  72          MOV M,D        ; r
+368B  73          MOV M,E        ; s
+368C  69          MOV L,C        ; i
+368D  6F          MOV L,A        ; o
+368E  6E          MOV L,M        ; n
+368F  5F          MOV E,A        ; _
+3690  6E          MOV L,M        ; n
+3691  75          MOV M,L        ; u
+3692  6D          MOV L,L        ; m
+3693  62          MOV H,D        ; b
+3694  65          MOV H,L        ; e
+3695  72          MOV M,D        ; r
+3696  3D          DCR A          ; =
+3697  01 56 34    LXI B,3456H    ; .V4
+369A  2E 33       MVI L,33H      ; .3
+369C  00          NOP            ; .
+369D  28          DB 28          ; (
+369E  43          MOV B,E        ; C
+369F  29          DAD H          ; )
+36A0  20          DB 20          ;  
+36A1  31 39 37    LXI SP,3739H   ; 197
+36A4  35          DCR M          ; 5
+36A5  2C          INR L          ; ,
+36A6  31 39 37    LXI SP,3739H   ; 197
+36A9  36 2C       MVI M,2CH      ; 6,
+36AB  31 39 37    LXI SP,3739H   ; 197
+36AE  37          STC            ; 7
+36AF  2C          INR L          ; ,
+36B0  31 39 37    LXI SP,3739H   ; 197
+36B3  38          DB 38          ; 8
+36B4  2C          INR L          ; ,
+36B5  31 39 37    LXI SP,3739H   ; 197
+36B8  39          DAD SP         ; 9
+36B9  2C          INR L          ; ,
+36BA  31 39 38    LXI SP,3839H   ; 198
+36BD  30          DB 30          ; 0
+36BE  2C          INR L          ; ,
+36BF  31 39 38    LXI SP,3839H   ; 198
+36C2  31 2C 31    LXI SP,312CH   ; 1,1
+36C5  39          DAD SP         ; 9
+36C6  38          DB 38          ; 8
+36C7  32 20 49    STA 4920H      ; 2 I
+36CA  4E          MOV C,M        ; N
+36CB  54          MOV D,H        ; T
+36CC  45          MOV B,L        ; E
+36CD  4C          MOV C,H        ; L
+36CE  20          DB 20          ;  
+36CF  43          MOV B,E        ; C
+36D0  4F          MOV C,A        ; O
+36D1  52          MOV D,D        ; R
+36D2  50          MOV D,B        ; P
+36D3  1B          DCX D          ; .
+36D4  41          MOV B,C        ; A
+36D5  2D          DCR L          ; -
+36D6  B9          CMP C          ; .
+36D7  3C          INR A          ; <
+36D8  31 82 41    LXI SP,4182H   ; 1.A
+36DB  31 82 41    LXI SP,4182H   ; 1.A
+36DE  CD 52 40    CALL 4052H     ; .R@
+36E1  F9          SPHL           ; .
+36E2  21 F7 44    LXI H,44F7H    ; !.D
+36E5  36 00       MVI M,00H      ; 6.
+36E7  F3          DI             ; .
+36E8  3E FC       MVI A,0FCH     ; >.
+36EA  D3 FC       OUT 0FCH       ; ..
+36EC  3E 20       MVI A,20H      ; > 
+36EE  D3 FD       OUT 0FDH       ; ..
+36F0  FB          EI             ; .
+36F1  CD 40 40    CALL 4040H     ; .@@
+36F4  22 00 42    SHLD 4200H     ; ".B
+36F7  01 0E 00    LXI B,000EH    ; ...
+36FA  2A 00 42    LHLD 4200H     ; *.B
+36FD  09          DAD B          ; .
+36FE  7E          MOV A,M        ; ~
+36FF  FE 03       CPI 03H        ; ..
+3701  C2 15 37    JNZ 3715H      ; ..7
+3704  3A 49 00    LDA 0049H      ; :I.
+3707  21 4B 00    LXI H,004BH    ; !K.
+370A  A6          ANA M          ; .
+370B  1F          RAR            ; .
+370C  D2 15 37    JNC 3715H      ; ..7
+370F  01 02 42    LXI B,4202H    ; ..B
+3712  CD 70 40    CALL 4070H     ; .p@
+3715  01 81 43    LXI B,4381H    ; ..C
+3718  CD 19 41    CALL 4119H     ; ..A
+371B  CD AE 38    CALL 38AEH     ; ..8
+371E  CD 1E 3E    CALL 3E1EH     ; ..>
+3721  21 8F 3C    LXI H,3C8FH    ; !.<
+3724  36 00       MVI M,00H      ; 6.
+3726  CD 10 39    CALL 3910H     ; ..9
+3729  CD 63 40    CALL 4063H     ; .c@
+372C  3A FA 44    LDA 44FAH      ; :.D
+372F  FE 00       CPI 00H        ; ..
+3731  C2 4E 37    JNZ 374EH      ; .N7
+3734  11 80 00    LXI D,0080H    ; ...
+3737  01 00 44    LXI B,4400H    ; ..D
+373A  CD B6 40    CALL 40B6H     ; ..@
+373D  CD 56 39    CALL 3956H     ; .V9
+3740  2A F5 44    LHLD 44F5H     ; *.D
+3743  EB          XCHG           ; .
+3744  21 8F 3C    LXI H,3C8FH    ; !.<
+3747  73          MOV M,E        ; s
+3748  21 00 44    LXI H,4400H    ; !.D
+374B  19          DAD D          ; .
+374C  36 0D       MVI M,0DH      ; 6.
+374E  CD 56 37    CALL 3756H     ; .V7
+3751  C3 DB 36    JMP 36DBH      ; ..6
+3754  FB          EI             ; .
+3755  76          HLT            ; v
+3756  CD 1F 38    CALL 381FH     ; ..8
+3759  CD 10 39    CALL 3910H     ; ..9
+375C  01 00 43    LXI B,4300H    ; ..C
+375F  C5          PUSH B         ; .
+3760  11 80 00    LXI D,0080H    ; ...
+3763  CD B6 40    CALL 40B6H     ; ..@
+3766  CD 56 39    CALL 3956H     ; .V9
+3769  E1          POP H          ; .
+376A  3A F5 44    LDA 44F5H      ; :.D
+376D  A7          ANA A          ; .
+376E  CA 56 37    JZ 3756H       ; .V7
+3771  6F          MOV L,A        ; o
+3772  FE 7A       CPI 7AH        ; .z
+3774  CC 87 39    CZ 3987H       ; ..9
+3777  36 0D       MVI M,0DH      ; 6.
+3779  2B          DCX H          ; +
+377A  7E          MOV A,M        ; ~
+377B  FE 1B       CPI 1BH        ; ..
+377D  C2 9A 37    JNZ 379AH      ; ..7
+3780  3A 82 44    LDA 4482H      ; :.D
+3783  A7          ANA A          ; .
+3784  CA 9A 37    JZ 379AH       ; ..7
+3787  7D          MOV A,L        ; }
+3788  A7          ANA A          ; .
+3789  CA 86 3C    JZ 3C86H       ; ..<
+378C  32 8F 3C    STA 3C8FH      ; 2.<
+378F  4F          MOV C,A        ; O
+3790  11 00 44    LXI D,4400H    ; ..D
+3793  6B          MOV L,E        ; k
+3794  CD C4 3D    CALL 3DC4H     ; ..=
+3797  C3 86 3C    JMP 3C86H      ; ..<
+379A  2E 00       MVI L,00H      ; ..
+379C  CD 17 39    CALL 3917H     ; ..9
+379F  23          INX H          ; #
+37A0  CD 29 38    CALL 3829H     ; .)8
+37A3  05          DCR B          ; .
+37A4  0D          DCR C          ; .
+37A5  DB 36       IN 36H         ; .6
+37A7  3B          DCX SP         ; ;
+37A8  DB 36       IN 36H         ; .6
+37AA  2F          CMA            ; /
+37AB  C4 3A 40    CNZ 403AH      ; .:@
+37AE  46          MOV B,M        ; F
+37AF  3E 2E       MVI A,2EH      ; >.
+37B1  12          STAX D         ; .
+37B2  3A 2B CD    LDA 0CD2BH     ; :+.
+37B5  42          MOV B,D        ; B
+37B6  38          DB 38          ; 8
+37B7  05          DCR B          ; .
+37B8  44          MOV B,H        ; D
+37B9  45          MOV B,L        ; E
+37BA  42          MOV B,D        ; B
+37BB  55          MOV D,L        ; U
+37BC  47          MOV B,A        ; G
+37BD  D8          RC             ; .
+37BE  37          STC            ; 7
+37BF  03          INX B          ; .
+37C0  4A          MOV C,D        ; J
+37C1  4F          MOV C,A        ; O
+37C2  42          MOV B,D        ; B
+37C3  13          INX D          ; .
+37C4  3B          DCX SP         ; ;
+37C5  06 45       MVI B,45H      ; .E
+37C7  4E          MOV C,M        ; N
+37C8  44          MOV B,H        ; D
+37C9  4A          MOV C,D        ; J
+37CA  4F          MOV C,A        ; O
+37CB  42          MOV B,D        ; B
+37CC  AF          XRA A          ; .
+37CD  3B          DCX SP         ; ;
+37CE  FF          RST 7          ; .
+37CF  CD FA 38    CALL 38FAH     ; ..8
+37D2  CD 70 40    CALL 4070H     ; .p@
+37D5  C3 56 39    JMP 3956H      ; .V9
+37D8  CD 17 39    CALL 3917H     ; ..9
+37DB  CD 95 38    CALL 3895H     ; ..8
+37DE  CA E8 37    JZ 37E8H       ; ..7
+37E1  21 08 00    LXI H,0008H    ; !..
+37E4  E5          PUSH H         ; .
+37E5  C3 00 00    JMP 0000H      ; ...
+37E8  CD 69 38    CALL 3869H     ; .i8
+37EB  CD FA 38    CALL 38FAH     ; ..8
+37EE  CD 6B 40    CALL 406BH     ; .k@
+37F1  C3 56 39    JMP 3956H      ; .V9
+37F4  D5          PUSH D         ; .
+37F5  CD 1F 38    CALL 381FH     ; ..8
+37F8  E1          POP H          ; .
+37F9  3E 78       MVI A,78H      ; >x
+37FB  BD          CMP L          ; .
+37FC  D2 00 38    JNC 3800H      ; ..8
+37FF  6F          MOV L,A        ; o
+3800  36 0D       MVI M,0DH      ; 6.
+3802  23          INX H          ; #
+3803  36 0A       MVI M,0AH      ; 6.
+3805  23          INX H          ; #
+3806  7D          MOV A,L        ; }
+3807  32 8F 3C    STA 3C8FH      ; 2.<
+380A  06 00       MVI B,00H      ; ..
+380C  4D          MOV C,L        ; M
+380D  68          MOV L,B        ; h
+380E  C5          PUSH B         ; .
+380F  E5          PUSH H         ; .
+3810  E5          PUSH H         ; .
+3811  11 FA 44    LXI D,44FAH    ; ..D
+3814  CD 0A 40    CALL 400AH     ; ..@
+3817  C1          POP B          ; .
+3818  D1          POP D          ; .
+3819  CD BC 40    CALL 40BCH     ; ..@
+381C  C3 59 37    JMP 3759H      ; .Y7
+381F  01 D5 36    LXI B,36D5H    ; ..6
+3822  11 01 00    LXI D,0001H    ; ...
+3825  CD BC 40    CALL 40BCH     ; ..@
+3828  C9          RET            ; .
+3829  E3          XTHL           ; .
+382A  D5          PUSH D         ; .
+382B  5E          MOV E,M        ; ^
+382C  23          INX H          ; #
+382D  BE          CMP M          ; .
+382E  23          INX H          ; #
+382F  CA 3B 38    JZ 383BH       ; .;8
+3832  23          INX H          ; #
+3833  23          INX H          ; #
+3834  1D          DCR E          ; .
+3835  C2 2D 38    JNZ 382DH      ; .-8
+3838  D1          POP D          ; .
+3839  E3          XTHL           ; .
+383A  C9          RET            ; .
+383B  5E          MOV E,M        ; ^
+383C  23          INX H          ; #
+383D  56          MOV D,M        ; V
+383E  EB          XCHG           ; .
+383F  D1          POP D          ; .
+3840  E3          XTHL           ; .
+3841  C9          RET            ; .
+3842  CD 69 38    CALL 3869H     ; .i8
+3845  E3          XTHL           ; .
+3846  06 00       MVI B,00H      ; ..
+3848  4E          MOV C,M        ; N
+3849  0C          INR C          ; .
+384A  C2 50 38    JNZ 3850H      ; .P8
+384D  23          INX H          ; #
+384E  E3          XTHL           ; .
+384F  C9          RET            ; .
+3850  D5          PUSH D         ; .
+3851  1A          LDAX D         ; .
+3852  BE          CMP M          ; .
+3853  23          INX H          ; #
+3854  13          INX D          ; .
+3855  C2 63 38    JNZ 3863H      ; .c8
+3858  0D          DCR C          ; .
+3859  C2 51 38    JNZ 3851H      ; .Q8
+385C  5E          MOV E,M        ; ^
+385D  23          INX H          ; #
+385E  56          MOV D,M        ; V
+385F  EB          XCHG           ; .
+3860  D1          POP D          ; .
+3861  E3          XTHL           ; .
+3862  C9          RET            ; .
+3863  D1          POP D          ; .
+3864  09          DAD B          ; .
+3865  23          INX H          ; #
+3866  C3 48 38    JMP 3848H      ; .H8
+3869  11 81 43    LXI D,4381H    ; ..C
+386C  D5          PUSH D         ; .
+386D  C3 79 38    JMP 3879H      ; .y8
+3870  12          STAX D         ; .
+3871  7B          MOV A,E        ; {
+3872  D6 94       SUI 94H        ; ..
+3874  D2 8A 38    JNC 388AH      ; ..8
+3877  13          INX D          ; .
+3878  23          INX H          ; #
+3879  7E          MOV A,M        ; ~
+387A  CD 95 38    CALL 3895H     ; ..8
+387D  CA 70 38    JZ 3870H       ; .p8
+3880  97          SUB A          ; .
+3881  12          STAX D         ; .
+3882  E3          XTHL           ; .
+3883  7B          MOV A,E        ; {
+3884  95          SUB L          ; .
+3885  2B          DCX H          ; +
+3886  77          MOV M,A        ; w
+3887  EB          XCHG           ; .
+3888  E1          POP H          ; .
+3889  C9          RET            ; .
+388A  3E 2E       MVI A,2EH      ; >.
+388C  12          STAX D         ; .
+388D  13          INX D          ; .
+388E  12          STAX D         ; .
+388F  13          INX D          ; .
+3890  12          STAX D         ; .
+3891  13          INX D          ; .
+3892  C3 80 38    JMP 3880H      ; ..8
+3895  FE 2E       CPI 2EH        ; ..
+3897  C8          RZ             ; .
+3898  FE 30       CPI 30H        ; .0
+389A  D8          RC             ; .
+389B  FE 3B       CPI 3BH        ; .;
+389D  D2 A2 38    JNC 38A2H      ; ..8
+38A0  BF          CMP A          ; .
+38A1  C9          RET            ; .
+38A2  E6 DF       ANI 0DFH       ; ..
+38A4  FE 41       CPI 41H        ; .A
+38A6  D8          RC             ; .
+38A7  FE 5B       CPI 5BH        ; .[
+38A9  DA A0 38    JC 38A0H       ; ..8
+38AC  A7          ANA A          ; .
+38AD  C9          RET            ; .
+38AE  CD F2 38    CALL 38F2H     ; ..8
+38B1  7E          MOV A,M        ; ~
+38B2  FE 01       CPI 01H        ; ..
+38B4  FA BA 38    JM 38BAH       ; ..8
+38B7  32 85 44    STA 4485H      ; 2.D
+38BA  97          SUB A          ; .
+38BB  32 82 44    STA 4482H      ; 2.D
+38BE  21 81 43    LXI H,4381H    ; !.C
+38C1  CD 42 38    CALL 3842H     ; .B8
+38C4  04          INR B          ; .
+38C5  3A 54 49    LDA 4954H      ; :TI
+38C8  3A ED 38    LDA 38EDH      ; :.8
+38CB  04          INR B          ; .
+38CC  3A 56 49    LDA 4956H      ; :VI
+38CF  3A DB 38    LDA 38DBH      ; :.8
+38D2  04          INR B          ; .
+38D3  3A 42 49    LDA 4942H      ; :BI
+38D6  3A E8 38    LDA 38E8H      ; :.8
+38D9  FF          RST 7          ; .
+38DA  C9          RET            ; .
+38DB  3E 08       MVI A,08H      ; >.
+38DD  21 82 44    LXI H,4482H    ; !.D
+38E0  34          INR M          ; 4
+38E1  CD F2 38    CALL 38F2H     ; ..8
+38E4  2B          DCX H          ; +
+38E5  2B          DCX H          ; +
+38E6  77          MOV M,A        ; w
+38E7  C9          RET            ; .
+38E8  3E 1E       MVI A,1EH      ; >.
+38EA  C3 E1 38    JMP 38E1H      ; ..8
+38ED  3E 06       MVI A,06H      ; >.
+38EF  C3 DD 38    JMP 38DDH      ; ..8
+38F2  2A 00 42    LHLD 4200H     ; *.B
+38F5  11 0F 00    LXI D,000FH    ; ...
+38F8  19          DAD D          ; .
+38F9  C9          RET            ; .
+38FA  E5          PUSH H         ; .
+38FB  CD 63 40    CALL 4063H     ; .c@
+38FE  E1          POP H          ; .
+38FF  44          MOV B,H        ; D
+3900  0E 00       MVI C,00H      ; ..
+3902  EB          XCHG           ; .
+3903  51          MOV D,C        ; Q
+3904  CD B6 40    CALL 40B6H     ; ..@
+3907  21 81 43    LXI H,4381H    ; !.C
+390A  22 80 44    SHLD 4480H     ; ".D
+390D  44          MOV B,H        ; D
+390E  4D          MOV C,L        ; M
+390F  C9          RET            ; .
+3910  21 00 00    LXI H,0000H    ; !..
+3913  22 80 44    SHLD 4480H     ; ".D
+3916  C9          RET            ; .
+3917  7E          MOV A,M        ; ~
+3918  23          INX H          ; #
+3919  FE 20       CPI 20H        ; . 
+391B  CA 17 39    JZ 3917H       ; ..9
+391E  2B          DCX H          ; +
+391F  C9          RET            ; .
+3920  CD 52 40    CALL 4052H     ; .R@
+3923  25          DCR H          ; %
+3924  11 04 45    LXI D,4504H    ; ..E
+3927  D5          PUSH D         ; .
+3928  42          MOV B,D        ; B
+3929  4B          MOV C,E        ; K
+392A  7D          MOV A,L        ; }
+392B  93          SUB E          ; .
+392C  5F          MOV E,A        ; _
+392D  7C          MOV A,H        ; |
+392E  9A          SBB D          ; .
+392F  57          MOV D,A        ; W
+3930  D5          PUSH D         ; .
+3931  CD 97 40    CALL 4097H     ; ..@
+3934  CD 56 39    CALL 3956H     ; .V9
+3937  2A F5 44    LHLD 44F5H     ; *.D
+393A  D1          POP D          ; .
+393B  7D          MOV A,L        ; }
+393C  93          SUB E          ; .
+393D  7C          MOV A,H        ; |
+393E  9A          SBB D          ; .
+393F  9F          SBB A          ; .
+3940  32 89 44    STA 4489H      ; 2.D
+3943  D1          POP D          ; .
+3944  19          DAD D          ; .
+3945  44          MOV B,H        ; D
+3946  4D          MOV C,L        ; M
+3947  36 0A       MVI M,0AH      ; 6.
+3949  EB          XCHG           ; .
+394A  C9          RET            ; .
+394B  CD 0A 39    CALL 390AH     ; ..9
+394E  3E FF       MVI A,0FFH     ; >.
+3950  32 8A 44    STA 448AH      ; 2.D
+3953  CD 84 40    CALL 4084H     ; ..@
+3956  3A FA 44    LDA 44FAH      ; :.D
+3959  A7          ANA A          ; .
+395A  C8          RZ             ; .
+395B  F5          PUSH PSW       ; .
+395C  2A 80 44    LHLD 4480H     ; *.D
+395F  7C          MOV A,H        ; |
+3960  B5          ORA L          ; .
+3961  C4 93 39    CNZ 3993H      ; ..9
+3964  F1          POP PSW        ; .
+3965  21 A9 39    LXI H,39A9H    ; !.9
+3968  0E 07       MVI C,07H      ; ..
+396A  BE          CMP M          ; .
+396B  23          INX H          ; #
+396C  CA 7E 39    JZ 397EH       ; .~9
+396F  23          INX H          ; #
+3970  23          INX H          ; #
+3971  0D          DCR C          ; .
+3972  C2 6A 39    JNZ 396AH      ; .j9
+3975  32 FA 44    STA 44FAH      ; 2.D
+3978  CD 41 41    CALL 4141H     ; .AA
+397B  C3 DB 36    JMP 36DBH      ; ..6
+397E  4E          MOV C,M        ; N
+397F  23          INX H          ; #
+3980  46          MOV B,M        ; F
+3981  CD 9E 39    CALL 399EH     ; ..9
+3984  C3 DB 36    JMP 36DBH      ; ..6
+3987  CD 32 3E    CALL 3E32H     ; .2>
+398A  01 90 39    LXI B,3990H    ; ..9
+398D  C3 9E 39    JMP 399EH      ; ..9
+3990  02          STAX B         ; .
+3991  0D          DCR C          ; .
+3992  0A          LDAX B         ; .
+3993  CD 69 38    CALL 3869H     ; .i8
+3996  42          MOV B,D        ; B
+3997  4B          MOV C,E        ; K
+3998  CD 9E 39    CALL 399EH     ; ..9
+399B  01 A6 39    LXI B,39A6H    ; ..9
+399E  0A          LDAX B         ; .
+399F  5F          MOV E,A        ; _
+39A0  03          INX B          ; .
+39A1  16 00       MVI D,00H      ; ..
+39A3  C3 BC 40    JMP 40BCH      ; ..@
+39A6  02          STAX B         ; .
+39A7  2C          INR L          ; ,
+39A8  20          DB 20          ;  
+39A9  04          INR B          ; .
+39AA  BE          CMP M          ; .
+39AB  39          DAD SP         ; 9
+39AC  05          DCR B          ; .
+39AD  BE          CMP M          ; .
+39AE  39          DAD SP         ; 9
+39AF  17          RAL            ; .
+39B0  BE          CMP M          ; .
+39B1  39          DAD SP         ; 9
+39B2  1C          INR E          ; .
+39B3  BE          CMP M          ; .
+39B4  39          DAD SP         ; 9
+39B5  0D          DCR C          ; .
+39B6  CD 39 3D    CALL 3D39H     ; .9=
+39B9  DC 39 46    CC 4639H       ; .9F
+39BC  F8          RM             ; .
+39BD  39          DAD SP         ; 9
+39BE  0E 42       MVI C,42H      ; .B
+39C0  41          MOV B,C        ; A
+39C1  44          MOV B,H        ; D
+39C2  20          DB 20          ;  
+39C3  46          MOV B,M        ; F
+39C4  49          MOV C,C        ; I
+39C5  4C          MOV C,H        ; L
+39C6  45          MOV B,L        ; E
+39C7  4E          MOV C,M        ; N
+39C8  41          MOV B,C        ; A
+39C9  4D          MOV C,L        ; M
+39CA  45          MOV B,L        ; E
+39CB  0D          DCR C          ; .
+39CC  0A          LDAX B         ; .
+39CD  0E 4E       MVI C,4EH      ; .N
+39CF  4F          MOV C,A        ; O
+39D0  20          DB 20          ;  
+39D1  53          MOV D,E        ; S
+39D2  55          MOV D,L        ; U
+39D3  43          MOV B,E        ; C
+39D4  48          MOV C,B        ; H
+39D5  20          DB 20          ;  
+39D6  46          MOV B,M        ; F
+39D7  49          MOV C,C        ; I
+39D8  4C          MOV C,H        ; L
+39D9  45          MOV B,L        ; E
+39DA  0D          DCR C          ; .
+39DB  0A          LDAX B         ; .
+39DC  1B          DCX D          ; .
+39DD  44          MOV B,H        ; D
+39DE  49          MOV C,C        ; I
+39DF  52          MOV D,D        ; R
+39E0  45          MOV B,L        ; E
+39E1  43          MOV B,E        ; C
+39E2  54          MOV D,H        ; T
+39E3  4F          MOV C,A        ; O
+39E4  52          MOV D,D        ; R
+39E5  59          MOV E,C        ; Y
+39E6  20          DB 20          ;  
+39E7  49          MOV C,C        ; I
+39E8  53          MOV D,E        ; S
+39E9  20          DB 20          ;  
+39EA  4E          MOV C,M        ; N
+39EB  4F          MOV C,A        ; O
+39EC  54          MOV D,H        ; T
+39ED  20          DB 20          ;  
+39EE  41          MOV B,C        ; A
+39EF  53          MOV D,E        ; S
+39F0  53          MOV D,E        ; S
+39F1  49          MOV C,C        ; I
+39F2  47          MOV B,A        ; G
+39F3  4E          MOV C,M        ; N
+39F4  45          MOV B,L        ; E
+39F5  44          MOV B,H        ; D
+39F6  0D          DCR C          ; .
+39F7  0A          LDAX B         ; .
+39F8  19          DAD D          ; .
+39F9  41          MOV B,C        ; A
+39FA  43          MOV B,E        ; C
+39FB  43          MOV B,E        ; C
+39FC  45          MOV B,L        ; E
+39FD  53          MOV D,E        ; S
+39FE  53          MOV D,E        ; S
+39FF  20          DB 20          ;  
+3A00  52          MOV D,D        ; R
+3A01  49          MOV C,C        ; I
+3A02  47          MOV B,A        ; G
+3A03  48          MOV C,B        ; H
+3A04  54          MOV D,H        ; T
+3A05  53          MOV D,E        ; S
+3A06  20          DB 20          ;  
+3A07  56          MOV D,M        ; V
+3A08  49          MOV C,C        ; I
+3A09  4F          MOV C,A        ; O
+3A0A  4C          MOV C,H        ; L
+3A0B  41          MOV B,C        ; A
+3A0C  54          MOV D,H        ; T
+3A0D  49          MOV C,C        ; I
+3A0E  4F          MOV C,A        ; O
+3A0F  4E          MOV C,M        ; N
+3A10  0D          DCR C          ; .
+3A11  0A          LDAX B         ; .
+3A12  CD 4D 3A    CALL 3A4DH     ; .M:
+3A15  CD 4B 39    CALL 394BH     ; .K9
+3A18  CD 20 39    CALL 3920H     ; . 9
+3A1B  CD 47 3A    CALL 3A47H     ; .G:
+3A1E  3E 0D       MVI A,0DH      ; >.
+3A20  02          STAX B         ; .
+3A21  CD 17 39    CALL 3917H     ; ..9
+3A24  11 00 44    LXI D,4400H    ; ..D
+3A27  7E          MOV A,M        ; ~
+3A28  12          STAX D         ; .
+3A29  23          INX H          ; #
+3A2A  FE 0D       CPI 0DH        ; ..
+3A2C  CA 44 3A    JZ 3A44H       ; .D:
+3A2F  1C          INR E          ; .
+3A30  FA 44 3A    JM 3A44H       ; .D:
+3A33  FE 25       CPI 25H        ; .%
+3A35  C2 27 3A    JNZ 3A27H      ; .':
+3A38  7E          MOV A,M        ; ~
+3A39  FE 30       CPI 30H        ; .0
+3A3B  C2 27 3A    JNZ 3A27H      ; .':
+3A3E  CD AB 3A    CALL 3AABH     ; ..:
+3A41  CA 27 3A    JZ 3A27H       ; .':
+3A44  C3 F4 37    JMP 37F4H      ; ..7
+3A47  CD 32 3E    CALL 3E32H     ; .2>
+3A4A  C3 91 40    JMP 4091H      ; ..@
+3A4D  CD 17 39    CALL 3917H     ; ..9
+3A50  7E          MOV A,M        ; ~
+3A51  FE 2E       CPI 2EH        ; ..
+3A53  CA 5C 3A    JZ 3A5CH       ; .\:
+3A56  CD 95 38    CALL 3895H     ; ..8
+3A59  CA 61 3A    JZ 3A61H       ; .a:
+3A5C  3E 04       MVI A,04H      ; >.
+3A5E  C3 5B 39    JMP 395BH      ; .[9
+3A61  54          MOV D,H        ; T
+3A62  5D          MOV E,L        ; ]
+3A63  1A          LDAX D         ; .
+3A64  FE 2E       CPI 2EH        ; ..
+3A66  CA 7B 3A    JZ 3A7BH       ; .{:
+3A69  CD 8F 3A    CALL 3A8FH     ; ..:
+3A6C  CA 63 3A    JZ 3A63H       ; .c:
+3A6F  1B          DCX D          ; .
+3A70  E5          PUSH H         ; .
+3A71  0E 05       MVI C,05H      ; ..
+3A73  21 A2 3B    LXI H,3BA2H    ; !.;
+3A76  CD C4 3D    CALL 3DC4H     ; ..=
+3A79  E1          POP H          ; .
+3A7A  C9          RET            ; .
+3A7B  13          INX D          ; .
+3A7C  CD 8F 3A    CALL 3A8FH     ; ..:
+3A7F  CA 88 3A    JZ 3A88H       ; ..:
+3A82  1B          DCX D          ; .
+3A83  1B          DCX D          ; .
+3A84  3E 20       MVI A,20H      ; > 
+3A86  12          STAX D         ; .
+3A87  C9          RET            ; .
+3A88  CD 8F 3A    CALL 3A8FH     ; ..:
+3A8B  CA 88 3A    JZ 3A88H       ; ..:
+3A8E  C9          RET            ; .
+3A8F  1A          LDAX D         ; .
+3A90  13          INX D          ; .
+3A91  CD 95 38    CALL 3895H     ; ..8
+3A94  C8          RZ             ; .
+3A95  CD 32 3E    CALL 3E32H     ; .2>
+3A98  21 80 43    LXI H,4380H    ; !.C
+3A9B  01 81 43    LXI B,4381H    ; ..C
+3A9E  36 00       MVI M,00H      ; 6.
+3AA0  1A          LDAX D         ; .
+3AA1  FE 20       CPI 20H        ; . 
+3AA3  D8          RC             ; .
+3AA4  34          INR M          ; 4
+3AA5  02          STAX B         ; .
+3AA6  13          INX D          ; .
+3AA7  03          INX B          ; .
+3AA8  C3 A0 3A    JMP 3AA0H      ; ..:
+3AAB  23          INX H          ; #
+3AAC  1B          DCX D          ; .
+3AAD  3A 80 43    LDA 4380H      ; :.C
+3AB0  A7          ANA A          ; .
+3AB1  C8          RZ             ; .
+3AB2  4F          MOV C,A        ; O
+3AB3  E5          PUSH H         ; .
+3AB4  21 81 43    LXI H,4381H    ; !.C
+3AB7  7E          MOV A,M        ; ~
+3AB8  12          STAX D         ; .
+3AB9  23          INX H          ; #
+3ABA  1C          INR E          ; .
+3ABB  FA C2 3A    JM 3AC2H       ; ..:
+3ABE  0D          DCR C          ; .
+3ABF  C2 B7 3A    JNZ 3AB7H      ; ..:
+3AC2  E1          POP H          ; .
+3AC3  C9          RET            ; .
+3AC4  CD 4D 3A    CALL 3A4DH     ; .M:
+3AC7  E5          PUSH H         ; .
+3AC8  01 80 43    LXI B,4380H    ; ..C
+3ACB  CD 19 41    CALL 4119H     ; ..A
+3ACE  0E 0E       MVI C,0EH      ; ..
+3AD0  11 0D 3B    LXI D,3B0DH    ; ..;
+3AD3  CD 40 00    CALL 0040H     ; .@.
+3AD6  1E 01       MVI E,01H      ; ..
+3AD8  01 00 00    LXI B,0000H    ; ...
+3ADB  CD F9 40    CALL 40F9H     ; ..@
+3ADE  21 FA 44    LXI H,44FAH    ; !.D
+3AE1  97          SUB A          ; .
+3AE2  BE          CMP M          ; .
+3AE3  77          MOV M,A        ; w
+3AE4  67          MOV H,A        ; g
+3AE5  6F          MOV L,A        ; o
+3AE6  C2 F7 3A    JNZ 3AF7H      ; ..:
+3AE9  3A A0 43    LDA 43A0H      ; :.C
+3AEC  D6 1E       SUI 1EH        ; ..
+3AEE  CA F7 3A    JZ 3AF7H       ; ..:
+3AF1  2A EB 44    LHLD 44EBH     ; *.D
+3AF4  3A ED 44    LDA 44EDH      ; :.D
+3AF7  32 AA 43    STA 43AAH      ; 2.C
+3AFA  22 AB 43    SHLD 43ABH     ; ".C
+3AFD  E1          POP H          ; .
+3AFE  CD 35 3C    CALL 3C35H     ; .5<
+3B01  2A 00 42    LHLD 4200H     ; *.B
+3B04  EB          XCHG           ; .
+3B05  21 A0 43    LXI H,43A0H    ; !.C
+3B08  0E 0D       MVI C,0DH      ; ..
+3B0A  C3 C4 3D    JMP 3DC4H      ; ..=
+3B0D  80          ADD B          ; .
+3B0E  43          MOV B,E        ; C
+3B0F  A0          ANA B          ; .
+3B10  43          MOV B,E        ; C
+3B11  FA 44 3A    JM 3A44H       ; .D:
+3B14  82          ADD D          ; .
+3B15  44          MOV B,H        ; D
+3B16  A7          ANA A          ; .
+3B17  C8          RZ             ; .
+3B18  CD 17 39    CALL 3917H     ; ..9
+3B1B  CD 95 38    CALL 3895H     ; ..8
+3B1E  CA 24 3B    JZ 3B24H       ; .$;
+3B21  21 9F 3B    LXI H,3B9FH    ; !.;
+3B24  22 83 44    SHLD 4483H     ; ".D
+3B27  21 04 45    LXI H,4504H    ; !.E
+3B2A  3E 3D       MVI A,3DH      ; >=
+3B2C  CD B5 3D    CALL 3DB5H     ; ..=
+3B2F  E5          PUSH H         ; .
+3B30  CD 52 40    CALL 4052H     ; .R@
+3B33  25          DCR H          ; %
+3B34  C1          POP B          ; .
+3B35  7D          MOV A,L        ; }
+3B36  91          SUB C          ; .
+3B37  5F          MOV E,A        ; _
+3B38  7C          MOV A,H        ; |
+3B39  98          SBB B          ; .
+3B3A  57          MOV D,A        ; W
+3B3B  CD 99 3B    CALL 3B99H     ; ..;
+3B3E  CD 10 39    CALL 3910H     ; ..9
+3B41  CD 56 39    CALL 3956H     ; .V9
+3B44  2A F5 44    LHLD 44F5H     ; *.D
+3B47  7D          MOV A,L        ; }
+3B48  93          SUB E          ; .
+3B49  7C          MOV A,H        ; |
+3B4A  9A          SBB D          ; .
+3B4B  D2 6B 3B    JNC 3B6BH      ; .k;
+3B4E  0A          LDAX B         ; .
+3B4F  FE 1B       CPI 1BH        ; ..
+3B51  CA 6B 3B    JZ 3B6BH       ; .k;
+3B54  FE 0D       CPI 0DH        ; ..
+3B56  CA 62 3B    JZ 3B62H       ; .b;
+3B59  7C          MOV A,H        ; |
+3B5A  B5          ORA L          ; .
+3B5B  09          DAD B          ; .
+3B5C  C2 2A 3B    JNZ 3B2AH      ; .*;
+3B5F  C3 DF 3D    JMP 3DDFH      ; ..=
+3B62  CD 6E 3B    CALL 3B6EH     ; .n;
+3B65  2A 83 44    LHLD 4483H     ; *.D
+3B68  C3 C7 3A    JMP 3AC7H      ; ..:
+3B6B  CD DF 3D    CALL 3DDFH     ; ..=
+3B6E  50          MOV D,B        ; P
+3B6F  59          MOV E,C        ; Y
+3B70  21 A7 3B    LXI H,3BA7H    ; !.;
+3B73  0E 08       MVI C,08H      ; ..
+3B75  CD C4 3D    CALL 3DC4H     ; ..=
+3B78  CD 8D 3B    CALL 3B8DH     ; ..;
+3B7B  01 04 45    LXI B,4504H    ; ..E
+3B7E  7B          MOV A,E        ; {
+3B7F  91          SUB C          ; .
+3B80  5F          MOV E,A        ; _
+3B81  7A          MOV A,D        ; z
+3B82  98          SBB B          ; .
+3B83  57          MOV D,A        ; W
+3B84  CD B0 40    CALL 40B0H     ; ..@
+3B87  CD 56 39    CALL 3956H     ; .V9
+3B8A  C3 AA 40    JMP 40AAH      ; ..@
+3B8D  CD 32 3E    CALL 3E32H     ; .2>
+3B90  2A 83 44    LHLD 4483H     ; *.D
+3B93  CD 0A 39    CALL 390AH     ; ..9
+3B96  C3 9D 40    JMP 409DH      ; ..@
+3B99  CD 32 3E    CALL 3E32H     ; .2>
+3B9C  C3 B6 40    JMP 40B6H      ; ..@
+3B9F  4A          MOV C,D        ; J
+3BA0  4F          MOV C,A        ; O
+3BA1  42          MOV B,D        ; B
+3BA2  2E 43       MVI L,43H      ; .C
+3BA4  53          MOV D,E        ; S
+3BA5  44          MOV B,H        ; D
+3BA6  20          DB 20          ;  
+3BA7  45          MOV B,L        ; E
+3BA8  4E          MOV C,M        ; N
+3BA9  44          MOV B,H        ; D
+3BAA  4A          MOV C,D        ; J
+3BAB  4F          MOV C,A        ; O
+3BAC  42          MOV B,D        ; B
+3BAD  0D          DCR C          ; .
+3BAE  0A          LDAX B         ; .
+3BAF  2A 00 42    LHLD 4200H     ; *.B
+3BB2  7E          MOV A,M        ; ~
+3BB3  FE 20       CPI 20H        ; . 
+3BB5  DA C5 3B    JC 3BC5H       ; ..;
+3BB8  E5          PUSH H         ; .
+3BB9  01 0D 00    LXI B,000DH    ; ...
+3BBC  09          DAD B          ; .
+3BBD  7E          MOV A,M        ; ~
+3BBE  E1          POP H          ; .
+3BBF  A7          ANA A          ; .
+3BC0  C2 C5 3B    JNZ 3BC5H      ; ..;
+3BC3  3E 17       MVI A,17H      ; >.
+3BC5  36 FF       MVI M,0FFH     ; 6.
+3BC7  23          INX H          ; #
+3BC8  11 81 43    LXI D,4381H    ; ..C
+3BCB  87          ADD A          ; .
+3BCC  4F          MOV C,A        ; O
+3BCD  06 00       MVI B,00H      ; ..
+3BCF  3E 3A       MVI A,3AH      ; >:
+3BD1  12          STAX D         ; .
+3BD2  13          INX D          ; .
+3BD3  E5          PUSH H         ; .
+3BD4  21 46 3C    LXI H,3C46H    ; !F<
+3BD7  09          DAD B          ; .
+3BD8  0E 02       MVI C,02H      ; ..
+3BDA  CD C4 3D    CALL 3DC4H     ; ..=
+3BDD  E1          POP H          ; .
+3BDE  3E 3A       MVI A,3AH      ; >:
+3BE0  12          STAX D         ; .
+3BE1  13          INX D          ; .
+3BE2  0E 06       MVI C,06H      ; ..
+3BE4  CD 22 3C    CALL 3C22H     ; ."<
+3BE7  7E          MOV A,M        ; ~
+3BE8  CD 95 38    CALL 3895H     ; ..8
+3BEB  C2 F2 3B    JNZ 3BF2H      ; ..;
+3BEE  3E 2E       MVI A,2EH      ; >.
+3BF0  12          STAX D         ; .
+3BF1  13          INX D          ; .
+3BF2  0E 03       MVI C,03H      ; ..
+3BF4  CD 22 3C    CALL 3C22H     ; ."<
+3BF7  3E 20       MVI A,20H      ; > 
+3BF9  12          STAX D         ; .
+3BFA  97          SUB A          ; .
+3BFB  5E          MOV E,M        ; ^
+3BFC  77          MOV M,A        ; w
+3BFD  23          INX H          ; #
+3BFE  57          MOV D,A        ; W
+3BFF  D5          PUSH D         ; .

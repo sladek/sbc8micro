@@ -1705,7 +1705,7 @@ impl CpuUi for Cpu {
     fn get_io_memory(&mut self) -> Option<&mut crate::io::memory::IoMemory> {
         None
     }
-    fn disasm(&mut self, start: u16, end: u16) -> Vec<String> {
+    fn disasm(&mut self, start: u16, end: u16) -> (u16, Vec<String>) {
         disassemble(
             &mut self.memory.borrow_mut(),
             start,

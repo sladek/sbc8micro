@@ -75,12 +75,11 @@ impl Memory {
         let cpu = &mut app.cpu_ui;
         match cpu {
             Some(cpu) => {
-                let dump: Vec<String>;
                 let start_addr;
                 let end_addr;
-                match command.len() {
+                let dump: Vec<String> = match command.len() {
                     1 => {
-                        dump = cpu.memory_dump(app.dump.get_start_address(), app.dump.get_end_address());
+                        cpu.memory_dump(app.dump.get_start_address(), app.dump.get_end_address())
                     }
                     2 => {
                         start_addr = Self::from_hex_string(command[1].to_string())?;
@@ -92,7 +91,7 @@ impl Memory {
                             end_addr = start_addr + temp_range - 1;
                         }
                         app.dump.set_end_address(end_addr);
-                        dump = cpu.memory_dump(start_addr, end_addr);
+                        cpu.memory_dump(start_addr, end_addr)
                     }
                     3 => {
                         start_addr = Self::from_hex_string(command[1].to_string())?;
@@ -103,15 +102,15 @@ impl Memory {
                         app.dump.set_start_address(start_addr);
                         app.dump.set_end_address(end_addr);
                         app.dump.set_range(end_addr - start_addr + 1);
-                        dump = cpu.memory_dump(start_addr, end_addr);
+                        cpu.memory_dump(start_addr, end_addr)
                     }
                     _ => {
                         return Err(
                             "ERROR - Wrong number of parameters. Usage: dump or dump <start_addr> <end_addr>"
                                 .to_string(),
-                    );
+                        );
                     }
-                }
+                };
                 for line in dump {
                     app.messages.push(line.to_string());
                 }

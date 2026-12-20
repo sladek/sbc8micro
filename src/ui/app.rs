@@ -146,9 +146,9 @@ pub struct Dump {
 }
 #[derive(Default, Clone)]
 pub struct Disasm {
-    pub start: u16,
+    start: u16,
     //    pub end: u16,
-    pub range: u16,
+    range: u16,
 }
 
 impl Disasm {
@@ -163,13 +163,17 @@ impl Disasm {
         self.start = start_addr;
     }
     /// Set end address of the dump range
-    //    pub fn set_end_address(&mut self, end_addr: u16) {
-    //        self.end = end_addr;
-    //    }
-    /// Set end address of the dump range
     pub fn set_range(&mut self, range: u16) {
         self.range = range;
     }
+    /// Get start address
+    pub fn get_start_address(&self) -> u16 {
+        self.start
+    }
+    /// Get range
+    pub fn get_range(&self) -> u16 {
+        self.range
+    }    
 }
 
 #[derive(Clone)]

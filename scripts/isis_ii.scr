@@ -1,16 +1,19 @@
 cpu 8080
 ser 0xf4 com5
 ser 0xf6 com3
-# fdc 0x78  disks\isis_ii.dsk disks\disk_isis_empty.dsk
+# fdcdd 0x78  disks\isis_ii.dsk disks\ssdd_1.dsk
 # It requires 3 disc controllers so they have to be assigned
 # even without any disks attached to them
-fdc 0x68 disks\test.dsk
+# fdcsd 0x68 disks/empty_disk_1 disks/empty_disk_2
 # This is disk controller that is used during boot of OS.
-# fdc 0x78 disks\isis_ii.dsk disks\test.dsk
-fdhdc 0x78 disks\isis_ii.dsk disks\empty_disk_isis.dsk
-fdc 0x88 disks/test2.dsk
-cs 0xff 0x00 fpsw
+fdcsd 0x78 disks/isis_ii.dsk[RO] disks/empty_disk_1.dsk
+# fdcsd 0x78 disks/UNKN2.dsk disks/sssd_2.dsk
+# fdhdc 0x78 sssd:disks/isis_ii.dsk ssdd:disks/ssdd_2.dsk ssdd:disks/ssdd_3.dsk ssdd:disks/ssdd_4.dsk
+fdcsd 0x88 disks/empty_disk_2.dsk disks/empty_disk_3.dsk
+# fdcsd 0x88 disks/plm80.dsk disks/empty_disk_4.dsk
+# Config register addr at 0xff. Init value: 0x02 - boot switch off, timer off
+# Next value 0x01 - boot switch on, timer on
+cs 0xff 0x02 1 0x01
 lh ISIS_II/mds800.hex
 ro 0xf800 0xffff
 #g 0x0000
-

@@ -20,7 +20,7 @@
 //!     let end = start + program.len() as u16;
 //!     memory.load_data(&program, start);
 //!  
-//!     let disassembly = disassemble(&mut memory, start, end, &opcodes);
+//!     let (pc, disassembly) = disassemble(&mut memory, start, end, &opcodes);
 //!     for line in disassembly {
 //!         println!("{}", line);
 //!     }
@@ -60,19 +60,19 @@ pub fn disassemble(
     start: u16,
     end: u16,
     opcodes: &HashMap<u8, OpcodeDef>,
-) -> Vec<String> {
+) -> (u16, Vec<String>) {
     let mut output = Vec::new();
     let mut pc = start;
 
     while pc <= end && pc >= start {
         //pc >= start means that pc wrapped over maximum address so we have to check also this possibility
         let opcode_byte = memory.read_byte(pc);
+        let mut ascii_dump = AsciiDump::new();
         if let Some(def) = opcodes.get(&opcode_byte) {
             let addr_0 = pc.wrapping_add(1);
             let addr_1 = addr_0.wrapping_add(1);
             let args_0 = memory.read_byte(addr_0);
             let args_1 = memory.read_byte(addr_1);
-            let mut ascii_dump = AsciiDump::new();
             ascii_dump.push(opcode_byte);
             let operand_str = match def.mode.as_str() {
                 "accumulator" => "A".to_string(),
@@ -124,12 +124,18 @@ pub fn disassemble(
             output.push(out);
             pc = pc.wrapping_add(def.bytes as u16);
         } else {
-            output.push(format!(
+            ascii_dump.push(opcode_byte);
+            let mut out = format!(
                 "{:04X}  {:02X}          !byte {:02X}",
                 pc, opcode_byte, opcode_byte
-            ));
+            );
+            while out.len() <= 32 {
+                out.push(' ');
+            }
+            out.push_str(&ascii_dump.translate());
+            output.push(out);
             pc = pc.wrapping_add(1);
         }
     }
-    output
+    (pc, output)
 }

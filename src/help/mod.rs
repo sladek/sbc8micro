@@ -135,10 +135,16 @@ pub static HELP: &str = r#"
     "examples": "\\n    ec 0x0f\\n    ec\\n    empty_cycles 0x0f\\n    empty_cycles\\n Note: If number of cycles is not specified it shows current number of cycles."
   },
   {
-    "command": "fdc | floppy",
+    "command": "fdcdd | floppy_dd",
     "description": "Sets flppy controller port's address and disk names.",
-    "usage": "fdc <address> [disk 1] [disk 2] [disk 3] [disk 4]",
-    "examples": "\\n    fdc 0x78\\n    fdc 0x78 cpm.dsk\\n    floppy 0x78 cpm.dsk[ro] asm.dsk\\n    fdc M0x1234 cpm.dsk\\n    floppy M0x1234 cpm.dsk[RO] plm.dsk data1.dsk data2.dsk\\n Note: Address can be defined as <address 8bit> if mapped to io memory or as M<address 16bit> if mapped to cpu's memory.\\n       File name can have a suffix [ro] or [RO] (not case sensitive) to indicate that the disk will be mounted as read only.\\n       The controller can be used without any disk defined. This is usefull in the cases when booting to Monitor (ISIS II os)\\n       or BASIC for the case that no floppy is present."
+    "usage": "fdcdd <address> [disk 1] [disk 2] [disk 3] [disk 4]",
+    "examples": "\\n    fdcdd 0x78\\n    fdcdd 0x78 cpm.dsk[ro] asm.dsk\\n    fdcdd M0x1234 cpm.dsk\\n    fdcdd M0x1234 cpm.dsk[RO] plm.dsk data1.dsk data2.dsk\\n Note: Address can be defined as <address 8bit> if mapped to io memory or as M<address 16bit> if mapped to cpu's memory.\\n       File name can have a suffix [ro] or [RO] (not case sensitive) to indicate that the disk will be mounted as read only.\\n       The controller can be used without any disk defined. This is usefull in the cases when booting to Monitor (ISIS II os)\\n       or BASIC for the case that no floppy is present."
+  },
+  {
+    "command": "fdcsd | floppy_sd",
+    "description": "Sets flppy controller port's address and disk names.",
+    "usage": "fdcsd <address> [disk 1] [disk 2]",
+    "examples": "\\n    fdcsd 0x78\\n    fdcsd 0x78 cpm.dsk\\n    fdcsd 0x78 cpm.dsk[ro] asm.dsk\\n    fdc M0x1234 cpm.dsk\\n    fdcsd M0x1234 cpm.dsk[RO] plm.dsk\\n Note: Address can be defined as <address 8bit> if mapped to io memory or as M<address 16bit> if mapped to cpu's memory.\\n       File name can have a suffix [ro] or [RO] (not case sensitive) to indicate that the disk will be mounted as read only.\\n       The controller can be used without any disk defined. This is usefull in the cases when booting to Monitor (ISIS II os)\\n       or BASIC for the case that no floppy is present."
   },
   {
     "command": "fdhdc | disk_controller",
@@ -166,9 +172,15 @@ pub static HELP: &str = r#"
   },
   {
     "command": "io",
-    "description": "Input from/ output to specific address on io bus",
+    "description": "Input from/ output to specific address on io bus.",
     "usage": "io <address> [data]",
     "examples": "\\n    io 0x78\\n    io 0x79 0x55\\n Note: If data is not defined it reads data from io address.\\n       If data is defined it writes data to io address."
+  },
+  {
+    "command": "io_pu | io_pull_up",
+    "description": "Sets pull up resistors ON or OFF for the io bus",
+    "usage": "io_pull_up [on|off]",
+    "examples": "\\n    io_pull_up on\\n    io_pull_up off\\n    io_pu\\n    io_pull_up\\n Note: When pull up resistors are ON, the value read from unmapped io addresses is 0xFF.\\n       When pull up resistors are OFF, the value read from unmapped io addresses is 0x00.\\n       Pull up resistors are used to avoid reading random values from unmapped io addresses and can be useful when debugging\\n       a program that uses some io ports but the exact list of used ports is not known."
   },
   {
     "command": "ih | ihex",

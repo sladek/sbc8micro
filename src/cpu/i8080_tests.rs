@@ -3200,10 +3200,31 @@ fn ei() {
 }
 #[test]
 ///
-/// Test IN
+/// Test IN no pullups
 ///
-fn inp() {
+fn inp_no_pullups() {
     let mut cpu = Cpu::new();
+    cpu.status.clear_flags();
+    cpu.a = 0x00;
+    let program: Vec<u8> = vec![IN, 0x0f, HLT];
+    cpu.load_program(&program, 0x0200);
+    loop {
+        let opcode = cpu.memory.borrow_mut().read_byte(cpu.pc);
+        cpu.step();
+        if opcode == HLT {
+            break;
+        }
+    }
+    assert_eq!(cpu.a, 0x00u8);
+    assert_eq!(cpu.status.value, 0x02u8);
+}
+#[test]
+///
+/// Test IN pullups
+///
+fn inp_pullups() {
+    let mut cpu = Cpu::new();
+    cpu.io_memory.set_pull_up_resistors(true);
     cpu.status.clear_flags();
     cpu.a = 0x00;
     let program: Vec<u8> = vec![IN, 0x0f, HLT];

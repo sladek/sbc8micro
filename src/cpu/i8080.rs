@@ -198,7 +198,7 @@ impl Cpu {
             self.status.is_ac() as u8,
             self.status.is_parity() as u8,
             self.status.is_carry() as u8
-        )
+        ).to_string()
     }
     /// Read data from data bus
     ///
@@ -268,7 +268,7 @@ impl Cpu {
             neg_offset -= 1;
             addr = addr.wrapping_add(1);
         }
-        format!("{:<18}", result)
+        format!("{:<18}", result).to_string()
     }
     /// Sets the parity flag
     fn set_parity(&mut self, data: u8) {
@@ -516,7 +516,7 @@ impl Cpu {
     /// If debug flag is set to true it will also print mnemonic code of the instruction that is executed.
     ///
     pub fn step(&mut self) -> Option<String> {
-        macro_rules! dbg { ($($x:tt)*) => { if self.debug { format!($($x)*)} else { "".to_string() }}}
+        macro_rules! dbg { ($($x:tt)*) => { if self.debug { format!($($x)*).to_string() } else { "".to_string() }}}
 
         let opcode = self.memory.borrow_mut().read_byte(self.pc);
         self.pc = self.pc.wrapping_add(1);
@@ -1857,7 +1857,7 @@ impl CpuUi for Cpu {
     fn get_io_memory(&mut self) -> Option<&mut io::memory::IoMemory> {
         Some(&mut self.io_memory)
     }
-    fn disasm(&mut self, start: u16, end: u16) -> Vec<String> {
+    fn disasm(&mut self, start: u16, end: u16) -> (u16, Vec<String>) {
         disassemble(&mut self.get_memory(), start, end, &load_opcodes_table())
     }
     fn show_registers(&mut self) -> Vec<String> {
@@ -1932,21 +1932,18 @@ impl CpuUi for Cpu {
     /// If bootloader is specified, load bootloader to memory and starts bootloader
     fn reset(&mut self) -> Result<(), String> {
         self.sp = 0;
-        let pc: u16 = if self.bootloader.is_none() {
-            0x0000u16
-        }
-        else {
+        let mut pc: u16 = 0x0000u16;
+        if let Some(bootloader) = &self.bootloader {
             // Load bootloader and set pc to its start address
-            let bootloader = self.bootloader.as_ref().unwrap();
             match self.memory.borrow_mut().load_data_from_intelhex_file(&bootloader.get_filename()){
                 Ok(region) => {
-                    region.start
+                    pc = region.start
                 }
                 Err(err) => {
                     return Err(err.to_string());
                 }
             }
-        };
+        }
         // And start the code 
         self.run(pc)?;
         Ok(())

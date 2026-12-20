@@ -13,7 +13,8 @@ impl Imd2Raw {
                 source_filename = command[1].to_string();
                 destination_filename = source_filename.clone();
                 if destination_filename.to_ascii_uppercase().ends_with(".IMD") {
-                    destination_filename = destination_filename.replace(".imd", ".raw");
+                    destination_filename = destination_filename[.. destination_filename.len()-4].to_string();
+                    destination_filename.push_str(".raw");
                 }
                 else {
                     destination_filename.push_str(".raw");

@@ -182,10 +182,6 @@ L0006:	di			;; 0006: f3          .
 	out	intctl	; /INT3 off
 ; look for end of RAM, starting with 0100h
 	lxi	h,0000h		;; 0017: 21 00 00    ...
-; As we have 64KB of ram and monitor and bootloader are loaded we have to skip
-; memory chaeck and specify ramtop as 0f7ff directly here. If original RAM test
-; is needed remove the following instruction and uncomment the code below.
-;	lxi	h,0f800h	;; Start address of monitor
 L001a:	inr	h		;; 001a: 24          $
 	mov	a,m		;; 001b: 7e          ~
 	cma			;; 001c: 2f          /
@@ -364,7 +360,6 @@ abort:	lhld	ramtop		;; f826: 2a 04 00    *..
 ; cold start (RESET)
 colds:	in	fpsw		;; f830: db ff       ..
 	ani	bsw		;; f832: e6 02       ..
-	ani	0		;; don't wait on boot switch
 	jnz	colds	; wait for BOOT switch to be turned OFF
 	ei			;; f837: fb          .
 	call	coneol		;; f838: cd 18 fe    ...

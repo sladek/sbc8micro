@@ -149,9 +149,9 @@ impl RdrPun {
     fn write_byte(&mut self, data: u8) {
         if self.puncher_data_file.is_none() {
                 // File doesn't exists let open the new one
+                let now = jiff::ZonedDateTime::now().in_tz("UTC").unwrap();
+                let custom_datetime_format = now.strftime("%Y%m%d_%H%M%S");
 
-                let now = chrono::offset::Local::now();
-                let custom_datetime_format = now.format("%Y%m%d_%H%M%S");
                 let mut new_name = FILENAME_DATA_PUN.to_string();
                 new_name.push('.');
                 new_name.push_str(custom_datetime_format.to_string().as_str());
@@ -192,18 +192,20 @@ impl IoPort for RdrPun {
         &self.port_offsets
     }
     fn get_io_port_info(&self) -> String {
-        let base_address = match (self.get_base_address(), self.get_memory_base_address()) {
+        let base_address: String = match (self.get_base_address(), self.get_memory_base_address()) {
             (Some(address), None) => {
-                format!("0x{:02X}", address)
+                format!("0x{:02X}", address).to_string()
             }
             (None, Some(address)) => {
-                format!("M0x{:04X}", address)
+                format!("M0x{:04X}", address).to_string()
             }
-            _ => "Not defined".to_string(),
+            _ => {
+                "Not defined".to_string()
+            }
         };
         format!(
             "RDR/PUN User defined device: base address[{base_address}], name[{}]", self.get_name()
-        )
+        ).to_string()
     }
 
     /// Read from IO address
@@ -438,10 +440,11 @@ mod tests {
         // let read data 
         let program: &[u8] = &[
             MVI_A, ' ' as u8,  
+        // loop:    
             OUT, io_address,
             INR_A,
             CPI, '~' as u8 + 1, // Just after the last printable character '~'
-            JNZ, 0x02, 0x01,
+            JNZ, 0x02, 0x01, // Jump to loop
             MVI_A, EOF, // Send EOF
             OUT, io_address,
             HLT,

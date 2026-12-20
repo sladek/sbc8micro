@@ -7,9 +7,9 @@ use crate::ui::app::AppState;
 use crate::io::isbc202::Isbc202;
 use crate::disk::sssd8fd::Floppy;
 
-pub struct FdC;
+pub struct FdCDd;
 
-impl FdC {
+impl FdCDd {
     pub fn fdc(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
         app.is_cpu_set()?; // Check if cpu is defined
         let cpu = app.cpu_ui.as_mut().unwrap();
@@ -120,7 +120,7 @@ fn process_disk_name(name: String) -> (String, bool) {
 }
 #[cfg(test)]
 mod tests {
-    use crate::commands::fdc::process_disk_name;
+    use crate::commands::fdcdd::process_disk_name;
 
     #[test]
     fn test_disk_name() {

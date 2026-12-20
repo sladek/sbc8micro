@@ -239,10 +239,8 @@ impl Memory {
         let mut end: u16 = 0;
         match IntelHexFile::load_file(file_name) {
             Ok(file) => {
-                let n_records = file.records.len();
                 start = file.records[0].addr;
-                for i in 0..n_records {
-                    let record = &file.records[i];
+                for record in &file.records {
                     match &record.rtype {
                         RecordType::Data => {
                             let addr = record.addr;
@@ -330,11 +328,10 @@ impl Memory {
         if let Some(dma) = dma  {
             for data in dma.get_requests() {
                 let mut address = data.get_address();
-                let data = data.get_data();
-                for value in data {
-                    self.write_byte(address, value);
+                data.get_data().iter().for_each(|value| {
+                    self.write_byte(address, *value);
                     address += 1;
-                }
+                });
             }
         }
         Ok(())

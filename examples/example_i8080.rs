@@ -22,7 +22,7 @@ fn main() {
     let start_addr = 0x0200;
     let size = program.len();
     cpu.load_program(&program, start_addr);
-    let disassembly = disassemble(
+    let (_, disassembly) = disassemble(
         &mut cpu.memory.borrow_mut(),
         start_addr,
         start_addr + size as u16,
@@ -60,7 +60,4 @@ fn main() {
     memory.print_hex_dump(0x0200, 0x0200 + 31);
     println!("Upper stack:");
     memory.print_hex_dump(0xffff - 0x5f, 0xffff);
-    //    log::set_max_level(log::LevelFilter::Debug);
-    log::info!("Hahaha {:02X}", 0x34);
-    log::debug!("I am here!");
 }

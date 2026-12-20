@@ -17,10 +17,11 @@
 //! assert_eq!(value, result)
 //! ```
 use crate::io::*;
-use std::{collections::HashMap};
+use std::collections::HashMap;
 
 const MEMORY_SIZE: usize = 256;
 pub struct IoMemory {
+    data_pull_up: bool,
     port_map: [Option<u8>; MEMORY_SIZE],
     ports: HashMap<u8, Box<dyn IoPort>>,
 }
@@ -28,6 +29,7 @@ pub struct IoMemory {
 impl IoMemory {
     pub fn new() -> Self {
         Self {
+            data_pull_up: false,
             port_map: [None; MEMORY_SIZE],
             ports: HashMap::new(),
         }
@@ -56,17 +58,14 @@ impl IoMemory {
     pub fn read(&mut self, address: u8) -> u8 {
         if let Some(base_address) = self.port_map[address as usize]
             && let Some(port) = self.ports.get_mut(&base_address)
-        {
-            match port.read_from_address(address) {
-                Some(data) => {
-                    return data;
-                }
-                None => {
-                    return 0xff;
-                }
-            };
+            && let Some(data) = port.read_from_address(address) {
+                return data;
         };
-        0xff
+        if self.data_pull_up {
+            0xFF
+        } else {
+            0x00
+        }
     }
     /// Writes data to specific io address
     ///
@@ -97,6 +96,17 @@ impl IoMemory {
     /// Gets ports
     pub fn get_ports(&mut self) -> &mut HashMap<u8, Box<dyn IoPort>> {
         &mut self.ports
+    }
+    /// Sets pull up resistors ON or OFF.
+    /// 
+    /// By default, pull up resistors are disabled, so the value read from unmapped ports is 0x00. 
+    /// If pull up resistors are enabled, the value read from unmapped ports is 0xFF.
+    pub fn set_pull_up_resistors(&mut self, enabled: bool) {
+        self.data_pull_up = enabled;
+    }
+    /// Gets pull up resistors status
+    pub fn get_pull_up_resistors(&mut self) -> bool {
+        self.data_pull_up
     }
 }
 impl Default for IoMemory {
@@ -274,4 +284,15 @@ mod tests {
         result = memory.read(address_control);
         assert_eq!(control, result);
     }
+    #[test]
+    fn test_io_memory_pull_up() {
+        let address_data = 0xF0u8;
+        let mut memory = IoMemory::new();
+         let mut result = memory.read(address_data);
+        assert_eq!(0x00, result);
+        memory.set_pull_up_resistors(true);
+        result = memory.read(address_data);
+        assert_eq!(0xFF, result);
+    }
+
 }

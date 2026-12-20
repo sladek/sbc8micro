@@ -12,7 +12,7 @@ fn main() {
         .borrow_mut()
         .load_data_from_acme_file("examples/test_6502.o")
         .unwrap();
-    let disassembly = disassemble(
+    let (_, disassembly) = disassemble(
         &mut cpu.memory.borrow_mut(),
         start_addr,
         start_addr + size.end,
@@ -48,6 +48,4 @@ fn main() {
     println!("Upper stack:");
     memory.print_hex_dump(0x018f - 0x5f, 0x018f);
     //    log::set_max_level(log::LevelFilter::Debug);
-    log::info!("Hahaha {:02X}", 0x34);
-    log::debug!("I am here!");
 }

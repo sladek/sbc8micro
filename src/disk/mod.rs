@@ -1,10 +1,13 @@
 pub mod sssd8fd;
+pub mod ssdd8fd;
 pub mod hdd8m;
 
 use crc::CRC_16_IBM_3740;
 use qsort_rs::qsort;
 use std::fs::File;
+use std::io::Error;
 use std::io::Seek;
+use std::io::SeekFrom;
 use std::io::Write;
 use std::io::Read;
 use std::io;
@@ -13,7 +16,6 @@ use crate::io::ErrorIndicators;
 
 pub const DATA_SIZE: usize = 128;
 const ID_ADDRESS_MARK: u8 = 0xFE; // ID Address Mark identifier byte
-const SECTOR_SIZE: u16 = 195; // Number of bytes in one complete sector
 const FORMAT_PATTERN: u8 = 0xE5;
 
 //Define our own result
@@ -112,6 +114,7 @@ pub trait Disk {
     const NUM_OF_TRACKS: u8;
     const NUM_OF_SECTORS_PER_TRACK: u8;
     const DISK_CAPACITY: usize;
+    const SECTOR_SIZE: u16; // Number of bytes in one complete sector
 
     fn get_disk(&self) -> &File;
     fn get_name(&self) -> String;
@@ -237,8 +240,8 @@ pub trait Disk {
     ///
     /// Seeks an offset on the disk based on track and sector number
     fn seek_offset(track_nr: u8, sector_nr: u8) -> u32 {
-        (track_nr as u32 * (Self::NUM_OF_SECTORS_PER_TRACK as u32) * (SECTOR_SIZE as u32 - 1))
-            + ((sector_nr - 1) as u32 * (SECTOR_SIZE as u32 - 1))
+        (track_nr as u32 * (Self::NUM_OF_SECTORS_PER_TRACK as u32) * (Self::SECTOR_SIZE as u32 - 1))
+            + ((sector_nr - 1) as u32 * (Self::SECTOR_SIZE as u32 - 1))
     }
     /// Check track and sector ranges
     ///
@@ -286,6 +289,7 @@ pub trait Disk {
     fn raw2dsk(&mut self, input_file: String) -> io::Result<()> {
         match File::open(input_file) {
             Ok(mut file) => {
+                file.seek(SeekFrom::Start(0))?;
                 let mut buff = [0u8; DATA_SIZE];
                 let mut completed = false;
                 for track_address in 0..Self::NUM_OF_TRACKS {
@@ -297,7 +301,10 @@ pub trait Disk {
                                     completed = true;
                                     break;
                                 }
-                                self.write_sector_to_disk(sector)?
+                                // self.write_sector_to_disk(sector)?;
+                                if self.seek_write_sector(sector).is_err() {
+                                    return Err(Error::last_os_error());
+                                }
                             }
                             Err(_err) => {
 

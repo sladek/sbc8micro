@@ -92,7 +92,7 @@ impl Disk for Hdd {
     const NUM_OF_SECTORS_PER_TRACK: u8 = 255; // Valid number of sector is 1 - 255
     const NUM_OF_TRACKS: u8 = 255; // Valid number of track is 0 - 255
     const DISK_CAPACITY: usize = 12614850;
-
+    const SECTOR_SIZE: u16 = 195;
     fn get_disk(&self) -> &File {
         &self.disk
     }
@@ -116,7 +116,7 @@ mod tests {
 
     #[test]
     fn test_format() {
-        let file_name = "disks/test_hd.img";
+        let file_name = "disks/test_hd.dsk";
         init_disk(file_name);
         let mut floppy = Hdd::new(file_name, false).unwrap();
         let result = Hdd::format(&mut floppy);
@@ -129,7 +129,7 @@ mod tests {
     }
     #[test]
     fn test_new_file() {
-        let file_name = "disks/test_hd_1.img";
+        let file_name = "disks/test_hd_1.dsk";
         init_disk(file_name);
         let floppy = Hdd::new(file_name, false).unwrap();
         let len = floppy.disk.metadata().unwrap().len();
@@ -138,17 +138,17 @@ mod tests {
     }
     #[test]
     fn test_read() {
-        let file_name = "disks/test_hd_2.img";
+        let file_name = "disks/test_hd_2.dsk";
         init_disk(file_name);
-        let floppy = Hdd::new(file_name, true).unwrap();
-        let sector = floppy.read_sector(254, 255).unwrap();
+        let hdd = Hdd::new(file_name, true).unwrap();
+        let sector = hdd.read_sector(254, 255).unwrap();
         remove_disk(file_name);
         assert_eq!(sector.crc_id, sector.crc_id());
         assert_eq!(sector.crc_data, sector.crc_data());
     }
     #[test]
     fn test_read_invalid_track_0() {
-        let file_name = "disks/test_hd_3.img";
+        let file_name = "disks/test_hd_3.dsk";
         init_disk(file_name);
         let floppy = Hdd::new(file_name, true).unwrap();
         let res = floppy.read_sector(0, 1);
@@ -157,7 +157,7 @@ mod tests {
     }
     #[test]
     fn test_read_invalid_track_255() {
-        let file_name = "disks/test_hd_4.img";
+        let file_name = "disks/test_hd_4.dsk";
         init_disk(file_name);
         let floppy = Hdd::new(file_name, true).unwrap();
         remove_disk(file_name);
@@ -166,7 +166,7 @@ mod tests {
     }
     #[test]
     fn test_read_invalid_sector_0() {
-        let file_name = "disks/test_hd_5.img";
+        let file_name = "disks/test_hd_5.dsk";
         init_disk(file_name);
         let floppy = Hdd::new(file_name, true).unwrap();
         let res = floppy.read_sector(254, 0);
@@ -177,7 +177,7 @@ mod tests {
     fn test_write_last_sector() {
         let track_nr = 254;
         let sector_nr = 255;
-        let file_name = "disks/test_hd_6.img";
+        let file_name = "disks/test_hd_6.dsk";
         init_disk(file_name);
         let mut floppy = Hdd::new(file_name, false).unwrap();
         let data = [0xff; 128];
@@ -190,7 +190,7 @@ mod tests {
     }
     #[test]
     fn test_format_track_ok() {
-        let file_name = "test_hd_7.img";
+        let file_name = "test_hd_7.dsk";
         init_disk(file_name);
         let mut disk = Hdd::new(file_name, false).unwrap();
         let res = disk.format_track(1);
@@ -200,7 +200,7 @@ mod tests {
     #[test]
     fn test_format_track() {
         let big_track_number = 255;
-        let file_name = "test_hd_8.img";
+        let file_name = "test_hd_8.dsk";
         init_disk(file_name);
         let mut disk = Hdd::new(file_name, false).unwrap();
         let res = disk.format_track(big_track_number);

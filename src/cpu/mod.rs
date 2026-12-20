@@ -32,9 +32,9 @@ pub trait CpuUi {
     }
     fn io_write(&mut self, _address: u8, _data: u8) {}
 
-    fn disasm(&mut self, start: u16, end: u16) -> Vec<String>;
+    fn disasm(&mut self, start: u16, end: u16) -> (u16, Vec<String>);
     fn print_disasm(&mut self, start: u16, end: u16) {
-        let hex_dump = self.disasm(start, end);
+        let (_,hex_dump) = self.disasm(start, end);
         for line in hex_dump {
             println!("{line}");
         }

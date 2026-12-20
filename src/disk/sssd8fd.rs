@@ -80,47 +80,13 @@ impl Floppy {
     pub fn is_read_only(&self) -> bool {
         self.read_only
     }
-/*
-    /// Create a disk from image file
-    /// 
-    /// Creates a disk from disk image file that contains direct sector by sector copy of the disk
-    pub fn img2dsk(&mut self, path: String) -> io::Result<()> {
-        match File::open(path) {
-            Ok(mut file) => {
-                let mut buff = [0u8; DATA_SIZE];
-                let mut completed = false;
-                for track_address in 0..Floppy::NUM_OF_TRACKS {
-                    for sector_address in 1..=Floppy::NUM_OF_SECTORS_PER_TRACK {
-                        match file.read(&mut buff) {
-                            Ok(size) => {
-                                let sector = Sector::new(track_address, sector_address, &buff);
-                                if size != DATA_SIZE {
-                                    completed = true;
-                                    break;
-                                }
-                                self.write_sector_to_disk(sector)?
-                            }
-                            Err(_err) => {
-
-                            }
-                        };
-                    }
-                    if completed { break }
-                }
-            }
-            Err(err) => {
-                return Err(err);
-            }
-        };
-        Ok(())
-    }
-*/
 }
 
 impl Disk for Floppy {
     const NUM_OF_SECTORS_PER_TRACK: u8 = 26; // Valid number of sector is 1 - 26
     const NUM_OF_TRACKS: u8 = 77; // Valid number of track is 0 - 76
     const DISK_CAPACITY: usize = 388388;
+    const SECTOR_SIZE: u16 = 195; // Number of bytes in one complete sector
     fn get_disk(&self) -> &File {
         &self.disk
     }
@@ -144,7 +110,7 @@ mod tests {
     }
     #[test]
     fn test_format() {
-        let file_name = "disks/test.img";
+        let file_name = "disks/test.dsk";
         init_disk(file_name);
         let mut floppy = Floppy::new(file_name, false).unwrap();
         let result = Floppy::format(&mut floppy);
@@ -157,7 +123,7 @@ mod tests {
     }
     #[test]
     fn test_new_file() {
-        let file_name = "disks/test_1.img";
+        let file_name = "disks/test_1.dsk";
         init_disk(file_name);
         let floppy = Floppy::new(file_name, false).unwrap();
         let len = floppy.disk.metadata().unwrap().len();
@@ -166,7 +132,7 @@ mod tests {
     }
     #[test]
     fn test_read() {
-        let file_name = "disks/test_2.img";
+        let file_name = "disks/test_2.dsk";
         init_disk(file_name);
         let floppy = Floppy::new(file_name, true).unwrap();
         let sector = floppy.read_sector(76, 26).unwrap();
@@ -176,7 +142,7 @@ mod tests {
     }
     #[test]
     fn test_read_invalid_track_0() {
-        let file_name = "disks/test_3.img";
+        let file_name = "disks/test_3.dsk";
         init_disk(file_name);
         let floppy = Floppy::new(file_name, true).unwrap();
         let res = floppy.read_sector(0, 1);
@@ -185,7 +151,7 @@ mod tests {
     }
     #[test]
     fn test_read_invalid_track_77() {
-        let file_name = "disks/test_9.img";
+        let file_name = "disks/test_9.dsk";
         init_disk(file_name);
         let floppy = Floppy::new(file_name, true).unwrap();
         remove_disk(file_name);
@@ -194,7 +160,7 @@ mod tests {
     }
     #[test]
     fn test_read_invalid_sector_0() {
-        let file_name = "disks/test_4.img";
+        let file_name = "disks/test_4.dsk";
         init_disk(file_name);
         let floppy = Floppy::new(file_name, true).unwrap();
         let res = floppy.read_sector(76, 0);
@@ -203,7 +169,7 @@ mod tests {
     }
     #[test]
     fn test_read_invalid_sector_27() {
-        let file_name = "disks/test_5.img";
+        let file_name = "disks/test_5.dsk";
         init_disk(file_name);
         let floppy = Floppy::new(file_name, true).unwrap();
         let res = floppy.read_sector(76, 27);
@@ -214,7 +180,7 @@ mod tests {
     fn test_write_last_sector() {
         let track_nr = 76;
         let sector_nr = 26;
-        let file_name = "disks/test_6.img";
+        let file_name = "disks/test_6.dsk";
         init_disk(file_name);
         let mut floppy = Floppy::new(file_name, false).unwrap();
         let data = [0xff; 128];
@@ -227,7 +193,7 @@ mod tests {
     }
     #[test]
     fn test_format_track_ok() {
-        let file_name = "disks/test_7.img";
+        let file_name = "disks/test_7.dsk";
         init_disk(file_name);
         let mut disk = Floppy::new(file_name, false).unwrap();
         let res = disk.format_track(1);
@@ -237,7 +203,7 @@ mod tests {
     #[test]
     fn test_format_track() {
         let big_track_number = 77;
-        let file_name = "disks/test_8.img";
+        let file_name = "disks/test_8.dsk";
         init_disk(file_name);
         let mut disk = Floppy::new(file_name, false).unwrap();
         let res = disk.format_track(big_track_number);

@@ -8,27 +8,25 @@ pub struct Disasm;
 impl Disasm {
     pub fn disasm(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
         app.is_cpu_set()?; // Check if cpu is defined
-        let mut start_address = 0u16;
+        let start_address: u16;
         let end_address: u16;
         let mut file: Option<File> = None;
         match command.len() {
             1 => {
-                if let Some(cpu) = &mut app.cpu_ui {
-                    start_address = cpu.get_pc();
-                }
+                start_address = app.disasm.get_start_address();
                 end_address =
-                    if start_address as usize + app.disasm.range as usize > u16::MAX as usize {
+                    if start_address as usize + app.disasm.get_range() as usize > u16::MAX as usize {
                         u16::MAX
                     } else {
-                        start_address + app.disasm.range - 1
+                        start_address + app.disasm.get_range() - 1
                     };
             }
             2 => {
                 start_address = Memory::from_hex_string(command[1].to_string())?;
-                end_address = if start_address as u32 + app.disasm.range as u32 > u16::MAX.into() {
+                end_address = if start_address as u32 + app.disasm.get_range() as u32 > u16::MAX.into() {
                     u16::MAX
                 } else {
-                    start_address + app.disasm.range - 1
+                    start_address + app.disasm.get_range() - 1
                 };
             }
             3 => {
@@ -71,13 +69,14 @@ impl Disasm {
             }
         }
         if let Some(cpu) = &mut app.cpu_ui {
-            let disasm = cpu.disasm(start_address, end_address);
+            let (next, disasm) = cpu.disasm(start_address, end_address);
+            app.disasm.set_start_address(next);
             app.messages.append(&mut disasm.clone());
             if let Some(mut file) = file {
                 for mut string in disasm.clone() {
                     string.push('\n');
                     if let Err(err) = file.write_all(string.as_bytes()) {
-                        app.messages.append(&mut vec!(format!("ERROR - {:?}", err.to_string())));
+                        app.messages.append(&mut vec![format!("ERROR - {:?}", err.to_string())]);
                     };
                 }
             }
@@ -94,7 +93,7 @@ impl Disasm {
     pub fn disasm_range(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
         match command.len() {
             1 => {
-                let range = app.disasm.range;
+                let range = app.disasm.get_range();
                 app.messages
                     .push(format!("Disasembler range: {:04x}H [{range}]", range));
             }

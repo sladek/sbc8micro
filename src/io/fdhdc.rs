@@ -5,7 +5,8 @@
 //! This is partially compatible with the examples of original BIOS 
 //! of MDS800 system so only minimal chages (new disk parameter block)
 //! are necessary to the BIOS itself
-use crate::disk::sssd8fd::Floppy;
+use crate::disk::sssd8fd;
+use crate::disk::ssdd8fd;
 use crate::disk::Sector;
 use crate::disk::{DataDeletedData, Result};
 use crate::memory::{self, MemCell};
@@ -110,27 +111,31 @@ enum Dstat {
 }
 
 pub enum DiskTypes {
+    FddSd(sssd8fd::Floppy),
+    FddDd(ssdd8fd::Floppy),
     Hdd(Hdd),
-    Fdd(Floppy),
 }
 
 
 impl DiskTypes {
     fn get_name(&self) -> String {
         match self {
-           DiskTypes::Fdd(fdd) => { fdd.get_name() }
+           DiskTypes::FddSd(fdd) => { fdd.get_name() }
+           DiskTypes::FddDd(fdd) => { fdd.get_name() }
            DiskTypes::Hdd(hdd) => { hdd.get_name() }
         }
     }
     fn is_read_only(&self) -> bool {
         match self {
-           DiskTypes::Fdd(fdd) => { fdd.is_read_only() }
+           DiskTypes::FddSd(fdd) => { fdd.is_read_only() }
+           DiskTypes::FddDd(fdd) => { fdd.is_read_only() }
            DiskTypes::Hdd(hdd) => { hdd.is_read_only() }
         }
     }
     fn seek_write_sector(&mut self, sector: Sector) -> Result<()>{
         match self {
-           DiskTypes::Fdd(fdd) => { fdd.seek_write_sector(sector) }
+           DiskTypes::FddSd(fdd) => { fdd.seek_write_sector(sector) }
+           DiskTypes::FddDd(fdd) => { fdd.seek_write_sector(sector) }
            DiskTypes::Hdd(hdd) => { hdd.seek_write_sector(sector) }
         }
     }
@@ -267,10 +272,7 @@ impl FdHdC {
     /// 
     /// Gets a status of interrupt pending flag
     fn _is_interrupt_pending(&self) -> bool {
-        if self.dstat & Dstat::InterruptPending as u8 != 0 {
-            return true;
-        }
-        false
+        self.dstat & Dstat::InterruptPending as u8 != 0
     }
     /// Reset the controller
     ///
@@ -280,9 +282,9 @@ impl FdHdC {
         self.dstat = Dstat::ControllerPresent as u8;
     }
 
-    /// Assign floppy disk
+    /// Assign disk disk
     /// 
-    /// Assignes floppy disk to bay 1, 2
+    /// Assignes disk to bay 1, 2, 3, 4
     pub fn set_disk(&mut self, disk: DiskTypes, number: u8) -> Result<()> {
         if number <= NUMBER_OF_DISKS as u8 {
             let file_name = disk.get_name();
@@ -389,7 +391,8 @@ impl FdHdC {
                 match &mut self.disks[unit as usize] {
                     Some(disk) => {
                         match disk {
-                            DiskTypes::Fdd(fdd) => { fdd.seek(track)?}
+                            DiskTypes::FddSd(fdd) => { fdd.seek(track)?}
+                            DiskTypes::FddDd(fdd) => { fdd.seek(track)?}
                             DiskTypes::Hdd(hdd) => { hdd.seek(track)?}
                         }
                     }
@@ -405,7 +408,10 @@ impl FdHdC {
                     Some(disk) => {
                         if disk.is_read_only() { return Err(ErrorIndicators::WriteProtect); }
                         match disk {
-                            DiskTypes::Fdd(fdd) => { 
+                            DiskTypes::FddSd(fdd) => { 
+                                fdd.format_track(track)?
+                            }
+                            DiskTypes::FddDd(fdd) => { 
                                 fdd.format_track(track)?
                             }
                             DiskTypes::Hdd(hdd) => { 
@@ -423,7 +429,8 @@ impl FdHdC {
                 match &mut self.disks[unit as usize] {
                     Some(disk) => {
                         match disk {
-                            DiskTypes::Fdd(fdd) => { fdd.seek(0)?}
+                            DiskTypes::FddSd(fdd) => { fdd.seek(0)?}
+                            DiskTypes::FddDd(fdd) => { fdd.seek(0)?}
                             DiskTypes::Hdd(hdd) => { hdd.seek(0)?}                            
                         }
                     }
@@ -456,7 +463,7 @@ impl FdHdC {
     }
     /// Read data fromd disk
     /// 
-    /// Reads data fromdisk based on IOPB.
+    /// Reads data fro mdisk based on IOPB.
     fn read_data(&mut self, iopb: &Iopb) -> Result<Vec<u8>> {
         let discette_instruction = DiskInstruction::new(iopb.diskette_instruction);
         let unit = discette_instruction.get_unit_select();
@@ -467,7 +474,8 @@ impl FdHdC {
                     let mut sector_num = iopb.sector_address;
                     while sectors_to_read != 0 {
                         let sector = match disk {
-                            DiskTypes::Fdd(fdd) => { fdd.read_sector(iopb.track_address, sector_num)?}
+                            DiskTypes::FddSd(fdd) => { fdd.read_sector(iopb.track_address, sector_num)?}
+                            DiskTypes::FddDd(fdd) => { fdd.read_sector(iopb.track_address, sector_num)?}
                             DiskTypes::Hdd(hdd) => { hdd.read_sector(iopb.track_address, sector_num)?}                            
                         };
                         let data = sector.get_data();
@@ -734,7 +742,7 @@ mod tests {
     use crate::disassembler::i8080_opcode_consts::*;
     use crate::disassembler::mos6502_opcode_consts::{BRK, LDA_ABS, LDA_IMM, STA_ABS};
     use crate::disk::hdd8m::Hdd;
-    use crate::disk::{Sector, sssd8fd::Floppy};
+    use crate::disk::{Sector, sssd8fd};
     use crate::disk::{hdd8m, DataDeletedData};
     use crate::io::IoPort;
     use crate::io::fdhdc::{DiskTypes, FdHdC};
@@ -747,7 +755,7 @@ mod tests {
     fn init_floppy_disk(name: &str) {
         _ = fs::remove_file(name);
         // Let's create new floppy image and format
-        _ = Floppy::new(name, false).unwrap().format();
+        _ = sssd8fd::Floppy::new(name, false).unwrap().format();
     }    
     fn init_hard_disk(name: &str) {
         _ = fs::remove_file(name);
@@ -787,7 +795,7 @@ mod tests {
         let file_name = "disks/iopb_test_read_floppy_sector.dsk";
         init_floppy_disk(file_name);
         // let's use that freshly created disk image and write some data
-        let mut floppy = Floppy::new(file_name, false).unwrap();
+        let mut floppy = sssd8fd::Floppy::new(file_name, false).unwrap();
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
@@ -802,7 +810,7 @@ mod tests {
         let ihigh = 0x7au8;
         let mut fdhdc = Box::new(FdHdC::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
-        let _ = fdhdc.set_disk(DiskTypes::Fdd(floppy), 0);
+        let _ = fdhdc.set_disk(DiskTypes::FddSd(floppy), 0);
         fdhdc.set_base_address(0x78);
         let io_memory = cpu.get_io_memory().unwrap();
         let res = io_memory.map_port(fdhdc);
@@ -926,7 +934,7 @@ mod tests {
         let file_name = "disks/iopb_test_fdd_read_multisector.dsk";
         init_floppy_disk(file_name);
         // let's use that freshly created disk image and write some data
-        let mut floppy = Floppy::new(file_name, false).unwrap();
+        let mut floppy = sssd8fd::Floppy::new(file_name, false).unwrap();
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
@@ -943,7 +951,7 @@ mod tests {
         let ihigh = 0x7au8;
         let mut fdc = Box::new(FdHdC::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
-        let _ = fdc.set_disk(DiskTypes::Fdd(floppy), 0);
+        let _ = fdc.set_disk(DiskTypes::FddSd(floppy), 0);
         fdc.set_base_address(0x78);
         let io_memory = cpu.get_io_memory().unwrap();
         let res = io_memory.map_port(fdc);
@@ -1095,7 +1103,7 @@ mod tests {
         init_floppy_disk(file_name);
         let sector_num = 25;
         // let's use that freshly created disk image and write some data
-        let mut floppy = Floppy::new(file_name, false).unwrap();
+        let mut floppy = sssd8fd::Floppy::new(file_name, false).unwrap();
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
@@ -1114,7 +1122,7 @@ mod tests {
         let ihigh = 0x7au8;
         let mut fdc = Box::new(FdHdC::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
-        let _ = fdc.set_disk(DiskTypes::Fdd(floppy), 0);
+        let _ = fdc.set_disk(DiskTypes::FddSd(floppy), 0);
         fdc.set_base_address(0x78);
         let io_memory = cpu.get_io_memory().unwrap();
         let res = io_memory.map_port(fdc);
@@ -1242,7 +1250,7 @@ mod tests {
         let file_name = "disks/iopb_test_verify.dsk";
         init_floppy_disk(file_name);
         // let's use that freshly created disk image and write some data
-        let mut floppy = Floppy::new(file_name, false).unwrap();
+        let mut floppy = sssd8fd::Floppy::new(file_name, false).unwrap();
         let mut data = [0; disk::DATA_SIZE];
         for i in 0..data.len() {
             data[i] = i as u8;
@@ -1257,7 +1265,7 @@ mod tests {
         let ihigh = 0x7au8;
         let mut fdhdc = Box::new(FdHdC::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
-        let _ = fdhdc.set_disk(DiskTypes::Fdd(floppy), 0);
+        let _ = fdhdc.set_disk(DiskTypes::FddSd(floppy), 0);
         fdhdc.set_base_address(0x78);
         let io_memory = cpu.get_io_memory().unwrap();
         let res = io_memory.map_port(fdhdc);
@@ -1362,7 +1370,7 @@ mod tests {
         let file_name = "disks/iopb_test_seek.dsk";
         init_floppy_disk(file_name);
         // let's use that freshly created disk image and write some data
-        let mut floppy = Floppy::new(file_name, false).unwrap();
+        let mut floppy = sssd8fd::Floppy::new(file_name, false).unwrap();
         let mut data = [0; disk::DATA_SIZE];
         for i in 0..data.len() {
             data[i] = i as u8;
@@ -1377,7 +1385,7 @@ mod tests {
         let ihigh = 0x7au8;
         let mut fdhdc = Box::new(FdHdC::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
-        let _ = fdhdc.set_disk(DiskTypes::Fdd(floppy), 0);
+        let _ = fdhdc.set_disk(DiskTypes::FddSd(floppy), 0);
         fdhdc.set_base_address(0x78);
         let io_memory = cpu.get_io_memory().unwrap();
         let res = io_memory.map_port(fdhdc);
@@ -1486,7 +1494,7 @@ mod tests {
         let file_name = "disks/iopb_test.dsk";
         init_floppy_disk(file_name);
         // let's use that freshly created disk image and write some data
-        let mut floppy = Floppy::new(file_name, false).unwrap();
+        let mut floppy = sssd8fd::Floppy::new(file_name, false).unwrap();
         let mut data = [0; disk::DATA_SIZE];
         for i in 0..data.len() {
             data[i] = i as u8;
@@ -1501,7 +1509,7 @@ mod tests {
         let ihigh = 0x7au8;
         let mut fdhdc = Box::new(FdHdC::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
-        let _ = fdhdc.set_disk(DiskTypes::Fdd(floppy), 0);
+        let _ = fdhdc.set_disk(DiskTypes::FddSd(floppy), 0);
         fdhdc.set_base_address(0x78);
         let io_memory = cpu.get_io_memory().unwrap();
         let res = io_memory.map_port(fdhdc);
@@ -1610,7 +1618,7 @@ mod tests {
         let file_name = "disks/iopb_test.dsk";
         init_floppy_disk(file_name);
         // let's use that freshly created disk image and write some data
-        let mut floppy = Floppy::new(file_name, false).unwrap();
+        let mut floppy = sssd8fd::Floppy::new(file_name, false).unwrap();
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
@@ -1625,7 +1633,7 @@ mod tests {
         let ihigh = 0x7au8;
         let mut fdhdc = Box::new(FdHdC::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
-        let _ = fdhdc.set_disk(DiskTypes::Fdd(floppy), 0);
+        let _ = fdhdc.set_disk(DiskTypes::FddSd(floppy), 0);
         fdhdc.set_base_address(0x78);
         let io_memory = cpu.get_io_memory().unwrap();
         let res = io_memory.map_port(fdhdc);
@@ -1734,7 +1742,7 @@ mod tests {
         let file_name = "disks/iopb_test_read_sec_mem.dsk";
         init_floppy_disk(file_name);
         // let's use that freshly created disk image and write some data
-        let mut floppy = Floppy::new(file_name, false).unwrap();
+        let mut floppy = sssd8fd::Floppy::new(file_name, false).unwrap();
         let mut data = [0; disk::DATA_SIZE];
         for i in 0..data.len() {
             data[i] = i as u8;
@@ -1750,7 +1758,7 @@ mod tests {
         let ihigh = base_addr + 2;
         let mut fdhdc = Box::new(FdHdC::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
-        let _ = fdhdc.set_disk(DiskTypes::Fdd(floppy), 0);
+        let _ = fdhdc.set_disk(DiskTypes::FddSd(floppy), 0);
         fdhdc.set_memory_base_address(base_addr);
         let res = cpu.get_memory().map_port(fdhdc); 
         assert_eq!(Ok(()), res);
@@ -1874,7 +1882,7 @@ mod tests {
         let file_name = "disks/iopb_test_read_sec_mem_6502.dsk";
         init_floppy_disk(file_name);
         // let's use that freshly created disk image and write some data
-        let mut floppy = Floppy::new(file_name, false).unwrap();
+        let mut floppy = sssd8fd::Floppy::new(file_name, false).unwrap();
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
@@ -1890,7 +1898,7 @@ mod tests {
         let ihigh = base_addr + 2;
         let mut fdhdc = Box::new(FdHdC::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
-        let _ = fdhdc.set_disk(DiskTypes::Fdd(floppy), 0);
+        let _ = fdhdc.set_disk(DiskTypes::FddSd(floppy), 0);
         fdhdc.set_memory_base_address(base_addr);
         let res = cpu.get_memory().map_port(fdhdc); 
         assert_eq!(Ok(()), res);
@@ -1926,7 +1934,7 @@ mod tests {
                 break;
             }
         }
-        let disassembly = cpu.disasm(0x2000, 0x200f);
+        let (_, disassembly) = cpu.disasm(0x2000, 0x200f);
         for line in disassembly {
             println!("{}", line);
         }
@@ -2001,7 +2009,7 @@ mod tests {
                 break;
             }
         }
-        let disassembly = cpu.disasm(0x2000, 0x200f);
+        let (_, disassembly) = cpu.disasm(0x2000, 0x200f);
         for line in disassembly {
             println!("{}", line);
         }
@@ -2024,7 +2032,7 @@ mod tests {
         let file_name = "disks/iopb_test_write_sector.dsk";
         init_floppy_disk(file_name);
         // let's use that freshly created disk image and write some data
-        let floppy = Floppy::new(file_name, false).unwrap();
+        let floppy = sssd8fd::Floppy::new(file_name, false).unwrap();
         let mut data = [0; disk::DATA_SIZE];
         for i in 0..data.len() {
             data[i] = i as u8;
@@ -2037,7 +2045,7 @@ mod tests {
         let ihigh = 0x7au8;
         let mut fdhdc = Box::new(FdHdC::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
-        let _ = fdhdc.set_disk(DiskTypes::Fdd(floppy), 0);
+        let _ = fdhdc.set_disk(DiskTypes::FddSd(floppy), 0);
         fdhdc.set_base_address(0x78);
         let io_memory = cpu.get_io_memory().unwrap();
         let res = io_memory.map_port(fdhdc);
@@ -2082,7 +2090,7 @@ mod tests {
             }
         }
         // Read back sector 1
-        let floppy = Floppy::new(file_name, true).unwrap();
+        let floppy = sssd8fd::Floppy::new(file_name, true).unwrap();
         match floppy.read_sector(0, 1) {
             Ok(mut sector) => {
                 let data = sector.get_data();
@@ -2198,7 +2206,7 @@ mod tests {
         let file_name = "disks/iopb_test_write_2_sectors.dsk";
         init_floppy_disk(file_name);
         // let's use that freshly created disk image and write some data
-        let floppy = Floppy::new(file_name, false).unwrap();
+        let floppy = sssd8fd::Floppy::new(file_name, false).unwrap();
         let mut data = [0; disk::DATA_SIZE];
         for i in 0..data.len() {
             data[i] = i as u8;
@@ -2211,7 +2219,7 @@ mod tests {
         let ihigh = 0x7au8;
         let mut fdhdc = Box::new(FdHdC::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
-        let _ = fdhdc.set_disk(DiskTypes::Fdd(floppy), 0);
+        let _ = fdhdc.set_disk(DiskTypes::FddSd(floppy), 0);
         fdhdc.set_base_address(0x78);
         let io_memory = cpu.get_io_memory().unwrap();
         let res = io_memory.map_port(fdhdc);
@@ -2256,7 +2264,7 @@ mod tests {
             }
         }
         // Read back sector 1
-        let floppy = Floppy::new(file_name, true).unwrap();
+        let floppy = sssd8fd::Floppy::new(file_name, true).unwrap();
         match floppy.read_sector(0, 1) {
             Ok(sector) => {
                 let data = sector.get_data();
@@ -2358,8 +2366,8 @@ mod tests {
             }
         }
         // Read back sector 1
-        let floppy = Hdd::new(file_name, true).unwrap();
-        match floppy.read_sector(0, 1) {
+        let hdd = Hdd::new(file_name, true).unwrap();
+        match hdd.read_sector(0, 1) {
             Ok(sector) => {
                 let data = sector.get_data();
                 assert_eq!(0x00, data[0]);
@@ -2376,7 +2384,7 @@ mod tests {
             }
         };
         // Read back sector 2
-        match floppy.read_sector(0, 2) {
+        match hdd.read_sector(0, 2) {
             Ok(sector) => {
                 let data = sector.get_data();
                 assert_eq!(0x80, data[0]);
@@ -2404,7 +2412,7 @@ mod tests {
         let file_name = "disks/iopb_test_write_2_sectors_error.dsk";
         init_floppy_disk(file_name);
         // let's use that freshly created disk image and write some data
-        let floppy = Floppy::new(file_name, false).unwrap();
+        let floppy = sssd8fd::Floppy::new(file_name, false).unwrap();
         let mut data = [0; disk::DATA_SIZE];
         for i in 0..data.len() {
             data[i] = i as u8;
@@ -2417,7 +2425,7 @@ mod tests {
         let ihigh = 0x7au8;
         let mut fdhdc = Box::new(FdHdC::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
-        let _ = fdhdc.set_disk(DiskTypes::Fdd(floppy), 0);
+        let _ = fdhdc.set_disk(DiskTypes::FddSd(floppy), 0);
         fdhdc.set_base_address(0x78);
         let io_memory = cpu.get_io_memory().unwrap();
         let res = io_memory.map_port(fdhdc);
@@ -2538,7 +2546,7 @@ mod tests {
         let file_name = "disks/iopb_test_write_sector_deleted_data.dsk";
         init_floppy_disk(file_name);
         // let's use that freshly created disk image and write some data
-        let floppy = Floppy::new(file_name, false).unwrap();
+        let floppy = sssd8fd::Floppy::new(file_name, false).unwrap();
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
@@ -2551,7 +2559,7 @@ mod tests {
         let ihigh = 0x7au8;
         let mut fdhdc = Box::new(FdHdC::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
-        let _ = fdhdc.set_disk(DiskTypes::Fdd(floppy), 0);
+        let _ = fdhdc.set_disk(DiskTypes::FddSd(floppy), 0);
         fdhdc.set_base_address(0x78);
         let io_memory = cpu.get_io_memory().unwrap();
         let res = io_memory.map_port(fdhdc);
@@ -2596,7 +2604,7 @@ mod tests {
             }
         }
         // Read back sector 1
-        let floppy = Floppy::new(file_name, true).unwrap();
+        let floppy = sssd8fd::Floppy::new(file_name, true).unwrap();
         match floppy.read_sector(0, 1) {
             Ok(mut sector) => {
                 let data = sector.get_data();

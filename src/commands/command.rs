@@ -6,7 +6,8 @@ use crate::commands::cpu::Cpu;
 use crate::commands::dev::Dev;
 use crate::commands::directory::Directory;
 use crate::commands::disasm::Disasm;
-use crate::commands::fdc::FdC;
+use crate::commands::fdcdd::FdCDd;
+use crate::commands::fdcsd::FdCSd;
 use crate::commands::fdhdc::FdHdC;
 use crate::commands::help::Help;
 use crate::commands::load::Load;
@@ -56,12 +57,14 @@ impl Command {
             "dar" | "disasm_range" => Disasm::disasm_range(app, command),
             "dev" => Dev::list_devices(app, command),
             "ec" | "empty_cycles" => Cpu::empty_cycles(app, command),
-            "fdc" | "floppy" => FdC::fdc(app, command),
+            "fdcdd" | "floppy_dd" => FdCDd::fdc(app, command),
+            "fdcsd" | "floppy_sd" => FdCSd::fdc(app, command),
             "fdhdc" | "disc_controller" => FdHdC::fdhdc(app, command),
             "g" | "go" => Cpu::go(app, command),
             "h" | "help" | "?" => Help::help(app, command),
             "hb" | "hex_bin" => HexBin::hex_bin(app, command),
             "io" => Io::io(app, command),
+            "io_pu" | "io_pull_up" => Io::io_pull_up(app, command),
             "ih" | "ihex" => Ihex::ihex(app, command),
             "i2r" | "imd2raw" => Imd2Raw::imd2raw(app, command),
             "l" | "load" => Load::load_file(app, command),

@@ -25,7 +25,7 @@ pub fn disassemble(
     start: u16,
     end: u16,
     opcodes: &HashMap<u8, OpcodeDef>,
-) -> Vec<String> {
+) -> (u16, Vec<String>) {
     let mut output = Vec::new();
     let mut pc = start;
 
@@ -33,12 +33,12 @@ pub fn disassemble(
         //pc >= start means that pc wrapped over maximum address so we have to check also this possibility
         let opcode_byte = memory.read_byte(pc);
         let mut mnemonic = "";
+        let mut ascii_dump = AsciiDump::new();
         if let Some(def) = opcodes.get(&opcode_byte) {
             let addr_0 = pc.wrapping_add(1);
             let addr_1 = addr_0.wrapping_add(1);
             let args_0 = memory.read_byte(addr_0);
-            let args_1 = memory.read_byte(addr_1);
-            let mut ascii_dump = AsciiDump::new();
+            let args_1 = memory.read_byte(addr_1);            
             ascii_dump.push(opcode_byte);
             let operand_str = match def.mode.as_str() {
                 "immediate8" | "direct port" => {
@@ -109,24 +109,28 @@ pub fn disassemble(
                 .to_string()
                 .replace(", ", ",");
                 // Add some spaces untol the column 32
-                while out.len() <= 32 {
+            while out.len() <= 32 {
                 out.push(' ');
             }
             out.push_str(&ascii_dump.translate());
             output.push(out);
             pc = pc.wrapping_add(def.bytes as u16);
         } else {
-            output.push(
-                format!(
+            ascii_dump.push(opcode_byte);
+            let mut out = format!(
                     "{:04X}  {:02X}          DB {:02X}",
                     pc, opcode_byte, opcode_byte
                 )
                 .trim_end()
                 .to_string()
-                .replace(", ", ","),
-            );
+                .replace(", ", ",");
+            while out.len() <= 32 {
+                out.push(' ');
+            }
+            out.push_str(&ascii_dump.translate());
+            output.push(out);
             pc = pc.wrapping_add(1);
         }
     }
-    output
+    (pc, output)
 }

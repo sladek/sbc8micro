@@ -314,10 +314,10 @@ impl Async8251 {
     /// Calculates baud rate from clock and baudrate factor
     pub fn get_baud_rate(&self) -> u32 {
         let baud_rate_factor = self.get_baud_rate_factor();
-        if baud_rate_factor == 0 {
-            self.clock
-        } else {
-            self.clock / baud_rate_factor
+
+        match self.clock.checked_div(baud_rate_factor) {
+            Some(baud_rate) => baud_rate,
+            None => self.clock, // If baud_rate_factor is 0 return clock as baud rate
         }
     }
     /// Sets clock frequency. Default is 614400 Hz

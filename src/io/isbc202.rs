@@ -236,10 +236,7 @@ impl Isbc202 {
     /// 
     /// Gets a status of interrupt pending flag
     fn _is_interrupt_pending(&self) -> bool {
-        if self.dstat & Dstat::InterruptPending as u8 != 0 {
-            return true;
-        }
-        false
+        self.dstat & Dstat::InterruptPending as u8 != 0
     }
     /// Reset the controller
     ///
@@ -502,12 +499,12 @@ impl IoPort for Isbc202 {
         self.base_address
     }
     fn get_io_port_info(&self) -> String {
-        let base_address = match (self.get_base_address(), self.get_memory_base_address()) {
+        let base_address: String = match (self.get_base_address(), self.get_memory_base_address()) {
             (Some(address), None) => {
-                format!("0x{:02X}", address)
+                format!("0x{:02X}", address).to_string()
             }
             (None, Some(address)) => {
-                format!("M0x{:04X}", address)
+                format!("M0x{:04X}", address).to_string()
             }
             _ => "Not defined".to_string(),
         };
@@ -533,10 +530,10 @@ impl IoPort for Isbc202 {
                     break
                 }
             }
-        }
+        };
         format!(
-            "Floppy disk controller (single sided single density 8 inch): base address[{base_address}], name[{name}], floppy drives:{floppy_drives}",
-        )
+            "Floppy disk controller (single sided single/double density 8 inch): base address[{base_address}], name[{name}], floppy drives:{floppy_drives}"
+        ).to_string()
     }
     fn get_memory_base_address(&self) -> Option<u16> {
         self.memory_base_address
@@ -1310,7 +1307,7 @@ mod tests {
                 break;
             }
         }
-        let disassembly = cpu.disasm(0x2000, 0x200f);
+        let (_, disassembly) = cpu.disasm(0x2000, 0x200f);
         for line in disassembly {
             println!("{}", line);
         }

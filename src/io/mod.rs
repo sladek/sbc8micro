@@ -2,6 +2,7 @@ pub mod i8251a;
 pub mod memory;
 pub mod serial;
 pub mod isbc202;
+pub mod isbc201;
 pub mod fdhdc;
 pub mod rdr_pun;
 pub mod conf_switch;

@@ -17,12 +17,8 @@ impl Registers {
                 }
                 2 => {
                     let reg = command[1];
-                    match cpu.get_register_by_name(reg) {
-                        Ok(s_value) => {
-                            app.messages.push(s_value);
-                        }
-                        Err(err) => return Err(err),
-                    }
+                    let s_value = cpu.get_register_by_name(reg)?;
+                    app.messages.push(s_value);
                 }
                 3 => {
                     let reg = command[1];

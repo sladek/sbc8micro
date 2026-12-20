@@ -107,7 +107,7 @@ fn main() {
     ];
     let start = 0x0600;
     let _ = memory.load_data(&program, start);
-    let disassembly = disassemble(&mut memory, start, start + program.len() as u16, &opcodes);
+    let (_, disassembly) = disassemble(&mut memory, start, start + program.len() as u16, &opcodes);
 
     for line in disassembly {
         println!("{}", line);
