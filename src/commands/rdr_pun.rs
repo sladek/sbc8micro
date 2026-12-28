@@ -1,7 +1,7 @@
 use crate::commands::memory::Memory;
+use crate::io::rdr_pun;
 use crate::ui::app::App;
 use crate::ui::app::AppState;
-use crate::io::rdr_pun;
 
 pub struct RdrPun;
 
@@ -37,10 +37,7 @@ impl RdrPun {
             rdr_pun.set_base_address(base_address as u8)
         };
         let name = rdr_pun.get_name();
-        let parameters = format!(
-            "Parameters: base address[{}], name[{name}]",
-            command[1]
-        );
+        let parameters = format!("Parameters: base address[{}], name[{name}]", command[1]);
         app.messages.push(parameters);
         if m_flag == "M" {
             cpu.get_memory().map_port(Box::new(rdr_pun))?;

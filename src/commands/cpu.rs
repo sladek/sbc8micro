@@ -7,7 +7,7 @@ use crossterm::event::{Event, KeyCode, KeyEventKind, KeyModifiers, poll};
 
 use std::time::Duration;
 
-pub struct Cpu;
+pub struct Cpu {}
 
 impl Cpu {
     /// Set default cpu
@@ -44,15 +44,15 @@ impl Cpu {
         Ok(AppState::Home)
     }
     /// Reset
-    /// 
+    ///
     /// Resets CPU and if bootloader is specified it is executed
     pub fn reset(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
         app.is_cpu_set()?; // Check if cpu is defined
         if command.len() != 1 {
             return Err("Invalid number of parameters. Usage: res or reset".to_string());
         };
-        if let Some(cpu) = app.cpu_ui.as_mut()  {
-            _ = cpu.reset();   
+        if let Some(cpu) = app.cpu_ui.as_mut() {
+            _ = cpu.reset();
         }
         Ok(AppState::Home)
     }
@@ -77,68 +77,9 @@ impl Cpu {
     /// Starts execution of program from address in PC register
     ///
     /// Starts execution of program from address in PC register and stops if it
-    /// reaches breakpoint or CTRL-C is pressed. If no breakpoint is reached and pc reaches
-    /// end of memory (0xffff) it rolles over to 0x0000 and continues execution.
-    pub fn go(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
-        app.is_cpu_set()?; // Check if cpu is defined
-        match &mut app.cpu_ui {
-            Some(cpu) => {
-                // Stores debug flag
-                let debug = cpu.get_debug_flag();
-                // and disable debugging (opcode) output
-                let pc: u16 = match command.len() {
-                    1 => cpu.get_pc(),
-                    2 => {
-                        // Set PC from command line value
-                        Memory::from_hex_string(command[1].to_string())?
-                    }
-                    _ => return Err("ERROR - Invalid number of parameters. Usage: g or go".to_string()),
-                };
-                cpu.set_debug_flag(false);
-                cpu.set_pc(pc); // Set PC before run
-                loop {
-                    if let Ok(true) = poll(Duration::from_secs(0)) {
-                        match event::read() {
-                            Ok(event) => {
-                                if let Event::Key(key) = event
-                                    && key.kind == KeyEventKind::Press
-                                    && let KeyCode::Char(c) = key.code
-                                    && c.eq_ignore_ascii_case(&'C')
-                                    && key.modifiers.contains(KeyModifiers::CONTROL)
-                                {
-                                    app.messages
-                                        .push(format!("CTRL-C pressed: PC: 0x{:04X}", cpu.get_pc()));
-                                    cpu.set_debug_flag(debug);
-                                    return Ok(AppState::Home);
-                                }
-                            }
-                            Err(err) => {
-                                cpu.set_debug_flag(debug);
-                                return Err(format!("ERROR occured: {}", err));
-                            }
-                        };
-                    }
-                    if let Some(disasm) = cpu.one_step() {
-                        app.messages.push(disasm);
-                    }
-                    let pc = cpu.get_pc();
-                    if cpu.get_breakpoints().unwrap().contains(&pc) {
-                        app.messages.push(format!("b: [0x{:04X}]", pc));
-                        cpu.set_debug_flag(debug);
-                        return Ok(AppState::Home);
-                    };
-                }
-            }
-            None => cpu_not_set_error(),
-        }
-    }
-
-    /// Starts execution of program from address in PC register
-    ///
-    /// Starts execution of program from address in PC register and stops if it
-    /// reaches predefined HLT instruction code. If pc reaches end of memory (0xffff) 
-    /// it rolles over to 0x0000 and continues execution. Execution cannot be interrupted
-    /// by CTRL-C.
+    /// reaches predefined HLT instruction code. If pc reaches end of memory (0xffff)
+    /// it rolles over to 0x0000 and continues execution. Execution can be also
+    /// interrupted by pressing CTRL-C.
     pub fn run(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
         app.is_cpu_set()?; // Check if cpu is defined
         match &mut app.cpu_ui {
@@ -152,11 +93,17 @@ impl Cpu {
                         // Set PC from command line value
                         Memory::from_hex_string(command[1].to_string())?
                     }
-                    _ => return Err("ERROR - Invalid number of parameters. Usage: g or go".to_string()),
+                    _ => {
+                        return Err(
+                            "ERROR - Invalid number of parameters. Usage: r or run".to_string()
+                        );
+                    }
                 };
                 cpu.set_debug_flag(false);
                 cpu.set_pc(pc); // Set PC before run
-                cpu.run(pc)?;
+                let result = cpu.run(pc)?;
+                app.messages
+                    .push(format!("{result}: PC: 0x{:04X}", cpu.get_pc()));
                 cpu.set_debug_flag(debug);
                 Ok(AppState::Home)
             }
@@ -164,7 +111,7 @@ impl Cpu {
         }
     }
     /// Set/get HLT instruction
-    /// 
+    ///
     /// Sets or show HLT instruction so that execution of program can be interrupted
     pub fn set_hlt(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
         app.is_cpu_set()?; // Check if cpu is defined

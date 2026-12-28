@@ -14,20 +14,22 @@ impl Disasm {
         match command.len() {
             1 => {
                 start_address = app.disasm.get_start_address();
-                end_address =
-                    if start_address as usize + app.disasm.get_range() as usize > u16::MAX as usize {
-                        u16::MAX
-                    } else {
-                        start_address + app.disasm.get_range() - 1
-                    };
-            }
-            2 => {
-                start_address = Memory::from_hex_string(command[1].to_string())?;
-                end_address = if start_address as u32 + app.disasm.get_range() as u32 > u16::MAX.into() {
+                end_address = if start_address as usize + app.disasm.get_range() as usize
+                    > u16::MAX as usize
+                {
                     u16::MAX
                 } else {
                     start_address + app.disasm.get_range() - 1
                 };
+            }
+            2 => {
+                start_address = Memory::from_hex_string(command[1].to_string())?;
+                end_address =
+                    if start_address as u32 + app.disasm.get_range() as u32 > u16::MAX.into() {
+                        u16::MAX
+                    } else {
+                        start_address + app.disasm.get_range() - 1
+                    };
             }
             3 => {
                 // Save values from command line so they can be used later
@@ -76,7 +78,8 @@ impl Disasm {
                 for mut string in disasm.clone() {
                     string.push('\n');
                     if let Err(err) = file.write_all(string.as_bytes()) {
-                        app.messages.append(&mut vec![format!("ERROR - {:?}", err.to_string())]);
+                        app.messages
+                            .append(&mut vec![format!("ERROR - {:?}", err.to_string())]);
                     };
                 }
             }

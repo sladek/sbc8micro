@@ -1,18 +1,18 @@
-pub mod sssd8fd;
-pub mod ssdd8fd;
 pub mod hdd8m;
+pub mod ssdd8fd;
+pub mod sssd8fd;
 
+use crate::io::ErrorIndicators;
 use crc::CRC_16_IBM_3740;
 use qsort_rs::qsort;
 use std::fs::File;
+use std::io;
 use std::io::Error;
+use std::io::Read;
 use std::io::Seek;
 use std::io::SeekFrom;
 use std::io::Write;
-use std::io::Read;
-use std::io;
 use std::os::windows::fs::FileExt;
-use crate::io::ErrorIndicators;
 
 pub const DATA_SIZE: usize = 128;
 const ID_ADDRESS_MARK: u8 = 0xFE; // ID Address Mark identifier byte
@@ -80,7 +80,7 @@ impl Sector {
         Self::crc(&ext_data)
     }
     /// Get sector data
-    /// 
+    ///
     /// Returns data[128] from sector
     pub fn get_data(&self) -> [u8; DATA_SIZE] {
         self.data
@@ -160,7 +160,8 @@ pub trait Disk {
         Self::check_ranges(track, 1)?;
         let data = [FORMAT_PATTERN; 128];
         let offset = Self::seek_offset(track, 1);
-        if self.get_disk()
+        if self
+            .get_disk()
             .seek(std::io::SeekFrom::Start(offset as u64))
             .is_err()
         {
@@ -196,7 +197,8 @@ pub trait Disk {
     fn seek_write_sector(&mut self, sector: Sector) -> Result<()> {
         Self::check_ranges(sector.track_address, sector.sector_address)?;
         let offset = Self::seek_offset(sector.track_address, sector.sector_address);
-        if self.get_disk()
+        if self
+            .get_disk()
             .seek(std::io::SeekFrom::Start(offset as u64))
             .is_err()
         {
@@ -208,12 +210,13 @@ pub trait Disk {
         }
     }
     /// Seek track
-    /// 
+    ///
     /// Moves to the beginning of track specified by track_number
     fn seek(&mut self, track_number: u8) -> Result<()> {
         Self::check_ranges(track_number, 1)?;
         let offset = Self::seek_offset(track_number, 1);
-        if self.get_disk()
+        if self
+            .get_disk()
             .seek(std::io::SeekFrom::Start(offset as u64))
             .is_err()
         {
@@ -227,13 +230,19 @@ pub trait Disk {
     fn write_sector_to_disk(&mut self, sector: Sector) -> std::io::Result<()> {
         let gap = [0u8; 28];
         // id_data array is used for CRC calculation
-        self.get_disk()
-            .write_all(&[sector.id, sector.track_address, 0, sector.sector_address, 0])?;
+        self.get_disk().write_all(&[
+            sector.id,
+            sector.track_address,
+            0,
+            sector.sector_address,
+            0,
+        ])?;
         self.get_disk().write_all(&sector.crc_id().to_be_bytes())?;
         self.get_disk().write_all(&gap)?;
         self.get_disk().write_all(&[sector.data_deleted_data])?;
         self.get_disk().write_all(&sector.data)?;
-        self.get_disk().write_all(&sector.crc_data().to_be_bytes())?;
+        self.get_disk()
+            .write_all(&sector.crc_data().to_be_bytes())?;
         self.get_disk().write_all(&gap)
     }
     /// Seak offset on the disk
@@ -284,7 +293,7 @@ pub trait Disk {
         Ok(sector)
     }
     /// Create a disk from raw image file
-    /// 
+    ///
     /// Creates a disk from disk image file that contains raw sector by sector copy of the disk
     fn raw2dsk(&mut self, input_file: String) -> io::Result<()> {
         match File::open(input_file) {
@@ -306,12 +315,12 @@ pub trait Disk {
                                     return Err(Error::last_os_error());
                                 }
                             }
-                            Err(_err) => {
-
-                            }
+                            Err(_err) => {}
                         };
                     }
-                    if completed { break }
+                    if completed {
+                        break;
+                    }
                 }
             }
             Err(err) => {
@@ -320,38 +329,40 @@ pub trait Disk {
         };
         Ok(())
     }
-
 }
 
 pub struct Utils;
 impl Utils {
-
-    const MODE:[&str;6] = ["500K FM", "300K FM", "250K FM", "500K MFM", "300K MFM", "250K MFM"];
+    const MODE: [&str; 6] = [
+        "500K FM", "300K FM", "250K FM", "500K MFM", "300K MFM", "250K MFM",
+    ];
 
     /// Transfor .imd file to RAW file
-    /// 
-    /// Transforms .imd file to RAW format. It is almost one to one copy of original work of 
+    ///
+    /// Transforms .imd file to RAW format. It is almost one to one copy of original work of
     /// Dave Dunfield as can be seen at https://bitsavers.trailing-edge.com/bits/Convergent/ngen/imd2raw/
     /// or also derivate published at https://github.com/RetroFloppy/imd2raw.
     /// No changes have been done to data structures or process flow so it can be a bit "out of standards"
     /// but it works so no need to touch it.
     pub fn imd2raw(input: String, output: String) -> io::Result<String> {
         let input_file = match File::open(&input) {
-            Ok(file) => {
-                file
-            }
-            Err(err) =>{
+            Ok(file) => file,
+            Err(err) => {
                 let inp = input.replace("\\", "/");
-                return Err(std::io::Error::new(io::ErrorKind::PermissionDenied, format!("{}, file: {inp}", err)));
+                return Err(std::io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    format!("{}, file: {inp}", err),
+                ));
             }
         };
         let mut output_file = match File::create(&output) {
-            Ok(file) => {
-                file
-            }
+            Ok(file) => file,
             Err(err) => {
                 let out = output.replace("\\", "/");
-                return Err(std::io::Error::new(io::ErrorKind::PermissionDenied, format!("{}, file: {out}", err)));
+                return Err(std::io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    format!("{}, file: {out}", err),
+                ));
             }
         };
         let mut secsize: u16;
@@ -362,13 +373,13 @@ impl Utils {
         // loop through initial comment
         loop {
             let c = Self::fgetc(&input_file)?;
-            if c == 0x1a { break }
+            if c == 0x1a {
+                break;
+            }
         }
         loop {
             let mut c = match Self::fgetc(&input_file) {
-                Ok(byte) => {
-                    byte
-                }
+                Ok(byte) => byte,
                 Err(err) => {
                     match err.kind() {
                         io::ErrorKind::UnexpectedEof => {
@@ -383,33 +394,45 @@ impl Utils {
             };
             let mode = c;
             if mode > 6 {
-                let error = io::Error::new(io::ErrorKind::Interrupted, format!("Stream out of sync at mode, got 0x{:02x}", mode));
+                let error = io::Error::new(
+                    io::ErrorKind::Interrupted,
+                    format!("Stream out of sync at mode, got 0x{:02x}", mode),
+                );
                 return Err(error);
             }
             let cyl = Self::fgetc(&input_file)?;
             if cyl > 80 {
-            let error = io::Error::new(io::ErrorKind::Interrupted, format!("Stream out of sync at cyl, got 0x{:02x}", cyl));
+                let error = io::Error::new(
+                    io::ErrorKind::Interrupted,
+                    format!("Stream out of sync at cyl, got 0x{:02x}", cyl),
+                );
                 return Err(error);
             }
             c = Self::fgetc(&input_file)?;
             let hd = c & 0x0f;
             let headflags = c & 0xf0;
             if hd > 1 {
-            let error = io::Error::new(io::ErrorKind::Interrupted, format!("Stream out of sync at hd, got 0x{:02x}", hd));
+                let error = io::Error::new(
+                    io::ErrorKind::Interrupted,
+                    format!("Stream out of sync at hd, got 0x{:02x}", hd),
+                );
                 return Err(error);
             }
             let seccnt = Self::fgetc(&input_file)?;
             c = Self::fgetc(&input_file)?;
             match c {
                 0 => secsize = 128,
-                1 => secsize = 256, 
+                1 => secsize = 256,
                 2 => secsize = 512,
                 3 => secsize = 1024,
                 4 => secsize = 2048,
                 5 => secsize = 4096,
                 6 => secsize = 8192,
                 _ => {
-                    let error = io::Error::new(io::ErrorKind::Interrupted, format!("Unknown sector size indicator {}", c));
+                    let error = io::Error::new(
+                        io::ErrorKind::Interrupted,
+                        format!("Unknown sector size indicator {}", c),
+                    );
                     return Err(error);
                 }
             }
@@ -417,7 +440,7 @@ impl Utils {
             if report.is_empty() {
                 report.push_str(format!("Input disk geometry: mode: {:?}, number of sectors: {seccnt}, sector size: {secsize}", Self::MODE[mode as usize]).as_str());
             }
-            let mut sectors: Vec<u8> = Vec::new();        
+            let mut sectors: Vec<u8> = Vec::new();
             // copy sector numbering/interleave map
             for _i in 0..seccnt {
                 c = Self::fgetc(&input_file)?;
@@ -436,7 +459,7 @@ impl Utils {
             }
             if (headflags & 0x40) == 0x40 {
                 // Pull out "optional" head map, discard
-                for _i in 0..seccnt{
+                for _i in 0..seccnt {
                     _ = Self::fgetc(&input_file);
                 }
             }
@@ -448,22 +471,26 @@ impl Utils {
                         secdisp[i as usize] = b'X';
                         let mut fill = 0xe5u8;
                         for j in 0..secsize {
-                            if c > 0 { 
+                            if c > 0 {
                                 fill = Self::fgetc(&input_file)?; // Grab whatever IMD wrote
                             }
                             secdata[sectormap[i as usize] as usize][j as usize] = fill;
                         }
                     }
-                    1 => { // normal data 'secsiz' bytes follow
+                    1 => {
+                        // normal data 'secsiz' bytes follow
                         secdisp[i as usize] = b'.';
                         for j in 0..secsize {
-                            secdata[sectormap[i as usize] as usize][j as usize] = Self::fgetc(&input_file)?;
+                            secdata[sectormap[i as usize] as usize][j as usize] =
+                                Self::fgetc(&input_file)?;
                         }
                     }
-                    3 => { // data with 'deleted data' address mark
-                        secdisp[i as usize] = b'd'; 
+                    3 => {
+                        // data with 'deleted data' address mark
+                        secdisp[i as usize] = b'd';
                         for j in 0..secsize {
-                            secdata[sectormap[i as usize] as usize][j as usize] = Self::fgetc(&input_file)?;
+                            secdata[sectormap[i as usize] as usize][j as usize] =
+                                Self::fgetc(&input_file)?;
                         }
                     }
                     //  2 | 4 | 6 | 8 => {
@@ -479,20 +506,19 @@ impl Utils {
             for i in 0..seccnt {
                 for j in 0..secsize {
                     let val = secdata[sectormap_sorted[i as usize] as usize][j as usize];
-                    output_file.write_all(&[val;1])?;
+                    output_file.write_all(&[val; 1])?;
                 }
             }
-            
         }
     }
     /// Read byte from file
-    /// 
+    ///
     /// Reads one byte from file
-    pub fn fgetc( mut file: &File) -> io::Result<u8> {
+    pub fn fgetc(mut file: &File) -> io::Result<u8> {
         let mut buf = [0u8; 1];
         match file.read_exact(&mut buf) {
             Ok(()) => Ok(buf[0]),
-            Err(err) => Err(err)
+            Err(err) => Err(err),
         }
     }
 }

@@ -1,13 +1,13 @@
 //! Limited async mode Intel 8251A serial interface
 //!
 //! It emulates async mode of Intel 8251A serial interface
+use crate::io::ErrorIndicators;
 use crate::io::IoPort;
 use crate::io::serial::Serial;
 use crate::io::serial::{Error, ErrorKind};
+use crate::memory::{MemCell, dma::Dma};
 use serialport::{DataBits, Parity, SerialPortInfo};
 use std::collections::VecDeque;
-use crate::memory::{MemCell, dma::Dma};
-use crate::io::ErrorIndicators;
 
 pub struct Async8251 {
     data: Data,
@@ -526,7 +526,12 @@ impl Async8251 {
     }
 }
 impl IoPort for Async8251 {
-    fn write_to_address(&mut self, _memory: &mut [MemCell], address: u8, data: u8) -> Result<Option<Dma>, ErrorIndicators> {
+    fn write_to_address(
+        &mut self,
+        _memory: &mut [MemCell],
+        address: u8,
+        data: u8,
+    ) -> Result<Option<Dma>, ErrorIndicators> {
         if let Some(base_address) = self.base_address {
             if address == base_address {
                 self.write_tx_data(data);
@@ -538,7 +543,12 @@ impl IoPort for Async8251 {
         }
         Ok(None)
     }
-    fn write_to_memory_address(&mut self, _memory: &mut [MemCell], address: u16, data: u8) -> Result<Option<Dma>, ErrorIndicators> {
+    fn write_to_memory_address(
+        &mut self,
+        _memory: &mut [MemCell],
+        address: u16,
+        data: u8,
+    ) -> Result<Option<Dma>, ErrorIndicators> {
         if let Some(base_address) = self.memory_base_address {
             if address == base_address {
                 self.write_tx_data(data);

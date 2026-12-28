@@ -1,9 +1,9 @@
 use std::collections::VecDeque;
-use std::{fs::File};
+use std::fs::File;
 use std::io::{Read, Write};
 
-use crate::io::IoPort;
 use crate::io::ErrorIndicators;
+use crate::io::IoPort;
 
 const FILENAME_DATA_RDR: &str = "data/data.rdr";
 const RDR_BUFFER_LENGTH: usize = 128;
@@ -12,12 +12,12 @@ const NAME: &str = "RDR/PUN User Defined Device";
 const EOF: u8 = 26;
 
 /// User defined device for plm RDR and PUN mapping in CP/M 2.2.
-/// 
-/// 
+///
+///
 pub struct RdrPun {
     base_address: Option<u8>,
     memory_base_address: Option<u16>,
-    port_offsets: [u8; 1], // base_address that is used to read data from RDR or write data to PUN    
+    port_offsets: [u8; 1], // base_address that is used to read data from RDR or write data to PUN
     name: Option<String>,
     reader_data_filename: Option<String>,
     reader_data_file: Option<File>,
@@ -32,7 +32,7 @@ impl Default for RdrPun {
             base_address: None,
             memory_base_address: None,
             port_offsets: [0],
-            name:  Some(NAME.to_string()),
+            name: Some(NAME.to_string()),
             reader_data_filename: Some(FILENAME_DATA_RDR.to_string()),
             reader_data_file: None,
             reader_data_buffer: VecDeque::new(),
@@ -51,12 +51,8 @@ impl RdrPun {
     }
     pub fn get_name(&self) -> String {
         match &self.name {
-            Some(name) => {
-                name.to_string()
-            },
-            None => {
-                "No name specified".to_string()
-            }
+            Some(name) => name.to_string(),
+            None => "No name specified".to_string(),
         }
     }
     pub fn set_name(&mut self, name: &str) {
@@ -86,7 +82,7 @@ impl RdrPun {
         file
     }
     /// Read next byte from RDR file
-    /// 
+    ///
     /// Reads next byte from file defined for RDR (default is data/data.rdr).
     /// It returns either byte or EOF in case the end of file is reached or error occures.
     fn read_next_byte(&mut self) -> u8 {
@@ -94,12 +90,8 @@ impl RdrPun {
         if self.reader_data_file.is_none() {
             // file is not open try to open it
             let filename = match &self.reader_data_filename {
-                Some(filename) => {
-                    filename
-                }
-                None => {
-                    FILENAME_DATA_RDR
-                }
+                Some(filename) => filename,
+                None => FILENAME_DATA_RDR,
             };
             match Self::open_rdr_pun_file(filename, true) {
                 Ok(file) => {
@@ -133,9 +125,7 @@ impl RdrPun {
             };
         }
         match self.reader_data_buffer.pop_front() {
-            Some(data) => {
-                data
-            }
+            Some(data) => data,
             _ => {
                 self.reader_data_file = None;
                 EOF
@@ -143,28 +133,28 @@ impl RdrPun {
         }
     }
     /// Writes byte to PUN file
-    /// 
+    ///
     /// Writes byte to PUN file (default is data/data.pun). If EOF is received, the file is closed
     /// and name is appended by the timestamp so that it is not overwritten.
     fn write_byte(&mut self, data: u8) {
         if self.puncher_data_file.is_none() {
-                // File doesn't exists let open the new one
-                let now = jiff::ZonedDateTime::now().in_tz("UTC").unwrap();
-                let custom_datetime_format = now.strftime("%Y%m%d_%H%M%S");
+            // File doesn't exists let open the new one
+            let now = jiff::ZonedDateTime::now().in_tz("UTC").unwrap();
+            let custom_datetime_format = now.strftime("%Y%m%d_%H%M%S");
 
-                let mut new_name = FILENAME_DATA_PUN.to_string();
-                new_name.push('.');
-                new_name.push_str(custom_datetime_format.to_string().as_str());
+            let mut new_name = FILENAME_DATA_PUN.to_string();
+            new_name.push('.');
+            new_name.push_str(custom_datetime_format.to_string().as_str());
 
-                match File::create(new_name) {
-                    Ok(f) => {
-                        self.puncher_data_file = Some(f);
-                    }
-                    Err(_) => {
-                        // At this point we cannot do anything so we just quit
-                        return;
-                    }
-                };
+            match File::create(new_name) {
+                Ok(f) => {
+                    self.puncher_data_file = Some(f);
+                }
+                Err(_) => {
+                    // At this point we cannot do anything so we just quit
+                    return;
+                }
+            };
         };
         // At this point we should have a file that is open for writing
         // Let's check for EOF
@@ -178,7 +168,6 @@ impl RdrPun {
         }
         _ = self.puncher_data_file.as_mut().unwrap().write(&[data]);
     }
-
 }
 
 impl IoPort for RdrPun {
@@ -193,23 +182,19 @@ impl IoPort for RdrPun {
     }
     fn get_io_port_info(&self) -> String {
         let base_address: String = match (self.get_base_address(), self.get_memory_base_address()) {
-            (Some(address), None) => {
-                format!("0x{:02X}", address).to_string()
-            }
-            (None, Some(address)) => {
-                format!("M0x{:04X}", address).to_string()
-            }
-            _ => {
-                "Not defined".to_string()
-            }
+            (Some(address), None) => format!("0x{:02X}", address).to_string(),
+            (None, Some(address)) => format!("M0x{:04X}", address).to_string(),
+            _ => "Not defined".to_string(),
         };
         format!(
-            "RDR/PUN User defined device: base address[{base_address}], name[{}]", self.get_name()
-        ).to_string()
+            "RDR/PUN User defined device: base address[{base_address}], name[{}]",
+            self.get_name()
+        )
+        .to_string()
     }
 
     /// Read from IO address
-    /// 
+    ///
     /// Reads one byte from base address
     fn read_from_address(&mut self, address: u8) -> Option<u8> {
         if address != self.base_address.unwrap() {
@@ -223,37 +208,47 @@ impl IoPort for RdrPun {
         }
         Some(self.read_next_byte())
     }
-    fn write_to_address(&mut self, _memory: &mut [crate::memory::MemCell], address: u8, data: u8) -> Result<Option<crate::memory::dma::Dma>, ErrorIndicators> {
+    fn write_to_address(
+        &mut self,
+        _memory: &mut [crate::memory::MemCell],
+        address: u8,
+        data: u8,
+    ) -> Result<Option<crate::memory::dma::Dma>, ErrorIndicators> {
         if address != self.base_address.unwrap() {
             return Ok(None);
         };
         self.write_byte(data);
         Ok(None)
     }
-    fn write_to_memory_address(&mut self, _memory: &mut [crate::memory::MemCell], address: u16, data: u8) -> Result<Option<crate::memory::dma::Dma>, ErrorIndicators> {
+    fn write_to_memory_address(
+        &mut self,
+        _memory: &mut [crate::memory::MemCell],
+        address: u16,
+        data: u8,
+    ) -> Result<Option<crate::memory::dma::Dma>, ErrorIndicators> {
         if address != self.memory_base_address.unwrap() {
             return Ok(None);
         }
         self.write_byte(data);
-        Ok(None)        
+        Ok(None)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use std::{fs, io::Write};
-    use ihex::Record;
     use crate::cpu::CpuUi;
-    use crate::io::{rdr_pun::{EOF, FILENAME_DATA_RDR, RdrPun}};
     use crate::cpu::i8080::{self};
     use crate::disassembler::i8080_opcode_consts::*;
+    use crate::io::rdr_pun::{EOF, FILENAME_DATA_RDR, RdrPun};
     use glob::glob;
+    use ihex::Record;
+    use std::{fs, io::Write};
 
     const BASE: u8 = 0xF0;
     const MEMORY_BASE: u16 = 0x1000;
 
     /// Initialize test file
-    /// 
+    ///
     /// Initialises a test file in INTELHEX format
     fn init_rdr() {
         const DATA_SIZE: usize = 128;
@@ -262,10 +257,13 @@ mod tests {
         let mut data = [0u8; DATA_SIZE];
         for i in 0..DATA_SIZE {
             data[i] = i as u8;
-        };
+        }
         let records = &[
-            Record::Data { offset: 0x0000, value: data.to_vec() },
-            Record::EndOfFile
+            Record::Data {
+                offset: 0x0000,
+                value: data.to_vec(),
+            },
+            Record::EndOfFile,
         ];
         if let Ok(file_content) = ihex::create_object_file_representation(records) {
             _ = file.write_all(file_content.as_bytes());
@@ -290,7 +288,7 @@ mod tests {
         }
         assert_eq!(*data.get(0).unwrap(), ':' as u8);
         assert_eq!(data.len(), 280);
-        // Assert the end of the first record in INTELHEX file 
+        // Assert the end of the first record in INTELHEX file
         assert_eq!(*data.get(263).unwrap(), '7' as u8);
         assert_eq!(*data.get(264).unwrap(), 'F' as u8);
         assert_eq!(*data.get(265).unwrap(), 'C' as u8);
@@ -312,15 +310,23 @@ mod tests {
         let program_address = 0x100;
         let data_address = 0x1000u16;
         let io_address = BASE;
-        // let read data 
+        // let read data
         let program: &[u8] = &[
-            LXI_H, (data_address & 0xff) as u8, ((data_address & 0xff00) >> 8) as u8,  
-            IN, io_address,
-            CPI, EOF,
-            JZ, 0x0F, 0x01,
+            LXI_H,
+            (data_address & 0xff) as u8,
+            ((data_address & 0xff00) >> 8) as u8,
+            IN,
+            io_address,
+            CPI,
+            EOF,
+            JZ,
+            0x0F,
+            0x01,
             MOV_M_A,
             INX_H,
-            JMP, 0x03, 0x01,
+            JMP,
+            0x03,
+            0x01,
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -362,18 +368,27 @@ mod tests {
         let program_address = 0x100;
         let data_address = 0x2000u16;
         let io_address = MEMORY_BASE;
-        // let read data 
+        // let read data
         let program: &[u8] = &[
-            LXI_D, (data_address & 0xff) as u8, ((data_address & 0xff00) >> 8) as u8, 
-            LXI_H, (io_address & 0xff) as u8, ((io_address & 0xff00) >> 8) as u8, 
+            LXI_D,
+            (data_address & 0xff) as u8,
+            ((data_address & 0xff00) >> 8) as u8,
+            LXI_H,
+            (io_address & 0xff) as u8,
+            ((io_address & 0xff00) >> 8) as u8,
             MOV_A_M,
-            CPI, EOF,
-            JZ, 0x13, 0x01,
+            CPI,
+            EOF,
+            JZ,
+            0x13,
+            0x01,
             XCHG,
             MOV_M_A,
             XCHG,
             INX_D,
-            JMP, 0x06, 0x01,
+            JMP,
+            0x06,
+            0x01,
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -405,7 +420,7 @@ mod tests {
     #[test]
     fn test_write() {
         let mut pun = RdrPun::new();
-        for data in 0x20 .. 0x7f {
+        for data in 0x20..0x7f {
             pun.write_byte(data);
         }
         pun.write_byte(EOF);
@@ -420,12 +435,10 @@ mod tests {
     }
     #[test]
     fn write_pun_io_mapped() {
-
         let paths = glob("data/data.pun.*").expect("Failed to read glob pattern");
         for path in paths {
             let name = path.unwrap();
             _ = fs::remove_file(name);
-
         }
         // Let's read from cpu
         let mut cpu = i8080::Cpu::new();
@@ -437,16 +450,23 @@ mod tests {
         cpu.set_debug_flag(false);
         let program_address = 0x100;
         let io_address = BASE;
-        // let read data 
+        // let read data
         let program: &[u8] = &[
-            MVI_A, ' ' as u8,  
-        // loop:    
-            OUT, io_address,
+            MVI_A,
+            ' ' as u8,
+            // loop:
+            OUT,
+            io_address,
             INR_A,
-            CPI, '~' as u8 + 1, // Just after the last printable character '~'
-            JNZ, 0x02, 0x01, // Jump to loop
-            MVI_A, EOF, // Send EOF
-            OUT, io_address,
+            CPI,
+            '~' as u8 + 1, // Just after the last printable character '~'
+            JNZ,
+            0x02,
+            0x01, // Jump to loop
+            MVI_A,
+            EOF, // Send EOF
+            OUT,
+            io_address,
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -479,15 +499,22 @@ mod tests {
         cpu.set_debug_flag(false);
         let program_address = 0x100;
         let io_address = MEMORY_BASE;
-        // let read data 
+        // let read data
         let program: &[u8] = &[
-            LXI_H, (io_address & 0xff) as u8, ((io_address & 0xff00) >> 8) as u8,
-            MVI_A, ' ' as u8,  
+            LXI_H,
+            (io_address & 0xff) as u8,
+            ((io_address & 0xff00) >> 8) as u8,
+            MVI_A,
+            ' ' as u8,
             MOV_M_A,
             INR_A,
-            CPI, '~' as u8 + 1, // Just after the last printable character '~'
-            JNZ, 0x05, 0x01,
-            MVI_A, EOF, // Send EOF
+            CPI,
+            '~' as u8 + 1, // Just after the last printable character '~'
+            JNZ,
+            0x05,
+            0x01,
+            MVI_A,
+            EOF, // Send EOF
             MOV_M_A,
             HLT,
         ];

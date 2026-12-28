@@ -60,7 +60,9 @@ impl Dev {
                                 }
                             }
                             None => {
-                                return Err("ERROR - Io memory is not supported by this CPU".to_string());
+                                return Err(
+                                    "ERROR - Io memory is not supported by this CPU".to_string()
+                                );
                             }
                         },
                         IoAddress::Mem(address) => {
@@ -83,7 +85,10 @@ impl Dev {
                     }
                 }
                 _ => {
-                    app.messages.push("ERROR - Invalid number of parameters. Usage: \'dev\' or \'dev <address>\'".to_string());
+                    app.messages.push(
+                        "ERROR - Invalid number of parameters. Usage: \'dev\' or \'dev <address>\'"
+                            .to_string(),
+                    );
                 }
             }
         }

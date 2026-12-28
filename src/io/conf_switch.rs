@@ -3,18 +3,18 @@ use std::collections::HashMap;
 use crate::io::IoPort;
 
 pub struct ConfSwitch {
-        name: Option<String>,
-        base_address: Option<u8>,
-        memory_base_address: Option<u16>,
-        port_offsets: [u8; 1],
-        value: u8,
-        intervals: HashMap<u16, u8>,
-        counter: u16,
-        max_key: u16,
+    name: Option<String>,
+    base_address: Option<u8>,
+    memory_base_address: Option<u16>,
+    port_offsets: [u8; 1],
+    value: u8,
+    intervals: HashMap<u16, u8>,
+    counter: u16,
+    max_key: u16,
 }
 
 impl ConfSwitch {
-    pub fn new(init_value: u8, intervals: HashMap<u16,u8>) -> Self {
+    pub fn new(init_value: u8, intervals: HashMap<u16, u8>) -> Self {
         let max_key = intervals.keys().max().copied().unwrap_or(0);
         Self {
             name: None,
@@ -29,12 +29,8 @@ impl ConfSwitch {
     }
     pub fn get_name(&self) -> String {
         match &self.name {
-            Some(name) => {
-                name.to_string()
-            },
-            None => {
-                "No name specified".to_string()
-            }
+            Some(name) => name.to_string(),
+            None => "No name specified".to_string(),
         }
     }
     pub fn set_name(&mut self, name: &str) {
@@ -60,27 +56,24 @@ impl IoPort for ConfSwitch {
     }
     fn get_io_port_info(&self) -> String {
         let base_address: String = match (self.get_base_address(), self.get_memory_base_address()) {
-            (Some(address), None) => {
-                format!("0x{:02X}", address).to_string()
-            }
-            (None, Some(address)) => {
-                format!("M0x{:04X}", address).to_string()
-            }
-            _ => { 
-                "Not defined".to_string()
-         }
+            (Some(address), None) => format!("0x{:02X}", address).to_string(),
+            (None, Some(address)) => format!("M0x{:04X}", address).to_string(),
+            _ => "Not defined".to_string(),
         };
         let data = format!("Intervals: {:?}", self.intervals);
         format!(
-            "Configuration switch: base address[{base_address}], data[{data}], name[{}]", self.get_name()).to_string()
+            "Configuration switch: base address[{base_address}], data[{data}], name[{}]",
+            self.get_name()
+        )
+        .to_string()
     }
     fn read_from_address(&mut self, _address: u8) -> Option<u8> {
         let mut res = self.value;
         // If last key is bigger than max key, we should not update value anymore, but return the last value
         if self.counter > self.max_key {
-            return Some(res)   ;
+            return Some(res);
         }
-        if let Some(value) =  self.intervals.get(&self.counter) {
+        if let Some(value) = self.intervals.get(&self.counter) {
             self.value = *value;
             res = *value;
         };
@@ -91,32 +84,41 @@ impl IoPort for ConfSwitch {
         let mut res = self.value;
         // If last key is bigger than max key, we should not update value anymore, but return the last value
         if self.counter > self.max_key {
-            return Some(res)   ;
+            return Some(res);
         }
-        if let Some(value) =  self.intervals.get(&self.counter) {
+        if let Some(value) = self.intervals.get(&self.counter) {
             self.value = *value;
             res = *value;
         };
         self.counter = self.counter.wrapping_add(1);
         Some(res)
     }
-    fn write_to_address(&mut self, _memory: &mut [crate::memory::MemCell], _address: u8, _data: u8) -> Result<Option<crate::memory::dma::Dma>, super::ErrorIndicators> {
+    fn write_to_address(
+        &mut self,
+        _memory: &mut [crate::memory::MemCell],
+        _address: u8,
+        _data: u8,
+    ) -> Result<Option<crate::memory::dma::Dma>, super::ErrorIndicators> {
         Ok(None)
     }
-    fn write_to_memory_address(&mut self, _memory: &mut [crate::memory::MemCell], _address: u16, _data: u8) -> Result<Option<crate::memory::dma::Dma>, super::ErrorIndicators> {
+    fn write_to_memory_address(
+        &mut self,
+        _memory: &mut [crate::memory::MemCell],
+        _address: u16,
+        _data: u8,
+    ) -> Result<Option<crate::memory::dma::Dma>, super::ErrorIndicators> {
         Ok(None)
     }
 }
 
-
 #[cfg(test)]
 mod tests {
-use std::collections::HashMap;
+    use std::collections::HashMap;
 
-use crate::io::{conf_switch::ConfSwitch, memory::IoMemory};
-use crate::memory::MemCell;
-use crate::cpu::{CpuUi, i8080};
-use crate::disassembler::i8080_opcode_consts::*;
+    use crate::cpu::{CpuUi, i8080};
+    use crate::disassembler::i8080_opcode_consts::*;
+    use crate::io::{conf_switch::ConfSwitch, memory::IoMemory};
+    use crate::memory::MemCell;
 
     const BASE: u8 = 0xF0;
     const MEMORY_BASE: u16 = 0x1000;
@@ -199,17 +201,9 @@ use crate::disassembler::i8080_opcode_consts::*;
         assert_eq!(Ok(()), res);
         cpu.set_debug_flag(false);
         let program_address = 0x100;
-        // let read data 
+        // let read data
         let program: &[u8] = &[
-            MVI_A, 0xff,            
-            OUT, BASE,
-            IN, BASE,
-            IN, BASE,
-            IN, BASE,
-            IN, BASE,
-            IN, BASE,
-            IN, BASE,
-            HLT,
+            MVI_A, 0xff, OUT, BASE, IN, BASE, IN, BASE, IN, BASE, IN, BASE, IN, BASE, IN, BASE, HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
         let _ = cpu.set_pc(program_address);
@@ -243,16 +237,31 @@ use crate::disassembler::i8080_opcode_consts::*;
         assert_eq!(Ok(()), res);
         cpu.set_debug_flag(false);
         let program_address = 0x100;
-        // let read data 
+        // let read data
         let program: &[u8] = &[
-            MVI_A, 0xff,            
-            STA, (MEMORY_BASE & 0xff) as u8, ((MEMORY_BASE & 0xff00) >> 8) as u8,
-            LDA, (MEMORY_BASE & 0xff) as u8, ((MEMORY_BASE & 0xff00) >> 8) as u8,
-            LDA, (MEMORY_BASE & 0xff) as u8, ((MEMORY_BASE & 0xff00) >> 8) as u8,
-            LDA, (MEMORY_BASE & 0xff) as u8, ((MEMORY_BASE & 0xff00) >> 8) as u8,
-            LDA, (MEMORY_BASE & 0xff) as u8, ((MEMORY_BASE & 0xff00) >> 8) as u8,
-            LDA, (MEMORY_BASE & 0xff) as u8, ((MEMORY_BASE & 0xff00) >> 8) as u8,
-            LDA, (MEMORY_BASE & 0xff) as u8, ((MEMORY_BASE & 0xff00) >> 8) as u8,
+            MVI_A,
+            0xff,
+            STA,
+            (MEMORY_BASE & 0xff) as u8,
+            ((MEMORY_BASE & 0xff00) >> 8) as u8,
+            LDA,
+            (MEMORY_BASE & 0xff) as u8,
+            ((MEMORY_BASE & 0xff00) >> 8) as u8,
+            LDA,
+            (MEMORY_BASE & 0xff) as u8,
+            ((MEMORY_BASE & 0xff00) >> 8) as u8,
+            LDA,
+            (MEMORY_BASE & 0xff) as u8,
+            ((MEMORY_BASE & 0xff00) >> 8) as u8,
+            LDA,
+            (MEMORY_BASE & 0xff) as u8,
+            ((MEMORY_BASE & 0xff00) >> 8) as u8,
+            LDA,
+            (MEMORY_BASE & 0xff) as u8,
+            ((MEMORY_BASE & 0xff00) >> 8) as u8,
+            LDA,
+            (MEMORY_BASE & 0xff) as u8,
+            ((MEMORY_BASE & 0xff00) >> 8) as u8,
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -274,5 +283,4 @@ use crate::disassembler::i8080_opcode_consts::*;
         assert_eq!(value, 0);
         assert_eq!(cpu.a, 0xff);
     }
-
 }

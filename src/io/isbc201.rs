@@ -1,18 +1,18 @@
-//! Floppy disk controller 
-//! 
+//! Floppy disk controller
+//!
 //! This crate provides the functionality of iSBC202 controller for
-//! 4 floppy disks with the capacity of 250 KB 
+//! 4 floppy disks with the capacity of 250 KB
 //! This is compatible with the examples of original BIOS of MDS800 system
 //! so no big changes are necessary in the bios itself
-use crate::disk::{DataDeletedData, Sector, sssd8fd::Floppy};
-use crate::memory::{self, MemCell};
-use crate::io::{IoPort, ErrorIndicators};
+use crate::disk::Disk;
 use crate::disk::Result;
+use crate::disk::{DataDeletedData, Sector, sssd8fd::Floppy};
+use crate::io::{ErrorIndicators, IoPort};
 use crate::memory::dma::DmaRequest;
+use crate::memory::{self, MemCell};
 use memory::dma::Dma;
 use std::cell::RefCell;
 use std::rc::Rc;
-use crate::disk::Disk;
 
 const NUMBER_OF_DISKS: usize = 2;
 const BASE: u8 = 0x78;
@@ -35,8 +35,8 @@ enum UnitRedy {
 }
 
 struct DisketteInstruction {
-    _value: u8, // binary value of Diskette Instruction
-    unit_select: u8, // bits 4,5 
+    _value: u8,            // binary value of Diskette Instruction
+    unit_select: u8,       // bits 4,5
     _data_word_length: u8, // 0 - if used in 8 - bit systems, 1 - if used in 16 bit systems
     opcode: u8, // 0b000 - no operation, 0b001 - seek, 0b010 - format trackk, 0b011 - recalibrate, 0b100 - read data, 0b101 - Verify CRC, 0b110 - write data, 0b111 - write 'deleted' data
 }
@@ -49,7 +49,7 @@ impl DisketteInstruction {
             _data_word_length: (value & 0b1000) >> 3,
             opcode: value & 0b0111,
         }
-    } 
+    }
     pub fn _get_value(&self) -> u8 {
         self._value
     }
@@ -58,8 +58,8 @@ impl DisketteInstruction {
     }
     pub fn get_unit_select(&self) -> u8 {
         match self.unit_select {
-            0 => { 0 }
-            _ => { 1 }
+            0 => 0,
+            _ => 1,
         }
     }
 }
@@ -71,12 +71,12 @@ struct _ChannelWord {
     // lock_override is not implemented in 8 bit CP/M
     lock_override: bool, // bit (7).  1 - "wait" bit is not set, this prevents IOPB being overwritten by the controller
     random_format_sequence: bool, // bit (6). 0 - sector addresses are assigned in sequential order, 1 - sectr addresses are assigned randomly based on pattern listed in 52 byte memory buffer.
-    interrupt_control: u8, // bits (4 and 5). Enable or disable Diskette Channel interrupts 
+    interrupt_control: u8,        // bits (4 and 5). Enable or disable Diskette Channel interrupts
     data_word_length: bool,       // bit (3). 0 - for 8 bit systems, 1 - for 16 bit systems
     // Following field are not implemented in 8 bit CP/M
     successor_bit: bool, // bit (2). will be reset (logical 0) if the current IOPB is the last (or only) IOPB to be executed.
     branch_on_wait: bool, // bit (1). It is interconnected with wait bit. check documentation (9800349B.pdf) for more details
-    wait: bool, // bit (0). 
+    wait: bool,           // bit (0).
 }
 impl _ChannelWord {
     pub fn _new(value: u8) -> Self {
@@ -88,7 +88,7 @@ impl _ChannelWord {
             data_word_length: value & 0b0000_1000 != 0,
             successor_bit: value & 0b0000_0100 != 0, // Not implemented in 8 bit CP/M
             branch_on_wait: value & 0b0000_0010 != 0, // Not implemented in 8 bit CP/M
-            wait: value & 0b0000_0001 != 0, // Not implemented in 8 bit CP/M
+            wait: value & 0b0000_0001 != 0,          // Not implemented in 8 bit CP/M
         }
     }
     pub fn _get_value(&self) -> u8 {
@@ -98,9 +98,9 @@ impl _ChannelWord {
 
 /// Drives status
 enum Dstat {
-    Drive0Ready = 0b0000_0001, // Drive 0 ready
-    Drive1Ready = 0b0000_0010, // Drive 1 ready
-    InterruptPending = 0b0000_0100, // Interrupt flip-flop status
+    Drive0Ready = 0b0000_0001,       // Drive 0 ready
+    Drive1Ready = 0b0000_0010,       // Drive 1 ready
+    InterruptPending = 0b0000_0100,  // Interrupt flip-flop status
     ControllerPresent = 0b0000_1000, // Controller presence indicator
 }
 pub struct Isbc201 {
@@ -114,8 +114,8 @@ pub struct Isbc201 {
     rtype: u8,
     rtype_address: u8,
     rtype_memory_address: u16,
-    rbyte_00: u8,  // Returned if rtype = 0b0000_0000
-    rbyte_10: u8,  // Returned if rtype = 0b0000_0010
+    rbyte_00: u8, // Returned if rtype = 0b0000_0000
+    rbyte_10: u8, // Returned if rtype = 0b0000_0010
     rbyte_address: u8,
     rbyte_memory_address: u16,
     reset_address: u8,
@@ -220,7 +220,7 @@ impl Isbc201 {
     fn get_iopb(&mut self, memory: &mut [MemCell]) -> Iopb {
         let address = self.iopb_address as usize;
         Iopb {
-            channel_word:  Self::get_memory_cell_data(memory[address]),
+            channel_word: Self::get_memory_cell_data(memory[address]),
             diskette_instruction: Self::get_memory_cell_data(memory[address + 1]),
             number_of_records: Self::get_memory_cell_data(memory[address + 2]),
             track_address: Self::get_memory_cell_data(memory[address + 3]),
@@ -231,7 +231,7 @@ impl Isbc201 {
         }
     }
     /// Get interrupt pending flag
-    /// 
+    ///
     /// Gets a status of interrupt pending flag
     fn _is_interrupt_pending(&self) -> bool {
         self.dstat & Dstat::InterruptPending as u8 != 0
@@ -244,18 +244,18 @@ impl Isbc201 {
         self.dstat = Dstat::ControllerPresent as u8;
     }
     /// Assign floppy disk
-    /// 
+    ///
     /// Assignes floppy disk to bay 1, 2, 3 or 4
     pub fn set_floppy(&mut self, floppy: Floppy, number: u8) -> Result<()> {
         if number <= NUMBER_OF_DISKS as u8 {
             let file_name = floppy.get_name();
             for disk in self.floppies.iter_mut() {
                 if disk.is_none() {
-                    break
+                    break;
                 }
                 let floppy_name = disk.as_mut().unwrap().get_name();
                 if floppy_name == file_name {
-                    return Err(ErrorIndicators::AddressError)
+                    return Err(ErrorIndicators::AddressError);
                 }
             }
             self.floppies[number as usize] = Some(floppy);
@@ -263,50 +263,50 @@ impl Isbc201 {
             match number {
                 0 => {
                     self.dstat |= Dstat::Drive0Ready as u8;
-                    self.rbyte_10 |= UnitRedy::Unit0 as u8; 
-                },
+                    self.rbyte_10 |= UnitRedy::Unit0 as u8;
+                }
                 1 => {
                     self.dstat |= Dstat::Drive1Ready as u8;
-                    self.rbyte_10 |= UnitRedy::Unit1 as u8; 
-                },
+                    self.rbyte_10 |= UnitRedy::Unit1 as u8;
+                }
                 _ => {}
             }
         }
         Ok(())
     }
     /// Remove floppy drive
-    /// 
+    ///
     /// Removes floppy drive[number] from the controller
     pub fn remove_floppy(&mut self, number: u8) {
-            self.rtype = 0b000_0010;
-            match number {
-                0 => {
-                    self.floppies[0] = None;
-                    self.dstat &= !(Dstat::Drive0Ready as u8);
-                    self.rbyte_10 &= !(UnitRedy::Unit0 as u8); 
-                },
-                1 => {
-                    self.floppies[1] = None;
-                    self.dstat &= !(Dstat::Drive1Ready as u8);
-                    self.rbyte_10 &= !(UnitRedy::Unit1 as u8); 
-                },
-                _ => {}
+        self.rtype = 0b000_0010;
+        match number {
+            0 => {
+                self.floppies[0] = None;
+                self.dstat &= !(Dstat::Drive0Ready as u8);
+                self.rbyte_10 &= !(UnitRedy::Unit0 as u8);
             }
+            1 => {
+                self.floppies[1] = None;
+                self.dstat &= !(Dstat::Drive1Ready as u8);
+                self.rbyte_10 &= !(UnitRedy::Unit1 as u8);
+            }
+            _ => {}
+        }
     }
     /// Set active floppy
-    /// 
+    ///
     /// Sets active floppy drive 0 or 1
     pub fn set_active_floppy(&mut self, number: u8) {
         self.active_floppy = number;
     }
     /// Set interrupt
-    /// 
+    ///
     /// Sets pending interrupt flag
     fn set_interrupt_pending(&mut self) {
         self.dstat |= Dstat::InterruptPending as u8;
     }
     /// Reset interrupt
-    /// 
+    ///
     /// Resets pending interrupt flag
     fn reset_interrupt_pending(&mut self) {
         self.dstat &= !(Dstat::InterruptPending as u8);
@@ -314,7 +314,7 @@ impl Isbc201 {
     /// Process I/O parameter block
     ///
     /// Processes I/O parameter block. Reference to mutable CPU memory is also a parameter as it is needed for DMA access from fdc.
-    /// It cannot be simply borrowed muttably as it is already borrowed muttably during processing of the instruction itself so we rather pass the mutable reference 
+    /// It cannot be simply borrowed muttably as it is already borrowed muttably during processing of the instruction itself so we rather pass the mutable reference
     /// to memory array to make it available if needed for example to read IOPB or write sector data back to memory.
     fn process_iopb(&mut self, iopb: &Iopb) -> Result<Option<Dma>> {
         let _channel_word = iopb.channel_word;
@@ -332,9 +332,7 @@ impl Isbc201 {
                     Some(floppy) => {
                         floppy.seek(track)?;
                     }
-                    None => {
-                        return Err(ErrorIndicators::SeekError)
-                    }
+                    None => return Err(ErrorIndicators::SeekError),
                 }
                 return Ok(None);
             }
@@ -347,9 +345,7 @@ impl Isbc201 {
                         }
                         floppy.format_track(track)?;
                     }
-                    None => {
-                        return Err(ErrorIndicators::SeekError)
-                    }
+                    None => return Err(ErrorIndicators::SeekError),
                 }
                 return Ok(None);
             }
@@ -358,15 +354,14 @@ impl Isbc201 {
                     Some(floppy) => {
                         floppy.seek(0)?;
                     }
-                    None => {
-                        return Err(ErrorIndicators::SeekError)
-                    }
+                    None => return Err(ErrorIndicators::SeekError),
                 }
                 return Ok(None);
             }
             opcode if opcode == Opcode::ReadData as u8 => {
                 let data = self.read_data(iopb)?;
-                let address: u16 = (iopb.buffer_address_high as u16) << 8 | iopb.buffer_address_low as u16;
+                let address: u16 =
+                    (iopb.buffer_address_high as u16) << 8 | iopb.buffer_address_low as u16;
                 let dma = DmaRequest::new(address, data);
                 return Ok(Some(Dma::new(dma)));
             }
@@ -386,7 +381,7 @@ impl Isbc201 {
         Ok(None)
     }
     /// Read data from floppy disk
-    /// 
+    ///
     /// Reads data from floppy disk based on IOPB.
     fn read_data(&mut self, iopb: &Iopb) -> Result<Vec<u8>> {
         let discette_instruction = DisketteInstruction::new(iopb.diskette_instruction);
@@ -402,16 +397,14 @@ impl Isbc201 {
                     result_data.append(&mut data.to_vec());
                     sector_num += 1;
                     sectors_to_read -= 1;
-                };
+                }
                 Ok(result_data)
             }
-            None => {
-                Err(ErrorIndicators::NotReady)
-            }
+            None => Err(ErrorIndicators::NotReady),
         }
     }
     /// Write data to floppy disk
-    /// 
+    ///
     /// Write data to floppy disk based on IOPB.
     fn write_data(&mut self, iopb: &Iopb, data_deleted_data: DataDeletedData) -> Result<()> {
         let discette_instruction = DisketteInstruction::new(iopb.diskette_instruction);
@@ -432,44 +425,38 @@ impl Isbc201 {
                             // Get sector data from memory
                             let mut i: u8 = 0;
                             while i != 128 {
-                                sector_data[i as usize] = Self::get_memory_cell_data(memory[buffer_address as usize]);
+                                sector_data[i as usize] =
+                                    Self::get_memory_cell_data(memory[buffer_address as usize]);
                                 buffer_address = buffer_address.wrapping_add(1);
-                                i += 1;                                
+                                i += 1;
                             }
-                            let mut sector = Sector::new(iopb.track_address, sector_num, &sector_data);
+                            let mut sector =
+                                Sector::new(iopb.track_address, sector_num, &sector_data);
                             sector.set_data_deleted_data(data_deleted_data.clone());
                             floppy.seek_write_sector(sector)?;
                             sector_num += 1;
                             sectors_to_read -= 1;
-                        };                        
-                    },
-                    None => {
-                        return Err(ErrorIndicators::AddressError)
+                        }
                     }
+                    None => return Err(ErrorIndicators::AddressError),
                 }
                 Ok(())
             }
-            None => {
-                Err(ErrorIndicators::NotReady)
-            }
+            None => Err(ErrorIndicators::NotReady),
         }
-    } 
+    }
     /// Read result type
-    /// 
+    ///
     /// Reads result type and clears interrupt pending flag.
     fn read_result_type(&mut self) -> u8 {
         self.reset_interrupt_pending();
         self.rtype
     }
-    
+
     fn get_memory_cell_data(cell: MemCell) -> u8 {
         match cell {
-            MemCell::Memory(data) => {
-                data
-            },
-            _ => {
-                0xff
-            }
+            MemCell::Memory(data) => data,
+            _ => 0xff,
         }
     }
 }
@@ -480,13 +467,9 @@ impl IoPort for Isbc201 {
     }
     fn get_io_port_info(&self) -> String {
         let base_address: String = match (self.get_base_address(), self.get_memory_base_address()) {
-            (Some(address), None) => {
-                format!("0x{:02X}", address).to_string()
-            }
-            (None, Some(address)) => {
-                format!("M0x{:04X}", address).to_string()
-            }
-            _ => "Not defined".to_string()
+            (Some(address), None) => format!("0x{:02X}", address).to_string(),
+            (None, Some(address)) => format!("M0x{:04X}", address).to_string(),
+            _ => "Not defined".to_string(),
         };
         let name = self.get_name();
         let floppies = &self.floppies;
@@ -506,11 +489,9 @@ impl IoPort for Isbc201 {
                     }
                     floppy_drives.push_str(&assigned_drive);
                 }
-                None => {
-                    break
-                }
+                None => break,
             }
-        };
+        }
         format!(
             "Floppy disk controller (single sided single density 8 inch): base address[{base_address}], name[{name}], floppy drives:{floppy_drives}"
         ).to_string()
@@ -532,7 +513,7 @@ impl IoPort for Isbc201 {
             if self.rtype & 0x03 == 0 {
                 return Some(self.rbyte_00);
             }
-            if self.rtype & 0x03 == 0b0000_0010{
+            if self.rtype & 0x03 == 0b0000_0010 {
                 return Some(self.rbyte_10);
             }
         }
@@ -549,13 +530,18 @@ impl IoPort for Isbc201 {
             if self.rtype & 0x03 == 0 {
                 return Some(self.rbyte_00);
             }
-            if self.rtype & 0x03 == 0b0000_0010{
+            if self.rtype & 0x03 == 0b0000_0010 {
                 return Some(self.rbyte_10);
             }
         }
         None
     }
-    fn write_to_address(&mut self, memory: &mut [MemCell], address: u8, data: u8) -> std::result::Result<Option<Dma>, ErrorIndicators>{
+    fn write_to_address(
+        &mut self,
+        memory: &mut [MemCell],
+        address: u8,
+        data: u8,
+    ) -> std::result::Result<Option<Dma>, ErrorIndicators> {
         if address == self.ilow_address {
             // Write mamory address lower
             self.iopb_address = data as u16;
@@ -570,13 +556,13 @@ impl IoPort for Isbc201 {
                     self.rtype = 0b0000_0000;
                     self.rbyte_00 = 0b0000_0000;
                     self.set_interrupt_pending();
-                    return Ok(dma)
+                    return Ok(dma);
                 }
                 Err(err) => {
                     self.rtype = 0b0000_0000;
                     self.rbyte_00 = err.clone() as u8;
                     self.set_interrupt_pending();
-                    return Err(err)
+                    return Err(err);
                 }
             }
         }
@@ -587,7 +573,12 @@ impl IoPort for Isbc201 {
         }
         Ok(None)
     }
-    fn write_to_memory_address(&mut self, memory: &mut [MemCell], address: u16, data: u8) -> std::result::Result<Option<Dma>, ErrorIndicators> {
+    fn write_to_memory_address(
+        &mut self,
+        memory: &mut [MemCell],
+        address: u16,
+        data: u8,
+    ) -> std::result::Result<Option<Dma>, ErrorIndicators> {
         if address == self.ilow_memory_address {
             // Write memory address lower
             self.iopb_address = data as u16;
@@ -603,13 +594,13 @@ impl IoPort for Isbc201 {
                     self.rtype = 0b0000_0000;
                     self.rbyte_00 = 0b0000_0000;
                     self.set_interrupt_pending();
-                    return Ok(dma)
+                    return Ok(dma);
                 }
                 Err(err) => {
                     self.rtype = 0b0000_0010;
                     self.rbyte_10 = err.clone() as u8;
                     self.set_interrupt_pending();
-                    return Err(err)
+                    return Err(err);
                 }
             }
         }
@@ -642,13 +633,13 @@ impl Iopb {
 }
 #[cfg(test)]
 mod tests {
-    use crate::cpu::{CpuUi, mos6502};
     use crate::cpu::i8080::{self};
+    use crate::cpu::{CpuUi, mos6502};
     use crate::disassembler::i8080_opcode_consts::*;
     use crate::disassembler::mos6502_opcode_consts::{BRK, LDA_ABS, LDA_IMM, STA_ABS};
-    use crate::disk::{DataDeletedData, sssd8fd::Floppy};
-    use crate::disk::Sector;
     use crate::disk::Disk;
+    use crate::disk::Sector;
+    use crate::disk::{DataDeletedData, sssd8fd::Floppy};
     use crate::io::memory::IoMemory;
     use crate::io::{IoPort, isbc202::Isbc202};
     use std::fs;
@@ -658,7 +649,7 @@ mod tests {
         _ = fs::remove_file(name);
         // Let's create new floppy image and format
         _ = Floppy::new(name, false).unwrap().format();
-    }    
+    }
     fn remove_disk(name: &str) {
         _ = fs::remove_file(name);
     }
@@ -696,7 +687,7 @@ mod tests {
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         // Let's write one sector
         let sector = Sector::new(0, 1, &data);
         _ = floppy.seek_write_sector(sector);
@@ -716,20 +707,25 @@ mod tests {
 
         let iopb: &[u8] = &[
             // Iopb starts at 0x2000
-            0x80, // Channel word 
+            0x80,        // Channel word
             0b0000_0100, // Diskette operation (read data)
-            0x01, // Number of records  
-            0x00, // Track address
-            0x01, // Sector address 
-            0x00, // buffer address Lower. 0x3000 buffer address for read data from fdc
-            0x30, // buffer address Upper.
+            0x01,        // Number of records
+            0x00,        // Track address
+            0x01,        // Sector address
+            0x00,        // buffer address Lower. 0x3000 buffer address for read data from fdc
+            0x30,        // buffer address Upper.
         ];
         let program: &[u8] = &[
-            MVI_A, (iopb_address & 0x0ff) as u8,
-            OUT, ilow,
-            MVI_A, (iopb_address >> 8) as u8,
-            OUT, ihigh,
-            IN, 0x78, // Read dstat
+            MVI_A,
+            (iopb_address & 0x0ff) as u8,
+            OUT,
+            ilow,
+            MVI_A,
+            (iopb_address >> 8) as u8,
+            OUT,
+            ihigh,
+            IN,
+            0x78, // Read dstat
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -753,7 +749,7 @@ mod tests {
         assert_eq!(cpu.get_memory().read_byte(0x3060), 0x60);
         assert_eq!(cpu.get_memory().read_byte(0x3070), 0x70);
         remove_disk(file_name);
-        let acc= cpu.a;
+        let acc = cpu.a;
         assert_eq!(0x0d, acc);
     }
     #[test]
@@ -765,7 +761,7 @@ mod tests {
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         // Let's write two sector
         let sector = Sector::new(0, 1, &data);
         _ = floppy.seek_write_sector(sector);
@@ -787,20 +783,25 @@ mod tests {
 
         let iopb: &[u8] = &[
             // Iopb starts at 0x2000
-            0x80, // Channel word 
+            0x80,        // Channel word
             0b0000_0100, // Diskette operation (read data)
-            0x02, // Number of records. Read 2 sectors
-            0x00, // Track address
-            0x01, // Sector address 
-            0x00, // buffer address Lower. 0x3000 buffer address for read data from fdc
-            0x30, // buffer address Upper.
+            0x02,        // Number of records. Read 2 sectors
+            0x00,        // Track address
+            0x01,        // Sector address
+            0x00,        // buffer address Lower. 0x3000 buffer address for read data from fdc
+            0x30,        // buffer address Upper.
         ];
         let program: &[u8] = &[
-            MVI_A, (iopb_address & 0x0ff) as u8,
-            OUT, ilow,
-            MVI_A, (iopb_address >> 8) as u8,
-            OUT, ihigh,
-            IN, 0x78, // Read dstat
+            MVI_A,
+            (iopb_address & 0x0ff) as u8,
+            OUT,
+            ilow,
+            MVI_A,
+            (iopb_address >> 8) as u8,
+            OUT,
+            ihigh,
+            IN,
+            0x78, // Read dstat
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -836,7 +837,7 @@ mod tests {
         assert_eq!(cpu.get_memory().read_byte(0x30e0), 0x60);
         assert_eq!(cpu.get_memory().read_byte(0x30f0), 0x70);
         remove_disk(file_name);
-        let acc= cpu.a;
+        let acc = cpu.a;
         assert_eq!(0x0d, acc);
     }
     #[test]
@@ -851,7 +852,7 @@ mod tests {
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         // Let's write two sector
         let sector = Sector::new(0, sector_num, &data);
         let res1 = floppy.seek_write_sector(sector);
@@ -875,24 +876,31 @@ mod tests {
 
         let iopb: &[u8] = &[
             // Iopb starts at 0x2000
-            0x80, // Channel word 
+            0x80,        // Channel word
             0b0000_0100, // Diskette operation (read data)
-            0x02, // Number of records. Read 2 sectors
-            0x00, // Track address
-            26, // Sector address 
-            0x00, // buffer address Lower. 0x3000 buffer address for read data from fdc
-            0x30, // buffer address Upper.
+            0x02,        // Number of records. Read 2 sectors
+            0x00,        // Track address
+            26,          // Sector address
+            0x00,        // buffer address Lower. 0x3000 buffer address for read data from fdc
+            0x30,        // buffer address Upper.
         ];
         let program: &[u8] = &[
-            MVI_A, (iopb_address & 0x0ff) as u8,
-            OUT, ilow,
-            MVI_A, (iopb_address >> 8) as u8,
-            OUT, ihigh,
-            IN, 0x78, // Read dstat
+            MVI_A,
+            (iopb_address & 0x0ff) as u8,
+            OUT,
+            ilow,
+            MVI_A,
+            (iopb_address >> 8) as u8,
+            OUT,
+            ihigh,
+            IN,
+            0x78, // Read dstat
             MOV_C_A,
-            IN, 0x79, // Read rtype
+            IN,
+            0x79, // Read rtype
             MOV_B_A,
-            IN, 0x7B, // Read rbyte
+            IN,
+            0x7B, // Read rbyte
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -910,8 +918,8 @@ mod tests {
         assert_eq!(0x0d, regc); // assert dstat
         let regb = cpu.b;
         assert_eq!(0x00, regb); // assert rtype
-        let acc= cpu.a;
-        assert_eq!(0x04, acc);  // assert rbyte
+        let acc = cpu.a;
+        assert_eq!(0x04, acc); // assert rbyte
         remove_disk(file_name);
     }
     #[test]
@@ -923,7 +931,7 @@ mod tests {
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         // Let's write one sector
         let sector = Sector::new(0, 1, &data);
         _ = floppy.seek_write_sector(sector);
@@ -943,20 +951,25 @@ mod tests {
 
         let iopb: &[u8] = &[
             // Iopb starts at 0x2000
-            0x80, // Channel word 
+            0x80,        // Channel word
             0b0000_0101, // Diskette operation (verify crc)
-            0x01, // Number of records  
-            0x00, // Track address
-            0x01, // Sector address 
-            0x00, // buffer address Lower. 0x4000 buffer address for read dtata from fdc
-            0x30, // buffer address Upper.
+            0x01,        // Number of records
+            0x00,        // Track address
+            0x01,        // Sector address
+            0x00,        // buffer address Lower. 0x4000 buffer address for read dtata from fdc
+            0x30,        // buffer address Upper.
         ];
         let program: &[u8] = &[
-            MVI_A, (iopb_address & 0x0ff) as u8,
-            OUT, ilow,
-            MVI_A, (iopb_address >> 8) as u8,
-            OUT, ihigh,
-            IN, 0x78, // Read dstat
+            MVI_A,
+            (iopb_address & 0x0ff) as u8,
+            OUT,
+            ilow,
+            MVI_A,
+            (iopb_address >> 8) as u8,
+            OUT,
+            ihigh,
+            IN,
+            0x78, // Read dstat
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -971,7 +984,7 @@ mod tests {
             }
         }
         remove_disk(file_name);
-        let acc= cpu.a;
+        let acc = cpu.a;
         assert_eq!(0x0d, acc);
     }
     #[test]
@@ -983,7 +996,7 @@ mod tests {
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         // Let's write one sector
         let sector = Sector::new(0, 1, &data);
         _ = floppy.seek_write_sector(sector);
@@ -1003,20 +1016,25 @@ mod tests {
 
         let iopb: &[u8] = &[
             // Iopb starts at 0x2000
-            0x80, // Channel word 
+            0x80,        // Channel word
             0b0000_0001, // Diskette operation (seek)
-            0x01, // Number of records  
-            0x00, // Track address
-            0x01, // Sector address 
-            0x00, // buffer address Lower. 0x4000 buffer address for read dtata from fdc
-            0x30, // buffer address Upper.
+            0x01,        // Number of records
+            0x00,        // Track address
+            0x01,        // Sector address
+            0x00,        // buffer address Lower. 0x4000 buffer address for read dtata from fdc
+            0x30,        // buffer address Upper.
         ];
         let program: &[u8] = &[
-            MVI_A, (iopb_address & 0x0ff) as u8,
-            OUT, ilow,
-            MVI_A, (iopb_address >> 8) as u8,
-            OUT, ihigh,
-            IN, 0x78, // Read dstat
+            MVI_A,
+            (iopb_address & 0x0ff) as u8,
+            OUT,
+            ilow,
+            MVI_A,
+            (iopb_address >> 8) as u8,
+            OUT,
+            ihigh,
+            IN,
+            0x78, // Read dstat
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -1033,7 +1051,7 @@ mod tests {
             }
         }
         remove_disk(file_name);
-        let acc= cpu.a;
+        let acc = cpu.a;
         assert_eq!(0x0d, acc);
     }
     #[test]
@@ -1045,7 +1063,7 @@ mod tests {
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         // Let's write one sector
         let sector = Sector::new(0, 1, &data);
         _ = floppy.seek_write_sector(sector);
@@ -1065,20 +1083,25 @@ mod tests {
 
         let iopb: &[u8] = &[
             // Iopb starts at 0x2000
-            0x80, // Channel word 
+            0x80,        // Channel word
             0b0000_0011, // Diskette operation (recalibrate)
-            0x01, // Number of records  
-            0x00, // Track address
-            0x01, // Sector address 
-            0x00, // buffer address Lower. 0x4000 buffer address for read dtata from fdc
-            0x30, // buffer address Upper.
+            0x01,        // Number of records
+            0x00,        // Track address
+            0x01,        // Sector address
+            0x00,        // buffer address Lower. 0x4000 buffer address for read dtata from fdc
+            0x30,        // buffer address Upper.
         ];
         let program: &[u8] = &[
-            MVI_A, (iopb_address & 0x0ff) as u8,
-            OUT, ilow,
-            MVI_A, (iopb_address >> 8) as u8,
-            OUT, ihigh,
-            IN, 0x78, // Read dstat
+            MVI_A,
+            (iopb_address & 0x0ff) as u8,
+            OUT,
+            ilow,
+            MVI_A,
+            (iopb_address >> 8) as u8,
+            OUT,
+            ihigh,
+            IN,
+            0x78, // Read dstat
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -1095,7 +1118,7 @@ mod tests {
             }
         }
         remove_disk(file_name);
-        let acc= cpu.a;
+        let acc = cpu.a;
         assert_eq!(0x0d, acc); // Check the status of operation
     }
     #[test]
@@ -1107,7 +1130,7 @@ mod tests {
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         // Let's write one sector
         let sector = Sector::new(0, 1, &data);
         _ = floppy.seek_write_sector(sector);
@@ -1127,20 +1150,25 @@ mod tests {
 
         let iopb: &[u8] = &[
             // Iopb starts at 0x2000
-            0x80, // Channel word 
+            0x80,        // Channel word
             0b0000_0010, // Diskette operation (format track)
-            0x01, // Number of records  
-            0x02, // Track address
-            0x01, // Sector address 
-            0x00, // buffer address Lower. 0x4000 buffer address for read dtata from fdc
-            0x30, // buffer address Upper.
+            0x01,        // Number of records
+            0x02,        // Track address
+            0x01,        // Sector address
+            0x00,        // buffer address Lower. 0x4000 buffer address for read dtata from fdc
+            0x30,        // buffer address Upper.
         ];
         let program: &[u8] = &[
-            MVI_A, (iopb_address & 0x0ff) as u8,
-            OUT, ilow,
-            MVI_A, (iopb_address >> 8) as u8,
-            OUT, ihigh,
-            IN, 0x78, // Read dstat
+            MVI_A,
+            (iopb_address & 0x0ff) as u8,
+            OUT,
+            ilow,
+            MVI_A,
+            (iopb_address >> 8) as u8,
+            OUT,
+            ihigh,
+            IN,
+            0x78, // Read dstat
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -1157,7 +1185,7 @@ mod tests {
             }
         }
         remove_disk(file_name);
-        let acc= cpu.a;
+        let acc = cpu.a;
         assert_eq!(0x0d, acc); // Check the status of fdc
     }
     #[test]
@@ -1169,7 +1197,7 @@ mod tests {
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         // Let's write one sector
         let sector = Sector::new(0, 1, &data);
         _ = floppy.seek_write_sector(sector);
@@ -1177,31 +1205,39 @@ mod tests {
         let iopb_address = 0x3000u16;
         let program_address = 0x2000u16;
         let base_addr = 0x1000u16; // base address of fdc = 0x1000;
-        let ilow = base_addr + 1 ; 
+        let ilow = base_addr + 1;
         let ihigh = base_addr + 2;
         let mut fdc = Box::new(Isbc202::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
         let _ = fdc.set_floppy(floppy, 0);
         fdc.set_memory_base_address(base_addr);
-        let res = cpu.get_memory().map_port(fdc); 
+        let res = cpu.get_memory().map_port(fdc);
         assert_eq!(Ok(()), res);
         cpu.set_debug_flag(false); // Set to true if you want to generate ASM code
         let iopb: &[u8] = &[
             // Iopb starts at 0x2000
-            0x80, // Channel word 
+            0x80,        // Channel word
             0b0000_0100, // Diskette operation (read data)
-            0x01, // Number of records  
-            0x00, // Track address
-            0x01, // Sector address 
-            0x00, // buffer address Lower. 0x4000 buffer address for read dtata from fdc
-            0x40, // buffer address Upper.
+            0x01,        // Number of records
+            0x00,        // Track address
+            0x01,        // Sector address
+            0x00,        // buffer address Lower. 0x4000 buffer address for read dtata from fdc
+            0x40,        // buffer address Upper.
         ];
         let program: &[u8] = &[
-            MVI_A, (iopb_address & 0x0ff) as u8,
-            STA, (ilow & 0xff) as u8, ((ilow & 0xff00) >> 8) as u8, 
-            MVI_A, (iopb_address >> 8) as u8,
-            STA, (ihigh & 0xff) as u8, ((ihigh & 0xff00) >> 8) as u8,
-            LDA, (base_addr & 0xff) as u8, ((base_addr & 0xff00) >> 8) as u8, // Read dstat 
+            MVI_A,
+            (iopb_address & 0x0ff) as u8,
+            STA,
+            (ilow & 0xff) as u8,
+            ((ilow & 0xff00) >> 8) as u8,
+            MVI_A,
+            (iopb_address >> 8) as u8,
+            STA,
+            (ihigh & 0xff) as u8,
+            ((ihigh & 0xff00) >> 8) as u8,
+            LDA,
+            (base_addr & 0xff) as u8,
+            ((base_addr & 0xff00) >> 8) as u8, // Read dstat
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -1226,7 +1262,7 @@ mod tests {
         assert_eq!(cpu.get_memory().read_byte(0x4050), 0x50);
         assert_eq!(cpu.get_memory().read_byte(0x4060), 0x60);
         assert_eq!(cpu.get_memory().read_byte(0x4070), 0x70);
-        let acc= cpu.a;
+        let acc = cpu.a;
         assert_eq!(0x0d, acc);
         remove_disk(file_name);
     }
@@ -1239,7 +1275,7 @@ mod tests {
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         // Let's write one sector
         let sector = Sector::new(0, 1, &data);
         _ = floppy.seek_write_sector(sector);
@@ -1247,31 +1283,39 @@ mod tests {
         let iopb_address = 0x3000u16;
         let program_address = 0x2000u16;
         let base_addr = 0x1000u16; // base address of fdc = 0x1000;
-        let ilow = base_addr + 1 ; 
+        let ilow = base_addr + 1;
         let ihigh = base_addr + 2;
         let mut fdc = Box::new(Isbc202::new(cpu.get_memory_ref())); // Base address 0x78
         // Let's assign the floppy as floppy[0] to the controller
         let _ = fdc.set_floppy(floppy, 0);
         fdc.set_memory_base_address(base_addr);
-        let res = cpu.get_memory().map_port(fdc); 
+        let res = cpu.get_memory().map_port(fdc);
         assert_eq!(Ok(()), res);
         cpu.set_debug_flag(false); // Set to true if you want to generate ASM code
         let iopb: &[u8] = &[
             // Iopb starts at 0x2000
-            0x80, // Channel word 
+            0x80,        // Channel word
             0b0000_0100, // Diskette operation (read data)
-            0x01, // Number of records  
-            0x00, // Track address
-            0x01, // Sector address 
-            0x00, // buffer address Lower. 0x4000 buffer address for read dtata from fdc
-            0x40, // buffer address Upper.
+            0x01,        // Number of records
+            0x00,        // Track address
+            0x01,        // Sector address
+            0x00,        // buffer address Lower. 0x4000 buffer address for read dtata from fdc
+            0x40,        // buffer address Upper.
         ];
         let program: &[u8] = &[
-            LDA_IMM, (iopb_address & 0x0ff) as u8,
-            STA_ABS, (ilow & 0xff) as u8, ((ilow & 0xff00) >> 8) as u8, 
-            LDA_IMM, (iopb_address >> 8) as u8,
-            STA_ABS, (ihigh & 0xff) as u8, ((ihigh & 0xff00) >> 8) as u8,
-            LDA_ABS, (base_addr & 0xff) as u8, ((base_addr & 0xff00) >> 8) as u8, // Read dstat 
+            LDA_IMM,
+            (iopb_address & 0x0ff) as u8,
+            STA_ABS,
+            (ilow & 0xff) as u8,
+            ((ilow & 0xff00) >> 8) as u8,
+            LDA_IMM,
+            (iopb_address >> 8) as u8,
+            STA_ABS,
+            (ihigh & 0xff) as u8,
+            ((ihigh & 0xff00) >> 8) as u8,
+            LDA_ABS,
+            (base_addr & 0xff) as u8,
+            ((base_addr & 0xff00) >> 8) as u8, // Read dstat
             BRK,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -1301,7 +1345,7 @@ mod tests {
         assert_eq!(cpu.get_memory().read_byte(0x4050), 0x50);
         assert_eq!(cpu.get_memory().read_byte(0x4060), 0x60);
         assert_eq!(cpu.get_memory().read_byte(0x4070), 0x70);
-        let acc= cpu.a;
+        let acc = cpu.a;
         assert_eq!(0x0d, acc);
         remove_disk(file_name);
     }
@@ -1314,7 +1358,7 @@ mod tests {
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         // Let's write one sector
         let mut cpu = i8080::Cpu::new();
         let iopb_address = 0x2000;
@@ -1331,28 +1375,35 @@ mod tests {
         let mut data = [0; 256];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         cpu.set_debug_flag(false);
         let iopb: &[u8] = &[
             // Iopb starts at 0x2000
-            0x80, // Channel word 
+            0x80,        // Channel word
             0b0000_0110, // Diskette operation (write data)
-            0x01, // Number of records  
-            0x00, // Track address
-            0x01, // Sector address 
-            0x00, // buffer address Lower. 0x3000 buffer address for read data from fdc
-            0x30, // buffer address Upper.
+            0x01,        // Number of records
+            0x00,        // Track address
+            0x01,        // Sector address
+            0x00,        // buffer address Lower. 0x3000 buffer address for read data from fdc
+            0x30,        // buffer address Upper.
         ];
         let program: &[u8] = &[
-            MVI_A, (iopb_address & 0x0ff) as u8,
-            OUT, ilow,
-            MVI_A, (iopb_address >> 8) as u8,
-            OUT, ihigh,
-            IN, 0x78, // Read dstat
+            MVI_A,
+            (iopb_address & 0x0ff) as u8,
+            OUT,
+            ilow,
+            MVI_A,
+            (iopb_address >> 8) as u8,
+            OUT,
+            ihigh,
+            IN,
+            0x78, // Read dstat
             MOV_C_A,
-            IN, 0x79, // Read rtype
+            IN,
+            0x79, // Read rtype
             MOV_B_A,
-            IN, 0x7B, // Read rbyte
+            IN,
+            0x7B, // Read rbyte
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -1382,7 +1433,7 @@ mod tests {
                 assert_eq!(0x50, data[0x50]);
                 assert_eq!(0x60, data[0x60]);
                 assert_eq!(0x70, data[0x70]);
-            },
+            }
             Err(_) => {
                 panic!()
             }
@@ -1390,7 +1441,7 @@ mod tests {
         remove_disk(file_name);
         assert_eq!(0x0d, cpu.c); // assert dstat
         assert_eq!(0x00, cpu.b); // assert rtype - IO complete
-        assert_eq!(0x00, cpu.a);  // assert rbyte - No errors
+        assert_eq!(0x00, cpu.a); // assert rbyte - No errors
     }
     #[test]
     fn test_iopb_write_2_sectors() {
@@ -1401,7 +1452,7 @@ mod tests {
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         // Let's write one sector
         let mut cpu = i8080::Cpu::new();
         let iopb_address = 0x2000;
@@ -1418,28 +1469,35 @@ mod tests {
         let mut data = [0; 256];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         cpu.set_debug_flag(false);
         let iopb: &[u8] = &[
             // Iopb starts at 0x2000
-            0x80, // Channel word 
+            0x80,        // Channel word
             0b0000_0110, // Diskette operation (write data)
-            0x02, // Number of records  
-            0x00, // Track address
-            0x01, // Sector address 
-            0x00, // buffer address Lower. 0x3000 buffer address for read data from fdc
-            0x30, // buffer address Upper.
+            0x02,        // Number of records
+            0x00,        // Track address
+            0x01,        // Sector address
+            0x00,        // buffer address Lower. 0x3000 buffer address for read data from fdc
+            0x30,        // buffer address Upper.
         ];
         let program: &[u8] = &[
-            MVI_A, (iopb_address & 0x0ff) as u8,
-            OUT, ilow,
-            MVI_A, (iopb_address >> 8) as u8,
-            OUT, ihigh,
-            IN, 0x78, // Read dstat
+            MVI_A,
+            (iopb_address & 0x0ff) as u8,
+            OUT,
+            ilow,
+            MVI_A,
+            (iopb_address >> 8) as u8,
+            OUT,
+            ihigh,
+            IN,
+            0x78, // Read dstat
             MOV_C_A,
-            IN, 0x79, // Read rtype
+            IN,
+            0x79, // Read rtype
             MOV_B_A,
-            IN, 0x7B, // Read rbyte
+            IN,
+            0x7B, // Read rbyte
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -1467,7 +1525,7 @@ mod tests {
                 assert_eq!(0x50, data[0x50]);
                 assert_eq!(0x60, data[0x60]);
                 assert_eq!(0x070, data[0x70]);
-            },
+            }
             Err(_) => {
                 panic!()
             }
@@ -1484,7 +1542,7 @@ mod tests {
                 assert_eq!(0xd0, data[0x50]);
                 assert_eq!(0xe0, data[0x60]);
                 assert_eq!(0xf0, data[0x70]);
-            },
+            }
             Err(_) => {
                 panic!()
             }
@@ -1492,7 +1550,7 @@ mod tests {
         remove_disk(file_name);
         assert_eq!(0x0d, cpu.c); // assert dstat
         assert_eq!(0x00, cpu.b); // assert rtype - IO complete
-        assert_eq!(0x00, cpu.a);  // assert rbyte - No errors
+        assert_eq!(0x00, cpu.a); // assert rbyte - No errors
     }
     // Tries to write to sector 26, 27
     // It should generate seek error as sector 27 doesn't exist
@@ -1505,7 +1563,7 @@ mod tests {
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         // Let's write one sector
         let mut cpu = i8080::Cpu::new();
         let iopb_address = 0x2000;
@@ -1522,28 +1580,35 @@ mod tests {
         let mut data = [0; 256];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         cpu.set_debug_flag(false);
         let iopb: &[u8] = &[
             // Iopb starts at 0x2000
-            0x80, // Channel word 
+            0x80,        // Channel word
             0b0000_0110, // Diskette operation (write data)
-            0x02, // Number of records  
-            0x00, // Track address
-            26, // Sector address 
-            0x00, // buffer address Lower. 0x3000 buffer address for read data from fdc
-            0x30, // buffer address Upper.
+            0x02,        // Number of records
+            0x00,        // Track address
+            26,          // Sector address
+            0x00,        // buffer address Lower. 0x3000 buffer address for read data from fdc
+            0x30,        // buffer address Upper.
         ];
         let program: &[u8] = &[
-            MVI_A, (iopb_address & 0x0ff) as u8,
-            OUT, ilow,
-            MVI_A, (iopb_address >> 8) as u8,
-            OUT, ihigh,
-            IN, 0x78, // Read dstat
+            MVI_A,
+            (iopb_address & 0x0ff) as u8,
+            OUT,
+            ilow,
+            MVI_A,
+            (iopb_address >> 8) as u8,
+            OUT,
+            ihigh,
+            IN,
+            0x78, // Read dstat
             MOV_C_A,
-            IN, 0x79, // Read rtype
+            IN,
+            0x79, // Read rtype
             MOV_B_A,
-            IN, 0x7B, // Read rbyte
+            IN,
+            0x7B, // Read rbyte
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -1572,7 +1637,7 @@ mod tests {
         let mut data = [0; 128];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         // Let's write one sector
         let mut cpu = i8080::Cpu::new();
         let iopb_address = 0x2000;
@@ -1589,28 +1654,35 @@ mod tests {
         let mut data = [0; 256];
         for i in 0..data.len() {
             data[i] = i as u8;
-        };
+        }
         cpu.set_debug_flag(false);
         let iopb: &[u8] = &[
             // Iopb starts at 0x2000
-            0x80, // Channel word 
+            0x80,        // Channel word
             0b0000_0111, // Diskette operation (write deleted data)
-            0x01, // Number of records  
-            0x00, // Track address
-            0x01, // Sector address 
-            0x00, // buffer address Lower. 0x3000 buffer address for read data from fdc
-            0x30, // buffer address Upper.
+            0x01,        // Number of records
+            0x00,        // Track address
+            0x01,        // Sector address
+            0x00,        // buffer address Lower. 0x3000 buffer address for read data from fdc
+            0x30,        // buffer address Upper.
         ];
         let program: &[u8] = &[
-            MVI_A, (iopb_address & 0x0ff) as u8,
-            OUT, ilow,
-            MVI_A, (iopb_address >> 8) as u8,
-            OUT, ihigh,
-            IN, 0x78, // Read dstat
+            MVI_A,
+            (iopb_address & 0x0ff) as u8,
+            OUT,
+            ilow,
+            MVI_A,
+            (iopb_address >> 8) as u8,
+            OUT,
+            ihigh,
+            IN,
+            0x78, // Read dstat
             MOV_C_A,
-            IN, 0x79, // Read rtype
+            IN,
+            0x79, // Read rtype
             MOV_B_A,
-            IN, 0x7B, // Read rbyte
+            IN,
+            0x7B, // Read rbyte
             HLT,
         ];
         let _ = cpu.get_memory().load_data(program, program_address);
@@ -1640,7 +1712,7 @@ mod tests {
                 assert_eq!(0x50, data[0x50]);
                 assert_eq!(0x60, data[0x60]);
                 assert_eq!(0x70, data[0x70]);
-            },
+            }
             Err(_) => {
                 panic!()
             }
@@ -1648,6 +1720,6 @@ mod tests {
         remove_disk(file_name);
         assert_eq!(0x0d, cpu.c); // assert dstat
         assert_eq!(0x00, cpu.b); // assert rtype - IO complete
-        assert_eq!(0x00, cpu.a);  // assert rbyte - No errors
+        assert_eq!(0x00, cpu.a); // assert rbyte - No errors
     }
 }

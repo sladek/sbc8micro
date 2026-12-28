@@ -1,15 +1,14 @@
 use std::fs::read_to_string;
 
-use crate::ui::app::AppState;
 use crate::ui::app::App;
+use crate::ui::app::AppState;
 pub struct Script;
 
 impl Script {
     pub fn script(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
         if command.len() != 2 {
             app.messages.push(
-                "ERROR - Invalid number of parameters. Usage: script <script name>"
-                    .to_string(),
+                "ERROR - Invalid number of parameters. Usage: script <script name>".to_string(),
             );
             return Ok(AppState::Home);
         }
@@ -17,7 +16,7 @@ impl Script {
         if !path.ends_with(".scr") {
             path += ".scr";
         }
-        match read_to_string(&path){
+        match read_to_string(&path) {
             Ok(content) => {
                 for line in content.lines() {
                     if line.trim().starts_with("#") || line.trim().starts_with(";") {
@@ -36,10 +35,9 @@ impl Script {
                 }
             }
             Err(err) => {
-                app.messages.push(
-                    format!("ERROR - Cannot open script file: {path}. ERROR - {err}")
-                );
-
+                app.messages.push(format!(
+                    "ERROR - Cannot open script file: {path}. ERROR - {err}"
+                ));
             }
         };
         Ok(AppState::Home)

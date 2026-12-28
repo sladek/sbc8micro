@@ -18,8 +18,9 @@ impl Help {
             return Ok(AppState::Home);
         }
         if command.len() != 2 {
-            app.messages
-                .push("ERROR - Invalind number of parameters. Usage: help or help <command>".to_string());
+            app.messages.push(
+                "ERROR - Invalind number of parameters. Usage: help or help <command>".to_string(),
+            );
             return Ok(AppState::Home);
         }
         let item = help.get_item(command[1]);

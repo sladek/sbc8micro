@@ -38,7 +38,7 @@ pub fn disassemble(
             let addr_0 = pc.wrapping_add(1);
             let addr_1 = addr_0.wrapping_add(1);
             let args_0 = memory.read_byte(addr_0);
-            let args_1 = memory.read_byte(addr_1);            
+            let args_1 = memory.read_byte(addr_1);
             ascii_dump.push(opcode_byte);
             let operand_str = match def.mode.as_str() {
                 "immediate8" | "direct port" => {
@@ -102,13 +102,13 @@ pub fn disassemble(
                 _ => "".to_string(),
             };
             let mut out = format!(
-                    "{:04X}  {:02X} {:<8} {}{}",
-                    pc, opcode_byte, operand_bytes, mnemonic, operand_str
-                )
-                .trim_end()
-                .to_string()
-                .replace(", ", ",");
-                // Add some spaces untol the column 32
+                "{:04X}  {:02X} {:<8} {}{}",
+                pc, opcode_byte, operand_bytes, mnemonic, operand_str
+            )
+            .trim_end()
+            .to_string()
+            .replace(", ", ",");
+            // Add some spaces untol the column 32
             while out.len() <= 32 {
                 out.push(' ');
             }
@@ -118,12 +118,12 @@ pub fn disassemble(
         } else {
             ascii_dump.push(opcode_byte);
             let mut out = format!(
-                    "{:04X}  {:02X}          DB {:02X}",
-                    pc, opcode_byte, opcode_byte
-                )
-                .trim_end()
-                .to_string()
-                .replace(", ", ",");
+                "{:04X}  {:02X}          DB {:02X}",
+                pc, opcode_byte, opcode_byte
+            )
+            .trim_end()
+            .to_string()
+            .replace(", ", ",");
             while out.len() <= 32 {
                 out.push(' ');
             }

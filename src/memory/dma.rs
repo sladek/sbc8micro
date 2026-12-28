@@ -1,14 +1,14 @@
 #[derive(Clone)]
-pub struct DmaRequest{
+pub struct DmaRequest {
     address: u16,
     data: Vec<u8>,
 }
 
 impl DmaRequest {
     pub fn new(address: u16, data: Vec<u8>) -> Self {
-        Self { address, data, }
+        Self { address, data }
     }
-    pub fn get_address(&self) -> u16{
+    pub fn get_address(&self) -> u16 {
         self.address
     }
     pub fn get_data(&self) -> Vec<u8> {

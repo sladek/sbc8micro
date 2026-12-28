@@ -1,21 +1,18 @@
-use std::collections::HashMap;
-use crate::ui::app::App;
-use crate::ui::app::AppState;
 use crate::commands::memory::Memory;
 use crate::io::conf_switch::ConfSwitch as Switch;
+use crate::ui::app::App;
+use crate::ui::app::AppState;
+use std::collections::HashMap;
 
 pub struct ConfSwitch;
-const ERROR:& str = "ERROR - Invalid number of parameters. Usage: cf <base address> <init_data> [<delay> <data>] [<delay> <data>] [<delay> <data>] ... or conf_switch <base address> <init_data> [<delay> <data>] [<delay> <data>] [<delay> <data>] ...";
+const ERROR: &str = "ERROR - Invalid number of parameters. Usage: cf <base address> <init_data> [<delay> <data>] [<delay> <data>] [<delay> <data>] ... or conf_switch <base address> <init_data> [<delay> <data>] [<delay> <data>] [<delay> <data>] ...";
 
 impl ConfSwitch {
     pub fn set_switch(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
         app.is_cpu_set()?; // Check if cpu is defined
         let cpu = app.cpu_ui.as_mut().unwrap();
         if command.len() < 3 {
-            app.messages.push(
-                ERROR
-                    .to_string(),
-            );
+            app.messages.push(ERROR.to_string());
             return Ok(AppState::Home);
         }
         let mut port_address = command[1].to_uppercase();
@@ -33,12 +30,12 @@ impl ConfSwitch {
             return Ok(AppState::Home);
         }
         let init_value = Memory::from_hex_string(command[2].to_string())?;
-        if init_value  > 0xff {
+        if init_value > 0xff {
             app.messages.push(format!(
                 "ERROR - Data cannot be bigger than 0xff, but it is 0x{:02X}",
                 init_value
             ));
-            return Ok(AppState::Home);               
+            return Ok(AppState::Home);
         }
         let mut intervals: HashMap<u16, u8> = HashMap::new();
         let mut i = 3_usize;
@@ -52,12 +49,12 @@ impl ConfSwitch {
             }
             let data = Memory::from_hex_string(command[i].to_string())?;
             i += 1;
-            if data  > 0xff {
+            if data > 0xff {
                 app.messages.push(format!(
                     "ERROR - Data cannot be bigger than 0xff, but it is 0x{:02X}",
                     data
                 ));
-                return Ok(AppState::Home);               
+                return Ok(AppState::Home);
             }
             intervals.insert(delay, data as u8);
         }
@@ -88,5 +85,5 @@ impl ConfSwitch {
             }
         }
         Ok(AppState::Home)
-    }    
+    }
 }

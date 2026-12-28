@@ -1,7 +1,9 @@
 //! Command processor
 //! Processing a command from command line
 
+use crate::commands::bootloader::Bootloader;
 use crate::commands::breakpoints::Breakpoint;
+use crate::commands::conf_switch::ConfSwitch;
 use crate::commands::cpu::Cpu;
 use crate::commands::dev::Dev;
 use crate::commands::directory::Directory;
@@ -10,23 +12,21 @@ use crate::commands::fdcdd::FdCDd;
 use crate::commands::fdcsd::FdCSd;
 use crate::commands::fdhdc::FdHdC;
 use crate::commands::help::Help;
+use crate::commands::hex_bin::HexBin;
+use crate::commands::ihex::Ihex;
+use crate::commands::imd2raw::Imd2Raw;
+use crate::commands::io::Io;
 use crate::commands::load::Load;
 use crate::commands::memory::Memory;
 use crate::commands::opcodes::Opcodes;
+use crate::commands::raw2dsk::Raw2Dsk;
+use crate::commands::rdr_pun::RdrPun;
 use crate::commands::registers::Registers;
 use crate::commands::script::Script;
 use crate::commands::serial::Serial;
-use crate::commands::rdr_pun::RdrPun;
-use crate::commands::io::Io;
-use crate::commands::ihex::Ihex;
-use crate::commands::hex_bin::HexBin;
 use crate::commands::{MIN_COMMAND_HISTORY_LENGTH, MIN_OUTPUT_HISTORY_LENGTH};
-use crate::commands::imd2raw::Imd2Raw;
-use crate::commands::raw2dsk::Raw2Dsk;
 use crate::help;
 use crate::ui::app::{App, AppState};
-use crate::commands::bootloader::Bootloader;
-use crate::commands::conf_switch::ConfSwitch;
 use regex::Regex;
 
 #[derive(Default)]
@@ -60,7 +60,6 @@ impl Command {
             "fdcdd" | "floppy_dd" => FdCDd::fdc(app, command),
             "fdcsd" | "floppy_sd" => FdCSd::fdc(app, command),
             "fdhdc" | "disc_controller" => FdHdC::fdhdc(app, command),
-            "g" | "go" => Cpu::go(app, command),
             "h" | "help" | "?" => Help::help(app, command),
             "hb" | "hex_bin" => HexBin::hex_bin(app, command),
             "io" => Io::io(app, command),
@@ -80,7 +79,7 @@ impl Command {
             "ro" | "read_only" => Memory::set_read_only(app, command),
             "rdr" | "pun" | "rdr_pun" => RdrPun::rdr_pun(app, command),
             "res" | "reset" => Cpu::reset(app, command),
-            "run" => Cpu::run(app, command),
+            "run" | "execute" | "ex" | "g" | "go" => Cpu::run(app, command),
             "s" | "step" => Cpu::step(app, command),
             "sh" | "set_halt" => Cpu::set_hlt(app, command),
             "scr" | "script" => Script::script(app, command),

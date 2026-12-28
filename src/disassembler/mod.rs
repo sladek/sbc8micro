@@ -28,9 +28,7 @@ pub struct AsciiDump {
 
 impl AsciiDump {
     pub fn new() -> Self {
-        Self {
-            codes: Vec::new(),
-        }
+        Self { codes: Vec::new() }
     }
     pub fn push(&mut self, value: u8) {
         self.codes.push(value);
@@ -40,12 +38,8 @@ impl AsciiDump {
         result.push_str("; ");
         for val in self.codes.clone() {
             let ch: char = match val {
-                0x20..=0x7e => {
-                    val as char
-                } 
-                _ => {
-                    '.'
-                }
+                0x20..=0x7e => val as char,
+                _ => '.',
             };
             result.push(ch);
         }

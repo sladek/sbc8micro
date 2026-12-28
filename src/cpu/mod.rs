@@ -1,11 +1,10 @@
 //! Provides a code for specific CPU
+use crate::bootloader::Bootloader;
 use crate::io::memory;
 use crate::memory::Memory;
-use crate::bootloader::Bootloader;
-use std::cell::RefMut;
 use std::cell::RefCell;
+use std::cell::RefMut;
 use std::rc::Rc;
-
 
 pub mod i8080;
 pub mod i8080_tests;
@@ -34,7 +33,7 @@ pub trait CpuUi {
 
     fn disasm(&mut self, start: u16, end: u16) -> (u16, Vec<String>);
     fn print_disasm(&mut self, start: u16, end: u16) {
-        let (_,hex_dump) = self.disasm(start, end);
+        let (_, hex_dump) = self.disasm(start, end);
         for line in hex_dump {
             println!("{line}");
         }
@@ -57,7 +56,7 @@ pub trait CpuUi {
     ///
     fn set_debug_flag(&mut self, debug: bool);
     /// Reset CPU
-    /// 
+    ///
     /// Resets cpu and, by default, starts execution at address of 0x000
     /// It can be used to load a bootloader and start its execution
     /// Check the built it bootloader for CP/M 2.2 operating system
@@ -68,18 +67,20 @@ pub trait CpuUi {
         }
     }
     /// Set bootloader
-    /// 
+    ///
     /// Sets bootloader parameters
     fn set_bootloader(&mut self, bootloader: Bootloader);
     /// Get bootloader
-    /// 
+    ///
     /// Gets bootloader parameters
     fn get_bootloader(&mut self) -> Option<Bootloader>;
     fn get_hlt(&self) -> u8;
     fn set_hlt(&mut self, hlt: u8);
-    fn run(&mut self, pc:u16) -> Result<(), String>;
+    fn run(&mut self, pc: u16) -> Result<String, String>;
     fn get_empty_cycles(&self) -> u8;
-    fn set_empty_cycles(&mut self, ec:u8);
+    fn set_empty_cycles(&mut self, ec: u8);
+    fn get_ctrl_c_pressed(&mut self) -> bool;
+    fn set_ctrl_c_pressed(&mut self, pressed: bool);
 }
 
 pub enum Reg {

@@ -13,7 +13,8 @@ impl Bootloader {
             1 => {
                 match cpu.get_bootloader() {
                     Some(bootloader) => {
-                        app.messages.push(format!("Bootloader: {}", bootloader.get_filename()));
+                        app.messages
+                            .push(format!("Bootloader: {}", bootloader.get_filename()));
                     }
                     None => {
                         app.messages.push("Bootloader is not set.".to_string());
@@ -25,7 +26,7 @@ impl Bootloader {
                 if !Path::exists(Path::new(command[1])) {
                     app.messages
                         .push(format!("Bootloader file '{}' doesn't exist.", command[1]));
-                    return Ok(AppState::Home)
+                    return Ok(AppState::Home);
                 }
                 cpu.set_bootloader(Bl::new(command[1].to_string()));
                 Ok(AppState::Home)
@@ -33,7 +34,9 @@ impl Bootloader {
             _ => {
                 app.messages
                     .push("Error: Wrong number of parameters.".to_string());
-                app.messages.push("  Usage: bl <intelhex filename> or bootloader <intelhex filename>".to_string());
+                app.messages.push(
+                    "  Usage: bl <intelhex filename> or bootloader <intelhex filename>".to_string(),
+                );
                 Ok(AppState::Home)
             }
         }

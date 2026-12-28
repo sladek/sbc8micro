@@ -1,11 +1,11 @@
 use crate::commands::memory::Memory;
 use crate::disk;
 use crate::disk::Disk;
+use crate::disk::sssd8fd::Floppy;
 use crate::io::ErrorIndicators;
+use crate::io::isbc201::Isbc201;
 use crate::ui::app::App;
 use crate::ui::app::AppState;
-use crate::io::isbc201::Isbc201;
-use crate::disk::sssd8fd::Floppy;
 
 pub struct FdCSd;
 
@@ -48,27 +48,37 @@ impl FdCSd {
             let floppy_str = format!(" {floppy_char}:{floppy_file}");
             assigned_floppies.push_str(&floppy_str);
             let floppy = match Floppy::new(&file_name, ro_flag) {
-                Ok(floppy) => {
-                            floppy
-                }
-                Err(err) => {
-                    match err {
-                        ErrorIndicators::NotReady => {
-                            return Err(format!("ERROR[{:?}] - Floppy file: {:?} has different size than expected {:?} bytes. Please check if the file is correct floppy disk image.", err, file_name, disk::sssd8fd::Floppy::DISK_CAPACITY));
-                        }
-                        _ => {
-                            return Err(format!("ERROR[{:?}] - Cannot open floppy file: {:?}. Please check if the file name is correct.", err, file_name));
-                        }
+                Ok(floppy) => floppy,
+                Err(err) => match err {
+                    ErrorIndicators::NotReady => {
+                        return Err(format!(
+                            "ERROR[{:?}] - Floppy file: {:?} has different size than expected {:?} bytes. Please check if the file is correct floppy disk image.",
+                            err,
+                            file_name,
+                            disk::sssd8fd::Floppy::DISK_CAPACITY
+                        ));
                     }
-                }
+                    _ => {
+                        return Err(format!(
+                            "ERROR[{:?}] - Cannot open floppy file: {:?}. Please check if the file name is correct.",
+                            err, file_name
+                        ));
+                    }
+                },
             };
             if let Err(err) = fdc.set_floppy(floppy, floppy_number) {
                 match err {
                     ErrorIndicators::AddressError => {
-                        return Err(format!("ERROR - File {file_name} has already been assigned.").to_string());
+                        return Err(
+                            format!("ERROR - File {file_name} has already been assigned.")
+                                .to_string(),
+                        );
                     }
                     _ => {
-                        return Err(format!("ERROR[{:?}] - Cannot set the floppy to {file_name}.", err))
+                        return Err(format!(
+                            "ERROR[{:?}] - Cannot set the floppy to {file_name}.",
+                            err
+                        ));
                     }
                 }
             };
@@ -106,15 +116,14 @@ impl FdCSd {
 }
 // Processes filename containing 'read only' flag
 //
-// File name from command line can contain 'read only' flag in the form of [RO] suffix. 
+// File name from command line can contain 'read only' flag in the form of [RO] suffix.
 // this function separates file name and 'read only' flag
 fn process_disk_name(name: String) -> (String, bool) {
     let mut read_only: bool = false;
     if name.to_uppercase().ends_with("[RO]") {
         read_only = true;
-        let file_name = &name[0 .. name.len() - 4];
-        return (String::from(file_name), read_only )
-
+        let file_name = &name[0..name.len() - 4];
+        return (String::from(file_name), read_only);
     }
     (name, read_only)
 }

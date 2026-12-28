@@ -36,9 +36,9 @@
 use serde::Deserialize;
 use std::collections::HashMap;
 
+use crate::disassembler::AsciiDump;
 use crate::disassembler::mos6502_opcodes::OPCODES;
 use crate::memory::Memory;
-use crate::disassembler::AsciiDump;
 
 #[derive(Debug, Deserialize)]
 pub struct OpcodeDef {

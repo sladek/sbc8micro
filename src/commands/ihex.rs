@@ -1,15 +1,15 @@
-use std::fs;
-use std::fs::File;
-use std::io::Read;
-use std::io::Write;
 use crate::commands::memory::Memory;
 use crate::ui::app::App;
 use crate::ui::app::AppState;
 use ihex::Record;
+use std::fs;
+use std::fs::File;
+use std::io::Read;
+use std::io::Write;
 
 const RECORD_LENGTH: usize = 16;
 
-pub struct Ihex{}
+pub struct Ihex {}
 
 impl Ihex {
     pub fn ihex(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
@@ -24,14 +24,14 @@ impl Ihex {
             return Ok(AppState::Home);
         }
         let mut offset = Memory::from_hex_string(command[1].to_uppercase())?;
-        match command.len(){
+        match command.len() {
             4 => {
                 source_filename = command[2].to_string();
                 destination_filename = command[3].to_string();
-                if !destination_filename.to_lowercase().ends_with(".rdr") 
-                    && !destination_filename.ends_with(".hex") {
-                        destination_filename.push_str(".hex");
-
+                if !destination_filename.to_lowercase().ends_with(".rdr")
+                    && !destination_filename.ends_with(".hex")
+                {
+                    destination_filename.push_str(".hex");
                 }
             }
             // Here it can be only 2
@@ -41,7 +41,7 @@ impl Ihex {
                 destination_filename.push_str(".hex");
             }
         }
-        match fs::File::open(source_filename){
+        match fs::File::open(source_filename) {
             Ok(file) => {
                 source_file = file;
             }
@@ -50,7 +50,7 @@ impl Ihex {
             }
         };
 
-        match fs::File::create(destination_filename){
+        match fs::File::create(destination_filename) {
             Ok(file) => {
                 destination_file = file;
             }
@@ -58,16 +58,19 @@ impl Ihex {
                 return Err(err.to_string());
             }
         };
-        let mut buff= [0 ;RECORD_LENGTH];
-        let mut records :Vec<Record> = Vec::new();
-        loop  {
+        let mut buff = [0; RECORD_LENGTH];
+        let mut records: Vec<Record> = Vec::new();
+        loop {
             match source_file.read(&mut buff) {
                 Ok(bytes) => {
                     if bytes == 0 {
                         break;
                     }
                     let data = Vec::from(&buff[..bytes]);
-                    records.push(Record::Data {offset, value: data});
+                    records.push(Record::Data {
+                        offset,
+                        value: data,
+                    });
                     offset += RECORD_LENGTH as u16;
                 }
                 Err(err) => {
@@ -76,20 +79,12 @@ impl Ihex {
             }
         }
         records.push(Record::EndOfFile);
-        match ihex::create_object_file_representation(&records){
-            Ok(value) => {
-                match destination_file.write_all(value.as_bytes()) {
-                    Ok(()) => {
-                        Ok(AppState::Home)
-                    }
-                    Err(err) => {
-                        Err(err.to_string())
-                    }
-                }
-            }
-            Err(err) => {
-                Err(err.to_string())
-            }
+        match ihex::create_object_file_representation(&records) {
+            Ok(value) => match destination_file.write_all(value.as_bytes()) {
+                Ok(()) => Ok(AppState::Home),
+                Err(err) => Err(err.to_string()),
+            },
+            Err(err) => Err(err.to_string()),
         }
     }
 }

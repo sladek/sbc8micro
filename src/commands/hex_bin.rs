@@ -1,13 +1,13 @@
+use crate::commands::memory::Memory;
+use crate::ui::app::App;
+use crate::ui::app::AppState;
+use ihex::Reader;
+use std::collections::BTreeMap;
 use std::fs;
 use std::fs::File;
 use std::io::Write;
-use crate::ui::app::App;
-use crate::ui::app::AppState;
-use crate::commands::memory::Memory;
-use ihex::Reader;
-use std::collections::BTreeMap;
 
-pub struct HexBin{}
+pub struct HexBin {}
 
 impl HexBin {
     pub fn hex_bin(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
@@ -21,13 +21,12 @@ impl HexBin {
             return Ok(AppState::Home);
         }
         let hex_offset = Memory::from_hex_string(command[1].to_uppercase())?;
-        match command.len(){
+        match command.len() {
             4 => {
                 source_filename = command[2].to_string();
                 destination_filename = command[3].to_string();
                 if !destination_filename.contains(".") {
-                        destination_filename.push_str(".com");
-
+                    destination_filename.push_str(".com");
                 }
             }
             // Here it can be only 2
@@ -37,7 +36,7 @@ impl HexBin {
                 destination_filename.push_str(".com");
             }
         }
-        match fs::File::create(destination_filename.clone()){
+        match fs::File::create(destination_filename.clone()) {
             Ok(file) => {
                 destination_file = file;
             }
@@ -46,9 +45,7 @@ impl HexBin {
             }
         };
         let ihex_data: String = match std::fs::read_to_string(source_filename) {
-            Ok(ihdata) =>{
-                ihdata
-            }
+            Ok(ihdata) => ihdata,
             Err(err) => {
                 return Err(err.to_string());
             }
@@ -61,10 +58,12 @@ impl HexBin {
             match record {
                 Ok(ihex::Record::Data { offset, value }) => {
                     let off: u16 = offset.saturating_sub(hex_offset);
-                     for (i, byte) in value.iter().enumerate() {
+                    for (i, byte) in value.iter().enumerate() {
                         let addr = off + i as u16;
                         memory_map.insert(addr.into(), *byte);
-                        if addr > max_addr { max_addr = addr; }
+                        if addr > max_addr {
+                            max_addr = addr;
+                        }
                     }
                 }
                 Ok(ihex::Record::EndOfFile) => break,
@@ -81,8 +80,8 @@ impl HexBin {
         // Write to file
         if let Err(err) = destination_file.write_all(&binary_data) {
             return Err(err.to_string());
-            };
+        };
 
-    Ok(AppState::Home)
+        Ok(AppState::Home)
     }
 }

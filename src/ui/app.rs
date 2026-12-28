@@ -1,8 +1,10 @@
-use crate::commands::{command::Command};
+use crate::commands::command::Command;
 use crate::cpu::{Cpu, CpuUi};
 //use color_eyre::eyre::Ok;
 use crate::commands::{DEFAULT_DISASM_RANGE, cpu_not_set_error};
+use crate::help::Help;
 use crate::ui::{COMMAND_HISTORY_SIZE, COMMAND_HISTORY_SIZE_INIT_INDEX, OUTPUT_HISTORY_SIZE};
+use glob::glob;
 use ratatui::crossterm::event::KeyModifiers;
 use ratatui::widgets::{Scrollbar, ScrollbarOrientation, ScrollbarState};
 use ratatui::{
@@ -19,8 +21,6 @@ use ratatui::{
     widgets::{Block, List, ListItem, Paragraph},
 };
 use std::io::Result;
-use glob::glob;
-use crate::help::Help;
 
 /// App holds the state of the application
 pub struct App {
@@ -173,7 +173,7 @@ impl Disasm {
     /// Get range
     pub fn get_range(&self) -> u16 {
         self.range
-    }    
+    }
 }
 
 #[derive(Clone)]
@@ -199,7 +199,7 @@ impl Dump {
         self.start = start_addr;
     }
     /// Set end address of the dump range
-    pub fn get_end_address(&mut self) -> u16{
+    pub fn get_end_address(&mut self) -> u16 {
         self.end
     }
     /// Set end address of the dump range
@@ -271,11 +271,11 @@ impl App {
         self.move_cursor_right();
     }
     /// Autocomplete command on TAB key
-    /// 
+    ///
     /// Autocompletes a command similarly to linux systems
     pub fn autocomplete(&mut self) {
         if self.character_index != self.input.len() {
-            // Return here because we autocomplete only if 
+            // Return here because we autocomplete only if
             // we are at the end of the input buffer
             return;
         }
@@ -283,7 +283,7 @@ impl App {
         let (key, is_command) = self.find_autocoplete_key();
         let value = if is_command {
             self.auto_complete.next_command_offer(key)
-        } else{
+        } else {
             self.auto_complete.next_offer(key)
         };
         if let Some(value) = value {
@@ -297,10 +297,10 @@ impl App {
         }
     }
     /// Find a key for autocomplete
-    /// 
+    ///
     /// It looks back from the current position in input buffer and it ends either
     /// when it find a space ar the beginning of the buffer. It then returns the substring
-    /// limited by those two positions. Second value of the tuple is indicator if the key 
+    /// limited by those two positions. Second value of the tuple is indicator if the key
     /// is a command (first string in command line) so we can offer commands instead
     /// of list of files
     fn find_autocoplete_key(&mut self) -> (String, bool) {
@@ -310,20 +310,28 @@ impl App {
         // Lets find either next ' ' or the beginning of the buffer
         while ch_index != 0 {
             ch_index -= 1;
-            if chars[ch_index] == ' ' { break };
-        };        
+            if chars[ch_index] == ' ' {
+                break;
+            };
+        }
         if ch_index == 0 {
             is_command = true;
             self.auto_complete.search_key_index = ch_index;
             // Beginning of the input buffer reached
             if self.character_index == 0 {
                 // In this case the input buffer is empty so we return '*'
-                return ("". to_string(), is_command);
+                return ("".to_string(), is_command);
             }
-            return (chars[ch_index..self.character_index].iter().collect(), is_command)
+            return (
+                chars[ch_index..self.character_index].iter().collect(),
+                is_command,
+            );
         }
         self.auto_complete.search_key_index = ch_index + 1;
-        (chars[ch_index + 1..self.character_index].iter().collect(), is_command)
+        (
+            chars[ch_index + 1..self.character_index].iter().collect(),
+            is_command,
+        )
     }
     /// Returns the byte index based on the character position.
     ///
@@ -485,11 +493,11 @@ impl App {
                         // If char is enterred we clean autocomplete status
                         self.auto_complete.clean();
                         self.enter_char(to_insert)
-                    },
+                    }
                     KeyCode::Backspace => {
                         self.auto_complete.clean();
                         self.delete_char()
-                    },
+                    }
                     KeyCode::Left => self.move_cursor_left(),
                     KeyCode::Right => self.move_cursor_right(),
                     KeyCode::Tab => self.autocomplete(),
@@ -647,12 +655,21 @@ struct AutoComplete {
     offer_buffer: Option<Vec<String>>,
     last_command_offer: String,
     command_offer_buffer: Option<Vec<String>>,
-    command_list: Vec<String>
+    command_list: Vec<String>,
 }
 
 impl AutoComplete {
-    pub fn new () -> Self {
-        Self { index: 0, search_key_index: 0, search_key: "".to_string(), last_offer: "".to_string(), offer_buffer: None, last_command_offer: "".to_string(), command_offer_buffer: None , command_list: Help::items_list()}
+    pub fn new() -> Self {
+        Self {
+            index: 0,
+            search_key_index: 0,
+            search_key: "".to_string(),
+            last_offer: "".to_string(),
+            offer_buffer: None,
+            last_command_offer: "".to_string(),
+            command_offer_buffer: None,
+            command_list: Help::items_list(),
+        }
     }
     pub fn clean(&mut self) {
         self.offer_buffer = None;
@@ -664,7 +681,7 @@ impl AutoComplete {
     }
     pub fn next_offer(&mut self, mut search_key: String) -> Option<String> {
         if self.offer_buffer.is_none() {
-            let mut offers :Vec<String> = Vec::new();
+            let mut offers: Vec<String> = Vec::new();
             search_key.push('*');
             match glob(&search_key) {
                 Ok(glob) => {
@@ -684,7 +701,7 @@ impl AutoComplete {
                 }
             }
             if offers.is_empty() {
-                return None
+                return None;
             }
             self.offer_buffer = Some(offers);
             self.search_key = search_key;
@@ -692,7 +709,7 @@ impl AutoComplete {
         let buffer = self.offer_buffer.clone().unwrap();
         if self.index == buffer.len() {
             self.index = 0;
-        } 
+        }
         let idx = self.index;
         self.index += 1;
         self.last_offer = buffer[idx].clone();
@@ -700,7 +717,7 @@ impl AutoComplete {
     }
     pub fn next_command_offer(&mut self, search_key: String) -> Option<String> {
         if self.command_offer_buffer.is_none() {
-            let mut offers :Vec<String> = Vec::new();
+            let mut offers: Vec<String> = Vec::new();
 
             let command_list = &self.command_list;
 
@@ -710,7 +727,7 @@ impl AutoComplete {
                 }
             }
             if offers.is_empty() {
-                return None
+                return None;
             }
             self.command_offer_buffer = Some(offers);
             self.search_key = search_key;
@@ -718,11 +735,10 @@ impl AutoComplete {
         let buffer = self.command_offer_buffer.clone().unwrap();
         if self.index == buffer.len() {
             self.index = 0;
-        } 
+        }
         let idx = self.index;
         self.index += 1;
         self.last_command_offer = buffer[idx].clone();
         Some(buffer[idx].clone())
     }
-
 }

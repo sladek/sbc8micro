@@ -1,24 +1,34 @@
-pub mod i8251a;
-pub mod memory;
-pub mod serial;
-pub mod isbc202;
-pub mod isbc201;
-pub mod fdhdc;
-pub mod rdr_pun;
 pub mod conf_switch;
-use crate::memory::{MemCell};
+pub mod fdhdc;
+pub mod i8251a;
+pub mod isbc201;
+pub mod isbc202;
+pub mod memory;
+pub mod rdr_pun;
+pub mod serial;
+use crate::memory::MemCell;
 use crate::memory::dma::Dma;
 
 pub trait IoPort {
-    // memory: &mut [MemCell] is sometimes required if there is a need to access CPU memory via DMA 
-    fn write_to_address(&mut self, memory: &mut [MemCell], address: u8, data: u8) -> Result<Option<Dma>, ErrorIndicators>;
-    fn write_to_memory_address(&mut self, memory: &mut [MemCell], address: u16, data: u8) -> Result<Option<Dma>, ErrorIndicators>;
+    // memory: &mut [MemCell] is sometimes required if there is a need to access CPU memory via DMA
+    fn write_to_address(
+        &mut self,
+        memory: &mut [MemCell],
+        address: u8,
+        data: u8,
+    ) -> Result<Option<Dma>, ErrorIndicators>;
+    fn write_to_memory_address(
+        &mut self,
+        memory: &mut [MemCell],
+        address: u16,
+        data: u8,
+    ) -> Result<Option<Dma>, ErrorIndicators>;
     fn read_from_address(&mut self, address: u8) -> Option<u8>;
     fn read_from_mem_address(&mut self, address: u16) -> Option<u8>;
     fn get_base_address(&self) -> Option<u8>;
     fn get_memory_base_address(&self) -> Option<u16>;
     /// port offsets
-    /// 
+    ///
     /// Contains an array of addresses that this io occupies. Let's say i8251 usart has data port and status port
     /// so it occupies 2 addresses: base address an base address+1 so the offset is [0, 1] on the other hand
     /// iSBC202 disk controller occupies 5 addresses, but this is not continuous range. instead it is like this:

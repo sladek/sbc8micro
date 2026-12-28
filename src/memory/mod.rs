@@ -1,13 +1,13 @@
 //! Generic memory implementation
 pub mod dma;
 use crate::io::IoPort;
+use crate::memory::dma::Dma;
 use crate::ui::app::AppState;
 use intelhex::IntelHexFile;
 use intelhex::file::RecordType;
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::{Error, Read};
-use crate::memory::dma::Dma;
 
 pub const CAPACITY: usize = 0x10000;
 
@@ -70,8 +70,12 @@ impl Memory {
                     let index = (address + *i as u16) as usize;
                     match self.data[index] {
                         MemCell::Io(_) => {
-                            return Err(format!("ERROR - Address 0x{:02X} is already in use", address).to_string());
-                        },
+                            return Err(format!(
+                                "ERROR - Address 0x{:02X} is already in use",
+                                address
+                            )
+                            .to_string());
+                        }
                         MemCell::Memory(_) => {
                             self.data[index] = MemCell::Io(address);
                         }
@@ -137,7 +141,9 @@ impl Memory {
         match self.data[address as usize] {
             MemCell::Memory(_) => {
                 // If read only just return
-                if self.read_only[address as usize] { return};
+                if self.read_only[address as usize] {
+                    return;
+                };
                 self.data[address as usize] = MemCell::Memory(value);
             }
             MemCell::Io(addr) => {
@@ -178,7 +184,7 @@ impl Memory {
     /// This is used by the CPU like mos6502
     pub fn write_byte_zero_page(&mut self, addr: u8, value: u8) {
         self.write_byte(addr as u16, value);
-   }
+    }
     /// Reads a word from zero_page [0, 0xff]
     ///
     /// Address is only 8bit long so it can read a data from address range of 0x00 .. 0xff.
@@ -322,10 +328,10 @@ impl Memory {
         hex_dump
     }
     /// Process Dma requests
-    /// 
+    ///
     /// Takes the Dma as a parameter and if there are DmaRequests process them. (Puts them unto CPU's RAM)
     pub fn process_dma(&mut self, dma: Option<Dma>) -> Result<(), String> {
-        if let Some(dma) = dma  {
+        if let Some(dma) = dma {
             for data in dma.get_requests() {
                 let mut address = data.get_address();
                 data.get_data().iter().for_each(|value| {

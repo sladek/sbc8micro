@@ -2,7 +2,7 @@ use crate::disk::Utils;
 use crate::ui::app::App;
 use crate::ui::app::AppState;
 
-pub struct Imd2Raw{}
+pub struct Imd2Raw {}
 
 impl Imd2Raw {
     pub fn imd2raw(app: &mut App, command: Vec<&str>) -> Result<AppState, String> {
@@ -13,10 +13,10 @@ impl Imd2Raw {
                 source_filename = command[1].to_string();
                 destination_filename = source_filename.clone();
                 if destination_filename.to_ascii_uppercase().ends_with(".IMD") {
-                    destination_filename = destination_filename[.. destination_filename.len()-4].to_string();
+                    destination_filename =
+                        destination_filename[..destination_filename.len() - 4].to_string();
                     destination_filename.push_str(".raw");
-                }
-                else {
+                } else {
                     destination_filename.push_str(".raw");
                 }
             }
@@ -36,9 +36,7 @@ impl Imd2Raw {
                 app.messages.push(report);
                 Ok(AppState::Home)
             }
-            Err(err) => {
-                Err(format!("Error - {:?}", err.to_string()))
-            }
-        }       
+            Err(err) => Err(format!("Error - {:?}", err.to_string())),
+        }
     }
 }

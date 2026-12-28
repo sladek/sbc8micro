@@ -35,15 +35,15 @@
 //! A = 00, X = FF<br/>
 //! Flags: Z=false, N=true
 //!
+use crate::bootloader::Bootloader;
 use crate::cpu::{CpuUi, Reg};
 use crate::debugger::Breakpoints;
 use crate::disassembler::mos6502_opcode_consts::*;
 use crate::io::memory;
 use crate::memory::Memory;
 use crate::status::mos6502;
-use crate::bootloader::Bootloader;
 
-const ONE_CYCLE:u16 = 0xff;
+const ONE_CYCLE: u16 = 0xff;
 
 /// Internal registers and flags for MOS6502 CPU
 #[derive(Default)]
@@ -78,12 +78,14 @@ pub struct Cpu {
     /// useful when playing games.
     /// If the value is 0 CPU runs "at full speed".
     pub empty_cycles: u8,
+    /// Ctrl+C pressed flag
+    pub ctrl_c_pressed: Arc<AtomicBool>,
 }
 
 impl Cpu {
     /// Returns initialised instance of MOS6502 CPU
     pub fn new() -> Self {
-        Self {
+        let cpu = Self {
             a: 0,
             x: 0,
             y: 0,
@@ -96,8 +98,16 @@ impl Cpu {
             debug: true,
             bootloader: None,
             hlt_code: 0x02,
-            empty_cycles: 0
-        }
+            empty_cycles: 0,
+            ctrl_c_pressed: Arc::new(AtomicBool::new(false)),
+        };
+        // Set Ctrl+C handler
+        let r = cpu.ctrl_c_pressed.clone();
+        ctrlc::set_handler(move || {
+            r.store(true, Ordering::SeqCst);
+        })
+        .expect("Error setting Ctrl+C handler");
+        cpu
     }
     pub fn get_cpu_ui() -> Option<Box<dyn CpuUi>> {
         Some(Box::new(Self::new()))
@@ -1612,7 +1622,7 @@ impl Cpu {
             STX_ABS => {
                 let addr = self.read_immediate_word();
                 self.memory.borrow_mut().write_byte(addr, self.x);
-               disasm = dbg!("{}STX ${:02X}", self.code_to_str(2), addr);
+                disasm = dbg!("{}STX ${:02X}", self.code_to_str(2), addr);
             }
             // STY zp
             STY_ZP => {
@@ -1686,16 +1696,13 @@ use crate::disassembler::mos6502::disassemble;
 use crate::disassembler::mos6502::load_opcodes_table;
 use std::cell::RefCell;
 use std::rc::Rc;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 impl CpuUi for Cpu {
     fn memory_dump(&mut self, start: u16, end: u16) -> Vec<String> {
         self.memory.borrow_mut().hex_dump(start, end)
     }
-    /*
-        fn get_memory(&mut self) -> &mut Memory {
-            &mut self.memory
-        }
-    */
     fn get_memory(&mut self) -> RefMut<'_, Memory> {
         self.memory.borrow_mut()
     }
@@ -1772,37 +1779,44 @@ impl CpuUi for Cpu {
         self.hlt_code = hlt;
     }
     /// Run from PC
-    /// 
+    ///
     /// Runs from PC. Breaks when it reaches predefined HLT instruction
-    fn run(&mut self, pc: u16) -> Result<(), String> {
+    fn run(&mut self, pc: u16) -> Result<String, String> {
         self.pc = pc;
         loop {
             let opcode = self.memory.borrow_mut().read_byte(self.pc);
             self.step();
-            // If empty_cycles differs from 0 insert some empty cycles 
+            // If empty_cycles differs from 0 insert some empty cycles
             // to slow down the program execution.
             if self.empty_cycles != 0 {
                 let mut cnt = self.empty_cycles;
                 loop {
-                    if cnt == 0 { break }
+                    if cnt == 0 {
+                        break;
+                    }
                     cnt -= 1;
                     let mut cnt2 = ONE_CYCLE;
                     while cnt2 > 0 {
                         cnt2 -= 1;
                     }
-                };
+                }
             }
             if opcode == self.hlt_code {
                 break;
             }
         }
-        Ok(())
+        Ok("Program halted".to_string())
     }
     fn get_empty_cycles(&self) -> u8 {
         self.empty_cycles
     }
-    fn set_empty_cycles(&mut self, ec:u8) {
+    fn set_empty_cycles(&mut self, ec: u8) {
         self.empty_cycles = ec;
     }
-
+    fn get_ctrl_c_pressed(&mut self) -> bool {
+        self.ctrl_c_pressed.load(Ordering::SeqCst)
+    }
+    fn set_ctrl_c_pressed(&mut self, pressed: bool) {
+        self.ctrl_c_pressed.store(pressed, Ordering::SeqCst);
+    }
 }

@@ -38,16 +38,10 @@ impl Memory {
                     return Err("ERROR - Start address must be lower than end address.".to_string());
                 }
                 let ro_flag: bool = match command[3].to_ascii_uppercase().as_str() {
-                    "TRUE" => {
-                        true
-                    }
-                    "FALSE" => {
-                        false
-                    }
+                    "TRUE" => true,
+                    "FALSE" => false,
                     _ => {
-                        return Err(
-                            "ERROR - Read only flag can only be true or false."
-                                .to_string(),);
+                        return Err("ERROR - Read only flag can only be true or false.".to_string());
                     }
                 };
 
@@ -64,7 +58,7 @@ impl Memory {
         }
         Ok(AppState::Home)
 
-//        }
+        //        }
     }
     /// Dump command
     ///
@@ -78,9 +72,7 @@ impl Memory {
                 let start_addr;
                 let end_addr;
                 let dump: Vec<String> = match command.len() {
-                    1 => {
-                        cpu.memory_dump(app.dump.get_start_address(), app.dump.get_end_address())
-                    }
+                    1 => cpu.memory_dump(app.dump.get_start_address(), app.dump.get_end_address()),
                     2 => {
                         start_addr = Self::from_hex_string(command[1].to_string())?;
                         app.dump.set_start_address(start_addr);
@@ -97,7 +89,9 @@ impl Memory {
                         start_addr = Self::from_hex_string(command[1].to_string())?;
                         end_addr = Self::from_hex_string(command[2].to_string())?;
                         if start_addr > end_addr {
-                            return Err("ERROR - Start address must be lower than end address.".to_string());
+                            return Err(
+                                "ERROR - Start address must be lower than end address.".to_string()
+                            );
                         }
                         app.dump.set_start_address(start_addr);
                         app.dump.set_end_address(end_addr);

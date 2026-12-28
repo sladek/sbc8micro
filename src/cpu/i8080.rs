@@ -25,19 +25,24 @@
 //! assert_eq!(cpu.status.value, 0x06);
 //!```
 
+use crossterm::event::{self, Event, KeyCode, KeyModifiers};
+
+use crate::bootloader::Bootloader;
 use crate::cpu::{CpuUi, Reg};
 use crate::debugger::Breakpoints;
 use crate::disassembler::i8080::disassemble;
+use crate::disassembler::i8080::load_opcodes_table;
 use crate::disassembler::i8080_opcode_consts::*;
 use crate::io;
 use crate::memory::Memory;
 use crate::status::i8080::*;
 use std::cell::{RefCell, RefMut};
 use std::rc::Rc;
-use crate::disassembler::i8080::load_opcodes_table;
-use crate::bootloader::Bootloader;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
-const ONE_CYCLE:u16 = 0x7f;
+const ONE_CYCLE: u16 = 0x7f;
 
 /// CPU registers, flags, counters and memory
 #[derive(Default)]
@@ -86,6 +91,8 @@ pub struct Cpu {
     /// useful when playing games.
     /// If the value is 0 CPU runs "at full speed".
     pub empty_cycles: u8,
+    /// ctrl-c pressed flag. If true, execution of program is interrupted and returns to UI.
+    pub ctrl_c_pressed: Arc<AtomicBool>,
 }
 
 impl Cpu {
@@ -94,7 +101,7 @@ impl Cpu {
     ///
     pub fn new() -> Cpu {
         let memory = Box::new(Rc::new(RefCell::new(Memory::new())));
-        Self {
+        let cpu = Self {
             a: 0,
             b: 0,
             c: 0,
@@ -113,7 +120,22 @@ impl Cpu {
             bootloader: None,
             hlt_code: HLT, // For 8080 we have HLT instruction
             empty_cycles: 0,
-        }
+            ctrl_c_pressed: Arc::new(AtomicBool::new(false)),
+        };
+        // Set Ctrl+C handler
+        let r = cpu.ctrl_c_pressed.clone();
+        std::thread::spawn(move || {
+            loop {
+                if event::poll(Duration::from_millis(100)).is_ok_and(|p| p)
+                    && let Ok(Event::Key(k)) = event::read()
+                    && k.code == KeyCode::Char('c')
+                    && k.modifiers.contains(KeyModifiers::CONTROL)
+                {
+                    r.store(true, Ordering::SeqCst);
+                }
+            }
+        });
+        cpu
     }
     /// Gets cpu for usage in terminal UI.
     pub fn get_cpu_ui() -> Option<Box<dyn CpuUi>> {
@@ -334,7 +356,7 @@ impl Cpu {
         self.set_parity(sum);
     }
     ///
-    ///  ANA, ANI iinstructions clear CARRY but set AC based on bit 3
+    /// ANA, ANI iinstructions clear CARRY but set AC based on bit 3
     /// Some documentation states that ANI clears AC, but it is not true
     /// it is set the same way as ANA. Verified on real HW. (TESLA 8080A)
     ///
@@ -1747,8 +1769,10 @@ impl Cpu {
             SHLD => {
                 let addr = self.read_immediate_word();
                 self.memory.borrow_mut().write_byte(addr, self.l);
-                self.memory.borrow_mut().write_byte(addr.wrapping_add(1), self.h);
-               disasm = dbg!("{}SHLD {:04X}H", self.code_to_str(3), addr);
+                self.memory
+                    .borrow_mut()
+                    .write_byte(addr.wrapping_add(1), self.h);
+                disasm = dbg!("{}SHLD {:04X}H", self.code_to_str(3), addr);
             }
             STA => {
                 let addr = self.read_immediate_word();
@@ -1912,7 +1936,7 @@ impl CpuUi for Cpu {
         let reg_a = self.a;
         self.a = data;
         self.out(address);
-        self.a = reg_a;        
+        self.a = reg_a;
     }
     fn set_bootloader(&mut self, bootloader: Bootloader) {
         self.bootloader = Some(bootloader);
@@ -1927,7 +1951,7 @@ impl CpuUi for Cpu {
         self.hlt_code = hlt;
     }
     /// Reset the CPU
-    /// 
+    ///
     /// Resets the CPU and if bootloader is not specified, sets PC to 0x0000 and starts program.
     /// If bootloader is specified, load bootloader to memory and starts bootloader
     fn reset(&mut self) -> Result<(), String> {
@@ -1935,48 +1959,60 @@ impl CpuUi for Cpu {
         let mut pc: u16 = 0x0000u16;
         if let Some(bootloader) = &self.bootloader {
             // Load bootloader and set pc to its start address
-            match self.memory.borrow_mut().load_data_from_intelhex_file(&bootloader.get_filename()){
-                Ok(region) => {
-                    pc = region.start
-                }
+            match self
+                .memory
+                .borrow_mut()
+                .load_data_from_intelhex_file(&bootloader.get_filename())
+            {
+                Ok(region) => pc = region.start,
                 Err(err) => {
                     return Err(err.to_string());
                 }
             }
         }
-        // And start the code 
+        // And start the code
         self.run(pc)?;
         Ok(())
     }
     /// Run from PC
-    /// 
-    /// Runs from PC. Breaks when it reaches predefined HLT instruction
-    fn run(&mut self, pc: u16) -> Result<(), String> {
+    ///
+    /// Runs from PC. Breaks when it reaches predefined HLT instruction or Ctrl+C is pressed. If empty_cycles differs from 0,
+    /// inserts some empty cycles to slow down program execution.
+    fn run(&mut self, pc: u16) -> Result<String, String> {
+        let msg;
         self.pc = pc;
+        self.set_ctrl_c_pressed(false);
         loop {
+            if self.ctrl_c_pressed.load(Ordering::SeqCst) {
+                msg = "Program execution stopped by Ctrl+C.".to_string();
+                break;
+            }
             let opcode = self.memory.borrow_mut().read_byte(self.pc);
             self.step();
-            // If empty_cycles differs from 0 insert some empty cycles 
+            // If empty_cycles differs from 0 insert some empty cycles
             // to slow down program execution.
             if self.empty_cycles != 0 {
                 let mut cnt = self.empty_cycles;
                 loop {
-                    if cnt == 0 { break }
+                    if cnt == 0 {
+                        break;
+                    }
                     cnt -= 1;
                     let mut cnt2 = ONE_CYCLE;
                     while cnt2 > 0 {
                         cnt2 -= 1;
                     }
-                };
+                }
             }
             if opcode == self.hlt_code {
+                msg = "Program execution halted.".to_string();
                 break;
             }
         }
-        Ok(())
+        Ok(msg)
     }
     /// Display a number of empty cycles
-    /// 
+    ///
     /// Displays a number of empty cycles inserted to the execution of each instruction
     /// One cycle is an loop of decrement from a variable defined by ONE_CYCLE constant.
     /// It depends on a speed of host CPU.
@@ -1984,11 +2020,18 @@ impl CpuUi for Cpu {
         self.empty_cycles
     }
     /// Set a number of empty cycles
-    /// 
+    ///
     /// Sets a number of empty cycles inserted to the execution of each instruction
     /// One cycle is an loop of decrement from a variable defined by ONE_CYCLE constant.
     /// It depends on a speed of host CPU.
-    fn set_empty_cycles(&mut self, ec:u8) {
+    fn set_empty_cycles(&mut self, ec: u8) {
         self.empty_cycles = ec;
+    }
+    /// Check if Ctrl+C was pressed
+    fn get_ctrl_c_pressed(&mut self) -> bool {
+        self.ctrl_c_pressed.load(Ordering::SeqCst)
+    }
+    fn set_ctrl_c_pressed(&mut self, pressed: bool) {
+        self.ctrl_c_pressed.store(pressed, Ordering::SeqCst);
     }
 }

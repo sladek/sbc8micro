@@ -16,7 +16,8 @@ impl Load {
         }
         if command.len() < 3 {
             app.messages.push(
-                "ERROR - Invalid number of parameters. Usage: load <start address> <file name>".to_string(),
+                "ERROR - Invalid number of parameters. Usage: load <start address> <file name>"
+                    .to_string(),
             );
             return Ok(AppState::Home);
         }

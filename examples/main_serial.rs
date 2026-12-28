@@ -1,12 +1,15 @@
 //! Serial port example
-//! 
+//!
 //! Exposes COM3 and waits for input from terminal. On every key press it sends back string "@ABCDEFGHIJKLMNOPQRST"
 //! It doesn't involve any assembly code from CPU. This example is built to test a capability of serial port 8251A simulation
-//! 
-use sbc8micro::{io::{
-    i8251a::{Async8251, BaudRateFactor, CharacterLength, Control, Status, StopBits},
-    memory::IoMemory,
-}, memory::MemCell};
+//!
+use sbc8micro::{
+    io::{
+        i8251a::{Async8251, BaudRateFactor, CharacterLength, Control, Status, StopBits},
+        memory::IoMemory,
+    },
+    memory::MemCell,
+};
 use serialport::Parity;
 
 fn main() {

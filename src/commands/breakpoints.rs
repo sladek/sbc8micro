@@ -29,17 +29,18 @@ impl Breakpoint {
                 }
                 let address = Memory::from_hex_string(command[1].to_string())?;
                 cpu.set_breakpoints(address)?;
-//      
-//                match Memory::from_hex_string(command[1].to_string()) {
-//                    Ok(address) => {
-//                        cpu.set_breakpoints(address)?;
-//                    }
-//                    Err(err) => return Err(err),
-//                }
+                //
+                //                match Memory::from_hex_string(command[1].to_string()) {
+                //                    Ok(address) => {
+                //                        cpu.set_breakpoints(address)?;
+                //                    }
+                //                    Err(err) => return Err(err),
+                //                }
             }
             _ => {
-                app.messages
-                    .push("ERROR - Invalid number of arguments: Usage: b or b <address>".to_string());
+                app.messages.push(
+                    "ERROR - Invalid number of arguments: Usage: b or b <address>".to_string(),
+                );
             }
         }
         Ok(AppState::Home)

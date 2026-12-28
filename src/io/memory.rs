@@ -41,7 +41,10 @@ impl IoMemory {
                 for i in offset {
                     let index = (address + *i) as usize;
                     if self.port_map[index].is_some() {
-                        return Err(format!("ERROR - Address 0x{:02X} is already in use", address));
+                        return Err(format!(
+                            "ERROR - Address 0x{:02X} is already in use",
+                            address
+                        ));
                     }
                     self.port_map[index] = Some(address);
                 }
@@ -58,26 +61,25 @@ impl IoMemory {
     pub fn read(&mut self, address: u8) -> u8 {
         if let Some(base_address) = self.port_map[address as usize]
             && let Some(port) = self.ports.get_mut(&base_address)
-            && let Some(data) = port.read_from_address(address) {
-                return data;
+            && let Some(data) = port.read_from_address(address)
+        {
+            return data;
         };
-        if self.data_pull_up {
-            0xFF
-        } else {
-            0x00
-        }
+        if self.data_pull_up { 0xFF } else { 0x00 }
     }
     /// Writes data to specific io address
     ///
     /// Writes data to specific io address. As in real system, it doesn't indicate success or failure
     /// and it is on the user to make sure that periferal exist on that address.
-    pub fn write(&mut self, memory: &mut [MemCell], address: u8, data: u8) -> Option<Dma>{
+    pub fn write(&mut self, memory: &mut [MemCell], address: u8, data: u8) -> Option<Dma> {
         if let Some(base_address) = self.port_map[address as usize]
             && let Some(port) = self.ports.get_mut(&base_address)
         {
-            port.write_to_address( memory, address, data).unwrap_or_default()
+            port.write_to_address(memory, address, data)
+                .unwrap_or_default()
+        } else {
+            None
         }
-        else {None}
     }
 
     /// Gets io port info
@@ -98,8 +100,8 @@ impl IoMemory {
         &mut self.ports
     }
     /// Sets pull up resistors ON or OFF.
-    /// 
-    /// By default, pull up resistors are disabled, so the value read from unmapped ports is 0x00. 
+    ///
+    /// By default, pull up resistors are disabled, so the value read from unmapped ports is 0x00.
     /// If pull up resistors are enabled, the value read from unmapped ports is 0xFF.
     pub fn set_pull_up_resistors(&mut self, enabled: bool) {
         self.data_pull_up = enabled;
@@ -177,7 +179,12 @@ impl IoPort for DummyIo {
         }
         None
     }
-    fn write_to_address(&mut self, _memory: &mut [MemCell], address: u8, data: u8) -> Result<Option<Dma>, ErrorIndicators> {
+    fn write_to_address(
+        &mut self,
+        _memory: &mut [MemCell],
+        address: u8,
+        data: u8,
+    ) -> Result<Option<Dma>, ErrorIndicators> {
         let offset_data = self.ports_offset[0];
         let offset_control = self.ports_offset[1];
         if address == self.base_address + offset_data {
@@ -196,7 +203,12 @@ impl IoPort for DummyIo {
         }
         Ok(None)
     }
-    fn write_to_memory_address(&mut self, _memory: &mut [MemCell], address: u16, data: u8) -> Result<Option<Dma>, ErrorIndicators> {
+    fn write_to_memory_address(
+        &mut self,
+        _memory: &mut [MemCell],
+        address: u16,
+        data: u8,
+    ) -> Result<Option<Dma>, ErrorIndicators> {
         let offset_data = self.ports_offset[0];
         let offset_control = self.ports_offset[1];
         if address == self.memory_base_addres + offset_data as u16 {
@@ -232,7 +244,10 @@ impl IoPort for DummyIo {
 #[cfg(test)]
 mod tests {
 
-    use crate::{io::memory::{DummyIo, IoMemory}, memory::MemCell};
+    use crate::{
+        io::memory::{DummyIo, IoMemory},
+        memory::MemCell,
+    };
 
     #[test]
     /// Test of dummy interface
@@ -260,7 +275,7 @@ mod tests {
         let control: u8 = 0xaa;
         let mut memory = IoMemory::new();
         let _ = memory.map_port(Box::new(DummyIo::new()));
-        let cpu_memory = &mut[MemCell::Memory(0x00)]; // Empty memory as it is not used in this interface
+        let cpu_memory = &mut [MemCell::Memory(0x00)]; // Empty memory as it is not used in this interface
         memory.write(cpu_memory, address_data, data);
         memory.write(cpu_memory, address_control, control);
         let mut result = memory.read(address_data);
@@ -288,11 +303,10 @@ mod tests {
     fn test_io_memory_pull_up() {
         let address_data = 0xF0u8;
         let mut memory = IoMemory::new();
-         let mut result = memory.read(address_data);
+        let mut result = memory.read(address_data);
         assert_eq!(0x00, result);
         memory.set_pull_up_resistors(true);
         result = memory.read(address_data);
         assert_eq!(0xFF, result);
     }
-
 }

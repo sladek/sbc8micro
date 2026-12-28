@@ -1,12 +1,12 @@
 //! Single side single density 8" floppy disk emulator
 //!
-//! This is an emulation of single side single density 8" floppy disk as used by Intellec MDS-800 system 
+//! This is an emulation of single side single density 8" floppy disk as used by Intellec MDS-800 system
 //! which then can be used for running disk operating system like CP/M 80 in sbc8micro emulator
+use crate::disk::Disk;
+use crate::disk::Result;
+use crate::io::ErrorIndicators;
 use std::fs::File;
 use std::io::{ErrorKind, Write};
-use crate::io::ErrorIndicators;
-use crate::disk::Result;
-use crate::disk::Disk;
 
 // Floppy disk file
 pub struct Floppy {
@@ -26,7 +26,7 @@ impl Floppy {
                     return Err(ErrorIndicators::NotReady);
                 };
                 file
-            },
+            }
             Err(err) => {
                 if err.kind() == ErrorKind::NotFound {
                     is_new = true;
@@ -41,9 +41,7 @@ impl Floppy {
                             drop(file);
                             // And reopen it again
                             match Self::open_file_image(name, read_only) {
-                                Ok(file) => {
-                                    file
-                                }
+                                Ok(file) => file,
                                 Err(_) => {
                                     return Err(ErrorIndicators::NotReady);
                                 }
@@ -69,7 +67,6 @@ impl Floppy {
             if format_result.is_err() {
                 return Err(format_result.err().unwrap());
             }
-
         };
         Ok(floppy)
     }
@@ -97,15 +94,18 @@ impl Disk for Floppy {
 }
 #[cfg(test)]
 mod tests {
-    use std::fs;
-    use crate::disk::{Sector, ssdd8fd::{ErrorIndicators, Floppy}};
     use crate::disk::Disk;
+    use crate::disk::{
+        Sector,
+        ssdd8fd::{ErrorIndicators, Floppy},
+    };
+    use std::fs;
 
     fn init_disk(file_name: &str) {
         _ = fs::remove_file(file_name);
         // Let's create new floppy image and format
         _ = Floppy::new(file_name, false).unwrap().format();
-    }    
+    }
     fn remove_disk(file_name: &str) {
         _ = fs::remove_file(file_name);
     }

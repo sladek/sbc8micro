@@ -41,16 +41,20 @@ impl Help<HelpItem> {
         false
     }
     /// Return list of all commands
-    /// 
+    ///
     /// Parses the help yaml file and returns list of all commands
     pub fn items_list() -> Vec<String> {
-      let help_items:Vec<HelpItem> = serde_json::from_str(HELP).unwrap();
-      let mut list:Vec<String> = Vec::new();
-      for item in help_items {
-        let mut it:Vec<String> = item.command.split('|').map(|item| { item.trim().to_string()}).collect();
-        list.append(&mut it);
-      }
-      list
+        let help_items: Vec<HelpItem> = serde_json::from_str(HELP).unwrap();
+        let mut list: Vec<String> = Vec::new();
+        for item in help_items {
+            let mut it: Vec<String> = item
+                .command
+                .split('|')
+                .map(|item| item.trim().to_string())
+                .collect();
+            list.append(&mut it);
+        }
+        list
     }
 }
 
@@ -153,7 +157,7 @@ pub static HELP: &str = r#"
     "examples": "\\n    fdhdc 0x78 cpm.dsk\\n    disk_controller 0x78 cpm.dsk[ro] asm.dsk\\n    fdhdc M0x1234 cpm.dsk\\n    disk_controller M0x1234 cpm.dsk[RO] plm.dsk data1.dsk data2.dsk\\n Note: Address can be defined as <address 8bit> if mapped to io memory or as M<address 16bit> if mapped to cpu's memory.\\n       File name can have a suffix [ro] or [RO] (not case sensitive) to indicate that the disk will be mounted as read only.\\n       The controller can be used without any disk defined. This is usefull in the cases when booting to Monitor (ISIS II os)\\n       or BASIC for the case that no floppy is present."
   },
   {
-    "command": "g | go",
+    "command": "g | go | run | execute | ex",
     "description": "Starts a programm from an address defined in PC register or as a parameter on command line.",
     "usage": "g [address] or go [address]",
     "examples": "Multiple hexadecimal representations are allowed like decimal (1234), intel (0abcdh), mos6502 ($abcd) and modern (0xabcd)\\n    g\\n    g 0x1000\\n    go\\n    go $1000\\n Note: This command can be used for debugging as it checks keyboard input and exits on CTRL-C. It can slow the execution.\\n       For full speed execution use run command. But in this case it can be interrupted only on predefined HLT instruction."
@@ -271,12 +275,6 @@ pub static HELP: &str = r#"
     "description": "Sets read only region of RAM.",
     "usage": "ro <start address> <end address> [true/false] or read_only <start address> <end address> [true/false]",
     "examples": "\\n    ro 0x1000 0x2000\\n    read_only 0x1000 0x2000\\n    ro 0x1000 0x2000 true\\n    read_only 0x1000 0x2000 false\\n Note: When read only flag is set to false, the memory becomes writable again."
-  },
-  {
-    "command": "run",
-    "description": "Starts a programm from an address defined in PC register or as a parameter on command line.",
-    "usage": "run [address]",
-    "examples": "Multiple hexadecimal representations are allowed like decimal (1234), intel (0abcdh), mos6502 ($abcd) and modern (0xabcd)\\n    run\\n    run 0x1000\\n Note: This command can be used to start execution at full speed. It doesn't check keyboard input and cannot exit on CTRL-C.\\n       But it can be interrupted on predefined HLT instruction."
   },
   {
     "command": "ser | serial",

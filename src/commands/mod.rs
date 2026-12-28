@@ -1,30 +1,30 @@
 //! Command processor
 
 use crate::ui::app::AppState;
+pub mod bootloader;
 pub mod breakpoints;
 pub mod command;
+pub mod conf_switch;
 pub mod cpu;
 pub mod dev;
 pub mod directory;
 pub mod disasm;
+pub mod fdcdd;
+pub mod fdcsd;
+pub mod fdhdc;
 pub mod help;
+pub mod hex_bin;
+pub mod ihex;
+pub mod imd2raw;
+pub mod io;
 pub mod load;
 pub mod memory;
 pub mod opcodes;
-pub mod registers;
-pub mod serial;
-pub mod fdcsd;
-pub mod fdcdd;
-pub mod fdhdc;
-pub mod script;
-pub mod io;
-pub mod rdr_pun;
-pub mod ihex;
-pub mod bootloader;
-pub mod hex_bin;
-pub mod conf_switch;
-pub mod imd2raw;
 pub mod raw2dsk;
+pub mod rdr_pun;
+pub mod registers;
+pub mod script;
+pub mod serial;
 
 pub const CPU_LIST: &str = "i8080 | 8080 | mos6502 | 6502";
 pub const MIN_MEMORY_RANGE: u16 = 1;

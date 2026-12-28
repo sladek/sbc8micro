@@ -166,7 +166,7 @@ impl Serial {
     }
     /// Write a data to serial port
     ///
-    /// Writes a data to serial port 
+    /// Writes a data to serial port
     pub fn write_data(&mut self, data: u8) -> Result<(), Error> {
         //        self.out_buffer[0] = data;
         let buffer = [data];
