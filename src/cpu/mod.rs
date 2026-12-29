@@ -1,10 +1,19 @@
 //! Provides a code for specific CPU
+use crossterm::event;
+use crossterm::event::Event;
+use crossterm::event::KeyCode;
+use crossterm::event::KeyModifiers;
+
 use crate::bootloader::Bootloader;
 use crate::io::memory;
 use crate::memory::Memory;
 use std::cell::RefCell;
 use std::cell::RefMut;
 use std::rc::Rc;
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
+use std::sync::atomic::Ordering;
+use std::time::Duration;
 
 pub mod i8080;
 pub mod i8080_tests;
@@ -76,11 +85,85 @@ pub trait CpuUi {
     fn get_bootloader(&mut self) -> Option<Bootloader>;
     fn get_hlt(&self) -> u8;
     fn set_hlt(&mut self, hlt: u8);
-    fn run(&mut self, pc: u16) -> Result<String, String>;
+    /// Get duration of one cycle in ONE_CYCLE units
+    fn get_one_cycle_duration(&self) -> u16;
+    fn run(&mut self, pc: u16) -> Result<String, String> {
+        let msg;
+        self.set_pc(pc);
+        let ctrl_c_pressed = Arc::new(AtomicBool::new(false));
+        let r = ctrl_c_pressed.clone();
+        std::thread::spawn(move || {
+            loop {
+                if r.load(Ordering::SeqCst) {
+                    break; // CTRL-C already pressed, end the thread
+                }
+                if event::poll(Duration::from_millis(100)).is_ok_and(|p| p)
+                    && let Ok(Event::Key(k)) = event::read()
+                    && k.code == KeyCode::Char('c')
+                    && k.modifiers.contains(KeyModifiers::CONTROL)
+                {
+                    r.store(true, Ordering::SeqCst);
+                    break; // CTRL-C pressed, end the thread
+                }
+            }
+        });
+        loop {
+            if ctrl_c_pressed.load(Ordering::SeqCst) {
+                msg = "Program execution stopped by Ctrl+C.".to_string();
+                break;
+            }
+            let pc = self.get_pc();
+            let opcode = self.get_memory().read_byte(pc);
+            //            let opcode = self.memory.borrow_mut().read_byte(self.pc);
+            self.one_step();
+            // If empty_cycles differs from 0 insert some empty cycles
+            // to slow down program execution.
+            let empty_cycles = self.get_empty_cycles();
+            if empty_cycles != 0 {
+                let mut cnt = empty_cycles;
+                loop {
+                    if cnt == 0 {
+                        break;
+                    }
+                    cnt -= 1;
+                    let mut cnt2 = self.get_one_cycle_duration();
+                    while cnt2 > 0 {
+                        cnt2 -= 1;
+                    }
+                }
+            }
+            if opcode == self.get_hlt() {
+                msg = "Program execution halted.".to_string();
+                break;
+            }
+        }
+        Ok(msg)
+    }
+
     fn get_empty_cycles(&self) -> u8;
     fn set_empty_cycles(&mut self, ec: u8);
     fn get_ctrl_c_pressed(&mut self) -> bool;
     fn set_ctrl_c_pressed(&mut self, pressed: bool);
+    fn set_ctrl_c_handler(&mut self, ctrl_c_flag: Arc<AtomicBool>) -> Result<(), String> {
+        //        let r = self.get_ctrl_c_pressed().clone();
+        self.set_ctrl_c_pressed(false);
+        std::thread::spawn(move || {
+            loop {
+                if ctrl_c_flag.load(Ordering::SeqCst) {
+                    break; // CTRL-C already pressed, end the thread
+                }
+                if event::poll(Duration::from_millis(100)).is_ok_and(|p| p)
+                    && let Ok(Event::Key(k)) = event::read()
+                    && k.code == KeyCode::Char('c')
+                    && k.modifiers.contains(KeyModifiers::CONTROL)
+                {
+                    ctrl_c_flag.store(true, Ordering::SeqCst);
+                    break; // CTRL-C pressed, end the thread
+                }
+            }
+        });
+        Ok(())
+    }
 }
 
 pub enum Reg {

@@ -25,8 +25,6 @@
 //! assert_eq!(cpu.status.value, 0x06);
 //!```
 
-use crossterm::event::{self, Event, KeyCode, KeyModifiers};
-
 use crate::bootloader::Bootloader;
 use crate::cpu::{CpuUi, Reg};
 use crate::debugger::Breakpoints;
@@ -40,7 +38,6 @@ use std::cell::{RefCell, RefMut};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
 
 const ONE_CYCLE: u16 = 0x7f;
 
@@ -122,19 +119,25 @@ impl Cpu {
             empty_cycles: 0,
             ctrl_c_pressed: Arc::new(AtomicBool::new(false)),
         };
-        // Set Ctrl+C handler
-        let r = cpu.ctrl_c_pressed.clone();
-        std::thread::spawn(move || {
-            loop {
-                if event::poll(Duration::from_millis(100)).is_ok_and(|p| p)
-                    && let Ok(Event::Key(k)) = event::read()
-                    && k.code == KeyCode::Char('c')
-                    && k.modifiers.contains(KeyModifiers::CONTROL)
-                {
-                    r.store(true, Ordering::SeqCst);
-                }
-            }
-        });
+        /*
+                // Set Ctrl+C handler
+                let r = cpu.ctrl_c_pressed.clone();
+                std::thread::spawn(move || {
+                    loop {
+                        if r.load(Ordering::SeqCst) {
+                            break; // CTRL-C already pressed, end the thread
+                        }
+                        if event::poll(Duration::from_millis(100)).is_ok_and(|p| p)
+                            && let Ok(Event::Key(k)) = event::read()
+                            && k.code == KeyCode::Char('c')
+                            && k.modifiers.contains(KeyModifiers::CONTROL)
+                        {
+                            r.store(true, Ordering::SeqCst);
+                            break; // CTRL-C pressed, end the thread
+                        }
+                    }
+                });
+        */
         cpu
     }
     /// Gets cpu for usage in terminal UI.
@@ -1974,43 +1977,6 @@ impl CpuUi for Cpu {
         self.run(pc)?;
         Ok(())
     }
-    /// Run from PC
-    ///
-    /// Runs from PC. Breaks when it reaches predefined HLT instruction or Ctrl+C is pressed. If empty_cycles differs from 0,
-    /// inserts some empty cycles to slow down program execution.
-    fn run(&mut self, pc: u16) -> Result<String, String> {
-        let msg;
-        self.pc = pc;
-        self.set_ctrl_c_pressed(false);
-        loop {
-            if self.ctrl_c_pressed.load(Ordering::SeqCst) {
-                msg = "Program execution stopped by Ctrl+C.".to_string();
-                break;
-            }
-            let opcode = self.memory.borrow_mut().read_byte(self.pc);
-            self.step();
-            // If empty_cycles differs from 0 insert some empty cycles
-            // to slow down program execution.
-            if self.empty_cycles != 0 {
-                let mut cnt = self.empty_cycles;
-                loop {
-                    if cnt == 0 {
-                        break;
-                    }
-                    cnt -= 1;
-                    let mut cnt2 = ONE_CYCLE;
-                    while cnt2 > 0 {
-                        cnt2 -= 1;
-                    }
-                }
-            }
-            if opcode == self.hlt_code {
-                msg = "Program execution halted.".to_string();
-                break;
-            }
-        }
-        Ok(msg)
-    }
     /// Display a number of empty cycles
     ///
     /// Displays a number of empty cycles inserted to the execution of each instruction
@@ -2033,5 +1999,8 @@ impl CpuUi for Cpu {
     }
     fn set_ctrl_c_pressed(&mut self, pressed: bool) {
         self.ctrl_c_pressed.store(pressed, Ordering::SeqCst);
+    }
+    fn get_one_cycle_duration(&self) -> u16 {
+        ONE_CYCLE
     }
 }

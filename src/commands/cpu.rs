@@ -2,10 +2,6 @@ use crate::commands::memory::Memory;
 use crate::commands::{CPU_LIST, cpu_not_set_error};
 use crate::cpu;
 use crate::ui::app::{App, AppState};
-use crossterm::event;
-use crossterm::event::{Event, KeyCode, KeyEventKind, KeyModifiers, poll};
-
-use std::time::Duration;
 
 pub struct Cpu {}
 

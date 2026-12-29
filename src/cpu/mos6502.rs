@@ -1778,35 +1778,6 @@ impl CpuUi for Cpu {
     fn set_hlt(&mut self, hlt: u8) {
         self.hlt_code = hlt;
     }
-    /// Run from PC
-    ///
-    /// Runs from PC. Breaks when it reaches predefined HLT instruction
-    fn run(&mut self, pc: u16) -> Result<String, String> {
-        self.pc = pc;
-        loop {
-            let opcode = self.memory.borrow_mut().read_byte(self.pc);
-            self.step();
-            // If empty_cycles differs from 0 insert some empty cycles
-            // to slow down the program execution.
-            if self.empty_cycles != 0 {
-                let mut cnt = self.empty_cycles;
-                loop {
-                    if cnt == 0 {
-                        break;
-                    }
-                    cnt -= 1;
-                    let mut cnt2 = ONE_CYCLE;
-                    while cnt2 > 0 {
-                        cnt2 -= 1;
-                    }
-                }
-            }
-            if opcode == self.hlt_code {
-                break;
-            }
-        }
-        Ok("Program halted".to_string())
-    }
     fn get_empty_cycles(&self) -> u8 {
         self.empty_cycles
     }
@@ -1818,5 +1789,8 @@ impl CpuUi for Cpu {
     }
     fn set_ctrl_c_pressed(&mut self, pressed: bool) {
         self.ctrl_c_pressed.store(pressed, Ordering::SeqCst);
+    }
+    fn get_one_cycle_duration(&self) -> u16 {
+        ONE_CYCLE
     }
 }
