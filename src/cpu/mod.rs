@@ -14,11 +14,14 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
+use std::time::Instant;
 
 pub mod i8080;
 pub mod i8080_tests;
 pub mod mos6502;
 pub mod mos6502_tests;
+
+const ONE_CYCLE: u16 = 100; // 100 nanoseconds per cycle, which is 10 MHz clock speed  
 
 #[derive(PartialEq, Clone)]
 pub enum Cpu {
@@ -85,13 +88,13 @@ pub trait CpuUi {
     fn get_bootloader(&mut self) -> Option<Bootloader>;
     fn get_hlt(&self) -> u8;
     fn set_hlt(&mut self, hlt: u8);
-    /// Get duration of one cycle in ONE_CYCLE units
-    fn get_one_cycle_duration(&self) -> u16;
+    // Get duration of one cycle in ONE_CYCLE units
     fn run(&mut self, pc: u16) -> Result<String, String> {
         let msg;
         self.set_pc(pc);
         let ctrl_c_pressed = Arc::new(AtomicBool::new(false));
         let r = ctrl_c_pressed.clone();
+        // Spawn a thread to listen for Ctrl+C key press
         std::thread::spawn(move || {
             loop {
                 if r.load(Ordering::SeqCst) {
@@ -120,17 +123,9 @@ pub trait CpuUi {
             // to slow down program execution.
             let empty_cycles = self.get_empty_cycles();
             if empty_cycles != 0 {
-                let mut cnt = empty_cycles;
-                loop {
-                    if cnt == 0 {
-                        break;
-                    }
-                    cnt -= 1;
-                    let mut cnt2 = self.get_one_cycle_duration();
-                    while cnt2 > 0 {
-                        cnt2 -= 1;
-                    }
-                }
+                let dur = Duration::from_nanos(empty_cycles as u64 * ONE_CYCLE as u64);
+                let start = Instant::now();
+                while start.elapsed() < dur {}
             }
             if opcode == self.get_hlt() {
                 msg = "Program execution halted.".to_string();

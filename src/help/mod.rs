@@ -134,7 +134,7 @@ pub static HELP: &str = r#"
   },
   {
     "command": "ec | empty_cycles",
-    "description": "Sets/gets number of empty cycles for CPU.",
+    "description": "Sets/gets number of empty cycles (approx. 100 ns each) for CPU. Empty cycles are used to slow down execution of the program.",
     "usage": "ec <cycles number> or empty_cycles <cycles number> or ec or empty_cycles",
     "examples": "\\n    ec 0x0f\\n    ec\\n    empty_cycles 0x0f\\n    empty_cycles\\n Note: If number of cycles is not specified it shows current number of cycles."
   },

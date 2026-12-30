@@ -39,8 +39,6 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-const ONE_CYCLE: u16 = 0x7f;
-
 /// CPU registers, flags, counters and memory
 #[derive(Default)]
 pub struct Cpu {
@@ -98,7 +96,7 @@ impl Cpu {
     ///
     pub fn new() -> Cpu {
         let memory = Box::new(Rc::new(RefCell::new(Memory::new())));
-        let cpu = Self {
+        Self {
             a: 0,
             b: 0,
             c: 0,
@@ -118,27 +116,7 @@ impl Cpu {
             hlt_code: HLT, // For 8080 we have HLT instruction
             empty_cycles: 0,
             ctrl_c_pressed: Arc::new(AtomicBool::new(false)),
-        };
-        /*
-                // Set Ctrl+C handler
-                let r = cpu.ctrl_c_pressed.clone();
-                std::thread::spawn(move || {
-                    loop {
-                        if r.load(Ordering::SeqCst) {
-                            break; // CTRL-C already pressed, end the thread
-                        }
-                        if event::poll(Duration::from_millis(100)).is_ok_and(|p| p)
-                            && let Ok(Event::Key(k)) = event::read()
-                            && k.code == KeyCode::Char('c')
-                            && k.modifiers.contains(KeyModifiers::CONTROL)
-                        {
-                            r.store(true, Ordering::SeqCst);
-                            break; // CTRL-C pressed, end the thread
-                        }
-                    }
-                });
-        */
-        cpu
+        }
     }
     /// Gets cpu for usage in terminal UI.
     pub fn get_cpu_ui() -> Option<Box<dyn CpuUi>> {
@@ -1999,8 +1977,5 @@ impl CpuUi for Cpu {
     }
     fn set_ctrl_c_pressed(&mut self, pressed: bool) {
         self.ctrl_c_pressed.store(pressed, Ordering::SeqCst);
-    }
-    fn get_one_cycle_duration(&self) -> u16 {
-        ONE_CYCLE
     }
 }

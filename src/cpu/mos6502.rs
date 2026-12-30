@@ -43,8 +43,6 @@ use crate::io::memory;
 use crate::memory::Memory;
 use crate::status::mos6502;
 
-const ONE_CYCLE: u16 = 0xff;
-
 /// Internal registers and flags for MOS6502 CPU
 #[derive(Default)]
 pub struct Cpu {
@@ -1789,8 +1787,5 @@ impl CpuUi for Cpu {
     }
     fn set_ctrl_c_pressed(&mut self, pressed: bool) {
         self.ctrl_c_pressed.store(pressed, Ordering::SeqCst);
-    }
-    fn get_one_cycle_duration(&self) -> u16 {
-        ONE_CYCLE
     }
 }
