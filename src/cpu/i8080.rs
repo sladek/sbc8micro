@@ -28,8 +28,7 @@
 use crate::bootloader::Bootloader;
 use crate::cpu::{CpuUi, Reg};
 use crate::debugger::Breakpoints;
-use crate::disassembler::i8080::disassemble;
-use crate::disassembler::i8080::load_opcodes_table;
+use crate::disassembler::i8080::{disassemble, load_opcodes_table};
 use crate::disassembler::i8080_opcode_consts::*;
 use crate::io;
 use crate::memory::Memory;

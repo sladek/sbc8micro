@@ -1,7 +1,6 @@
-//! Single side single density 8" floppy disk emulator
+//! Hard drive disk emulator
 //!
-//! This is an emulation of single side single density 8" floppy disk as used by Intellec MDS-800 system
-//! which then can be used for running disk operating system like CP/M 80 in sbc8micro emulator
+//! This is an emulation of a hard drive disk.
 use crate::disk::Disk;
 use crate::disk::Result;
 use crate::io::ErrorIndicators;

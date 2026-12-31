@@ -153,8 +153,8 @@ pub static HELP: &str = r#"
   {
     "command": "fdhdc | disk_controller",
     "description": "Sets disk controller port's address and disk names.",
-    "usage": "fdhdc <address> <disk 1> [disk 2] [disk 3] [disk 4] or disc_controller <address> <disk 1> [disk 2] [disk 3] [disk 4]",
-    "examples": "\\n    fdhdc 0x78 cpm.dsk\\n    disk_controller 0x78 cpm.dsk[ro] asm.dsk\\n    fdhdc M0x1234 cpm.dsk\\n    disk_controller M0x1234 cpm.dsk[RO] plm.dsk data1.dsk data2.dsk\\n Note: Address can be defined as <address 8bit> if mapped to io memory or as M<address 16bit> if mapped to cpu's memory.\\n       File name can have a suffix [ro] or [RO] (not case sensitive) to indicate that the disk will be mounted as read only.\\n       The controller can be used without any disk defined. This is usefull in the cases when booting to Monitor (ISIS II os)\\n       or BASIC for the case that no floppy is present."
+    "usage": "fdhdc <address> <type:disk 1> [type:disk 2] [type:disk 3] [type:disk 4] or disc_controller <address> <type:disk 1> [type:disk 2] [type:disk 3] [type:disk 4]",
+    "examples": "\\n    fdhdc 0x78 sssd:cpm.dsk\\n    disk_controller 0x78 sssd:cpm.dsk[ro] sssd:asm.dsk\\n    fdhdc M0x1234 sssd:cpm.dsk\\n    disk_controller M0x1234 sssd:cpm.dsk[RO] sssd:plm.dsk hdd8m:data1.dsk hdd8m:data2.dsk\\n Note: Address can be defined as <address 8bit> if mapped to io memory or as M<address 16bit> if mapped to cpu's memory.\\n       File name must have one of the following prefixes: sssd: for single side single density floppy disks, ssdd: for single side double density floppy disks\\n       or hdd8m: for hard drive disks.\\n       File name can have a suffix [ro] or [RO] (not case sensitive) to indicate that the disk will be mounted as read only.\\n       The controller can be used without any disk defined. This is usefull in the cases when booting to Monitor (ISIS II os)\\n       or BASIC for the case that no floppy is present."
   },
   {
     "command": "g | go | run | execute | ex",

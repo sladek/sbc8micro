@@ -1,3 +1,7 @@
+# This script is an example of script for running CP/M OS
+# but it uses bootloader to load GETSYS.hex file.
+# Bootloader is loaded after reset of the system so it
+# simulates the booting preocess of real OS
 # Set cpu to Intel 8080
 cpu 8080
 # Set serial port to COM3 and default setting 9600,8,n,1
@@ -8,7 +12,7 @@ rdr_pun 0xf0
 # If disk images don't exist they are created and formated
 # Make sure that Read Only [ro] disks already exists and they are formated
 # or it wil be created, but cannot be formated as it is labeled [ro] 
-fdc 0x78  disk_cpm.dsk[ro] disk_b.dsk disk_c.dsk disk_d.dsk
+fdcsd 0x78  disks/sssd_cpm.dsk[ro] disks/sssd_b.dsk
 # Load BIOS
 lh CPM80_2.2/BIOS.hex
 # Set bootloader
